@@ -9,19 +9,21 @@ import {
 import { Button, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
 import { useOptionalAuthenticatedUser } from "@vuu-ui/core";
 import {
-  DataEditingProvider,
+  type ConfirmSubmitContext,
   type EditSession,
-  useEditableColumns,
-  useEditableTable,
+  useEditSession,
+  useEditSessionState,
 } from "@vuu-ui/vuu-data-editing";
+import type { DataSource } from "@vuu-ui/vuu-data-types";
 import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
-import { Table } from "@vuu-ui/vuu-table";
-import type {
-  ColumnDescriptor,
-  DataRow,
-  TableConfig,
-} from "@vuu-ui/vuu-table-types";
-import { Prompt } from "@vuu-ui/vuu-ui-controls";
+import {
+  EditableTable,
+  EditableTableContainer,
+  type PromptRequest,
+  usePromptRequest,
+  useTableEditor,
+} from "@vuu-ui/vuu-table-extras";
+import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
 import cx from "clsx";
 import {
   forwardRef,
@@ -208,9 +210,67 @@ export const LIMIT_SETUP_COLUMNS: ColumnDescriptor[] = [
   { name: "wasHardPct", hidden: true, ...readOnly },
 ];
 
-const isLocked = (row: { status?: unknown }) =>
-  row.status === LimitSetupStatus.Pending ||
-  row.status === LimitSetupStatus.Temporary;
+const TABLE_CONFIG: TableConfig = {
+  columnDefaultWidth: 100,
+  columns: LIMIT_SETUP_COLUMNS,
+  rowClassNameGenerators: [LIMIT_SETUP_LOCKED_ROWS],
+  rowSeparators: true,
+};
+const UNDO_COLUMN = { label: "", width: 70 };
+const CONFIRM_DISCARD = {
+  className: "tradingLimitsDialog",
+  confirmButtonLabel: "Discard",
+  message: "Discard this session's changes? Nothing goes for approval.",
+  title: "Discard changes?",
+};
+
+const isLocked = (row?: { status?: unknown }) =>
+  row?.status === LimitSetupStatus.Pending ||
+  row?.status === LimitSetupStatus.Temporary;
+
+const errorText = (err: unknown) =>
+  err instanceof TradingRpcError
+    ? err.text || err.message
+    : err instanceof Error
+      ? err.message
+      : String(err);
+
+/**
+ * Marks the selected rows for removal. EditableTable can't stop locked rows
+ * being selected, so their removal is undone; returns their keys. (The OMS
+ * would refuse the whole save.)
+ */
+export const removeSelectedLimits = async (
+  editSession: Pick<
+    EditSession,
+    "changedRowKeys" | "deleteSelectedRows" | "getRowAction" | "undoRowChange"
+  >,
+  isLockedKey: (limitKey: string) => boolean,
+): Promise<string[]> => {
+  const result = await editSession.deleteSelectedRows();
+  if (result.type === "ERROR_RESULT") throw Error(result.errorMessage);
+  const locked = editSession.changedRowKeys.filter(
+    (key) => editSession.getRowAction(key) === "deleteRow" && isLockedKey(key),
+  );
+  for (const key of locked) {
+    const undone = await editSession.undoRowChange(key, "deleteRow");
+    if (undone?.type === "ERROR_RESULT") throw Error(undone.errorMessage);
+  }
+  return locked;
+};
+
+/** Whether rows are selected in the session's table. */
+const useHasSelection = (sessionDataSource: DataSource | undefined) => {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    setCount(0);
+    sessionDataSource?.on("row-selection", setCount);
+    return () => {
+      sessionDataSource?.removeListener("row-selection", setCount);
+    };
+  }, [sessionDataSource]);
+  return count > 0;
+};
 
 /** Re-renders on every change in the session; returns its counts. */
 const useSessionCounts = (editSession: EditSession) => {
@@ -304,42 +364,47 @@ export interface LimitSetupProps extends HTMLAttributes<HTMLDivElement> {
   user?: string;
 }
 
-/**
- * Limit setup, List view (the Setup and SetupSession boards). Read-only
- * until Edit limits starts an edit session: Warn %, Limit, Hard %, Period
- * and Owner are edited in the grid, Delete marks a limit for removal and
- * Add limit adds one. Save for approval asks for a reason and saves the
- * session as one change set, which a supervisor other than the maker
- * approves (Review changes). Pending and temporary rows are locked.
- */
-export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
-  function LimitSetup(
-    { className, defaultShow = "all", user: userProp, ...htmlAttributes },
+interface LimitSetupContentProps extends LimitSetupProps {
+  error: string;
+  /** Save asking for a reason: the container's confirmSubmit. */
+  saveRequest?: PromptRequest<ConfirmSubmitContext>;
+  setError: (error: string) => void;
+  settleSave: (confirmed: boolean) => void;
+  source: DataSource;
+}
+
+/** What LimitSetup's EditableTableContainer holds. */
+const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
+  function LimitSetupContent(
+    {
+      className,
+      defaultShow = "all",
+      error,
+      saveRequest,
+      setError,
+      settleSave,
+      source,
+      user: userProp,
+      ...htmlAttributes
+    },
     ref,
   ) {
-    useLimitsCss();
     const authenticated = useOptionalAuthenticatedUser();
     const user = userProp ?? authenticated?.userName;
     const { connectionState, staleProps } = useStaleData();
+    const { cancel, isEditing, save, startEdit } = useTableEditor();
+    const editSession = useEditSession(true);
+    const { canCancel, canSave, editState, inEditMode } =
+      useEditSessionState(editSession);
+    const session = useSessionCounts(editSession);
+    const hasSelection = useHasSelection(editSession.sessionDataSource);
+    const inSession = isEditing && (inEditMode || canCancel);
     const [show, setShow] = useState<LimitSetupShow>(defaultShow);
-    const [editing, setEditing] = useState(false);
-    const [dialog, setDialog] = useState<
-      "save" | "add" | "discard" | "approve"
-    >();
-    const [error, setError] = useState("");
+    const [dialog, setDialog] = useState<"add" | "approve">();
     const [saving, setSaving] = useState(false);
+    // kept, so a save the OMS refuses doesn't lose it
+    const [reason, setReason] = useState("");
     const filter = SHOW_FILTER[show];
-
-    const source = useTradingDataSource("limitSetup", {
-      columns: COLUMNS,
-      filterSpec: { filter },
-      sort: {
-        sortDefs: [
-          { column: "entityId", sortType: "A" },
-          { column: "metric", sortType: "A" },
-        ],
-      },
-    });
     useEffect(() => {
       source.filter = { filter };
     }, [source, filter]);
@@ -408,89 +473,49 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
         .sort((a, b) => a.path.localeCompare(b.path));
     }, [entities.rows]);
 
-    // keeps the error: a failed begin reports it, then cancels
-    const exitEditing = useCallback(() => {
-      setEditing(false);
-      setDialog(undefined);
-      setSaving(false);
-    }, []);
-    const handleEditError = useCallback((err: Error) => {
-      setError(err.message);
-    }, []);
-
-    const {
-      dataSource,
-      editSchema,
-      editSession,
-      hasSelection,
-      isEditSessionReady,
-      isRowSelectable,
-      onCancel,
-      onDelete,
-      onSave,
-      rowClassNameGenerators,
-    } = useEditableTable({
-      dataSource: withSessionAddRowKey(source),
-      isEditMode: editing,
-      onCancel: exitEditing,
-      onError: handleEditError,
-      onSave: exitEditing,
-    });
-    const session = useSessionCounts(editSession);
-    const inSession = editing && isEditSessionReady;
-
-    const columns = useEditableColumns({
-      actionColumn: inSession ? "hidden" : false,
-      columns: LIMIT_SETUP_COLUMNS,
-      editSchema,
-      isEditing: inSession,
-      undoColumn: inSession ? { label: "", width: 70 } : false,
-    });
-    const config = useMemo<TableConfig>(
-      () => ({
-        columnDefaultWidth: 100,
-        columns: [...columns],
-        rowClassNameGenerators: [
-          LIMIT_SETUP_LOCKED_ROWS,
-          ...(rowClassNameGenerators ?? []),
-        ],
-        rowSeparators: true,
-      }),
-      [columns, rowClassNameGenerators],
-    );
-    const canSelect = useCallback(
-      (row: DataRow) =>
-        !isLocked(row as unknown as { status?: unknown }) &&
-        (isRowSelectable?.(row) ?? true),
-      [isRowSelectable],
-    );
+    // a new session starts without the last one's dialog or reason
+    useEffect(() => {
+      if (!isEditing) {
+        setDialog(undefined);
+        setReason("");
+      }
+    }, [isEditing]);
 
     const changeRows = useMemo(
       () =>
-        dialog === "save" ? sessionChangeRows(editSession, rowsByKey) : [],
-      [dialog, editSession, rowsByKey],
+        saveRequest
+          ? sessionChangeRows(saveRequest.value.editSession, rowsByKey)
+          : [],
+      [saveRequest, rowsByKey],
     );
 
-    const saveForApproval = (reason: string) => {
+    // stages the reason, then lets the container save the session
+    const saveForApproval = (text: string) => {
+      setReason(text);
       setSaving(true);
       setError("");
       sendTradingRpc(
         source,
         "setLimitChangeReason",
-        { reason },
+        { reason: text },
         { connectionState },
       )
-        .then(() => onSave())
-        .catch((err: unknown) => {
-          setSaving(false);
-          setError(
-            err instanceof TradingRpcError
-              ? err.text || err.message
-              : err instanceof Error
-                ? err.message
-                : String(err),
-          );
-        });
+        .then(() => settleSave(true))
+        .catch((err: unknown) => setError(errorText(err)))
+        .finally(() => setSaving(false));
+    };
+
+    const remove = () => {
+      setError("");
+      removeSelectedLimits(editSession, (key) => isLocked(rowsByKey.get(key)))
+        .then((locked) => {
+          if (locked.length > 0) {
+            setError(
+              `Pending and temporary limits are locked, not removed: ${locked.join(", ")}`,
+            );
+          }
+        })
+        .catch((err: unknown) => setError(errorText(err)));
     };
 
     const addLimit = (row: SetupRow) => {
@@ -504,20 +529,21 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
             setDialog(undefined);
           }
         })
-        .catch((err: unknown) => setError(String(err)));
-    };
-
-    const discard = () => {
-      if (session.changed.length > 0) setDialog("discard");
-      else void onCancel();
+        .catch((err: unknown) => setError(errorText(err)));
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
       if (!inSession || e.key !== "Delete" || !hasSelection) return;
       const target = e.target as HTMLElement;
-      if (target.tagName === "INPUT" || target.isContentEditable) return;
+      // not while editing a cell; the rows' checkboxes are inputs too
+      if (
+        target.matches("input:not([type='checkbox']), textarea") ||
+        target.isContentEditable
+      ) {
+        return;
+      }
       e.preventDefault();
-      void onDelete();
+      remove();
     };
 
     const changed = session.changed.length;
@@ -547,7 +573,7 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
             <Button
               appearance="bordered"
               disabled={!hasSelection}
-              onClick={() => void onDelete()}
+              onClick={remove}
               sentiment="neutral"
             >
               Remove
@@ -562,18 +588,23 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
             >
               Add limit
             </Button>
-            <Button appearance="bordered" onClick={discard} sentiment="neutral">
+            <Button
+              appearance="bordered"
+              onClick={() => void cancel()}
+              sentiment="neutral"
+            >
               Discard
             </Button>
             <Button
-              disabled={changed === 0 || invalid > 0}
+              disabled={!canSave}
               onClick={() => {
                 setError("");
-                setDialog("save");
+                void save();
               }}
               sentiment="accented"
             >
-              Save for approval ({changed})
+              Save for approval{editState === "stale" ? " (force)" : ""} (
+              {changed})
             </Button>
           </div>
         ) : (
@@ -607,18 +638,18 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
               Review changes ({pendingSets.length})
             </Button>
             <Button
-              disabled={editing}
+              disabled={isEditing}
               onClick={() => {
                 setError("");
-                setEditing(true);
+                startEdit();
               }}
               sentiment="accented"
             >
-              {editing ? "Starting…" : "Edit limits"}
+              {isEditing ? "Starting…" : "Edit limits"}
             </Button>
           </div>
         )}
-        {error && !dialog ? (
+        {error && !dialog && !saveRequest ? (
           <p className="tradingLimitsDialog-error" role="alert">
             {error}
           </p>
@@ -627,15 +658,12 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
           {...staleProps}
           className={cx("tradingLimits-table", staleProps.className)}
         >
-          <DataEditingProvider editSession={editSession}>
-            <Table
-              config={config}
-              dataSource={dataSource}
-              isRowSelectable={inSession ? canSelect : undefined}
-              renderBufferSize={20}
-              selectionModel={inSession ? "extended" : "none"}
-            />
-          </DataEditingProvider>
+          <EditableTable
+            allowSelectAll={false}
+            config={TABLE_CONFIG}
+            renderBufferSize={20}
+            undoColumn={UNDO_COLUMN}
+          />
         </div>
         <div className="tradingLimits-footer">
           {inSession
@@ -644,12 +672,17 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
               ? `${pendingChanges} change${pendingChanges === 1 ? "" : "s"} waiting for approval in ${pendingSets.length} change set${pendingSets.length === 1 ? "" : "s"}${user ? ` · Signed in as ${user}` : ""}`
               : `${all.rows.length} limits${user ? ` · Signed in as ${user}` : ""}`}
         </div>
-        {dialog === "save" ? (
+        {saveRequest ? (
           <SaveLimitChangesDialog
             changes={changeRows}
+            defaultReason={reason}
             error={error}
             limitCount={changed}
-            onCancel={() => setDialog(undefined)}
+            onCancel={() => {
+              if (saving) return;
+              setError("");
+              settleSave(false);
+            }}
             onSave={saveForApproval}
             saving={saving}
           />
@@ -663,24 +696,6 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
             onClose={() => setDialog(undefined)}
           />
         ) : null}
-        {dialog === "discard" ? (
-          <Prompt
-            className="tradingLimitsDialog"
-            confirmButtonProps={{ label: "Discard" }}
-            onClose={() => setDialog(undefined)}
-            onConfirm={() => {
-              void onCancel();
-            }}
-            open
-            status="warning"
-            title="Discard changes?"
-          >
-            <p>
-              Discard {changed} change{changed === 1 ? "" : "s"} to limits?
-              Nothing goes for approval.
-            </p>
-          </Prompt>
-        ) : null}
         {dialog === "approve" ? (
           <ApproveLimitChangesDialog
             changeSets={pendingSets}
@@ -691,6 +706,55 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
           />
         ) : null}
       </div>
+    );
+  },
+);
+
+/**
+ * Limit setup, List view (the Setup and SetupSession boards). Read-only
+ * until Edit limits starts an edit session: Warn %, Limit, Hard %, Period
+ * and Owner are edited in the grid, Delete marks a limit for removal and
+ * Add limit adds one. Save for approval asks for a reason and saves the
+ * session as one change set, which a supervisor other than the maker
+ * approves (Review changes). Pending and temporary rows are locked.
+ */
+export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
+  function LimitSetup({ defaultShow = "all", ...props }, ref) {
+    useLimitsCss();
+    const [error, setError] = useState("");
+    const { ask, request, settle } = usePromptRequest<ConfirmSubmitContext>();
+    const handleEditError = useCallback((err: Error) => {
+      setError(err.message);
+    }, []);
+    const source = useTradingDataSource("limitSetup", {
+      columns: COLUMNS,
+      filterSpec: { filter: SHOW_FILTER[defaultShow] },
+      sort: {
+        sortDefs: [
+          { column: "entityId", sortType: "A" },
+          { column: "metric", sortType: "A" },
+        ],
+      },
+    });
+    return (
+      <EditableTableContainer
+        allowDelete
+        confirmDiscard={CONFIRM_DISCARD}
+        confirmSubmit={ask}
+        dataSource={withSessionAddRowKey(source)}
+        onError={handleEditError}
+      >
+        <LimitSetupContent
+          {...props}
+          defaultShow={defaultShow}
+          error={error}
+          ref={ref}
+          saveRequest={request}
+          setError={setError}
+          settleSave={settle}
+          source={source}
+        />
+      </EditableTableContainer>
     );
   },
 );

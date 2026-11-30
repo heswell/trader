@@ -40,16 +40,18 @@ authenticated user).
 - **Read-only** until Edit limits. Each limit shows Warn %, the limit and Hard % (with Hard at), its period, unit,
   effective dates, owner and status. A pending change shows the value in force struck through before the new one;
   pending and temporary rows show their tag and note.
-- **Edit limits** starts an edit session on `limitSetup` (vuu `useEditableTable` with `useEditableColumns`): Warn %,
-  Limit, Hard % and Owner are input cells and Period a dropdown cell. A changed cell gets vuu's edited bar, a
+- **Edit limits** starts an edit session on `limitSetup` (vuu `EditableTableContainer`, with its own layout around an
+  `EditableTable`): Warn %, Limit, Hard % and Owner are input cells and Period a dropdown cell. A changed cell gets vuu's edited bar, a
   changed row a Changed tag. A value the OMS refuses is marked not valid, and Save stays off until it is fixed.
-  Delete (or Remove) marks the selected rows for removal, and the undo column takes a row's change back. Pending and
-  temporary rows are locked: they can't be selected, and the OMS refuses edits to them.
+  Delete (or Remove) marks the ticked rows (Space ticks one, Ctrl+click or Shift+click several) for removal, and the undo column takes a row's change back. Pending and
+  temporary rows are locked: the OMS refuses edits to them. They can be ticked (`EditableTable` takes no
+  `isRowSelectable`), so `removeSelectedLimits` undoes their removal and the grid says which were locked.
 - **Add limit** opens `AddLimitDialog` (entity, metric, period, scope and RIC, Warn %, the limit, Hard %) and adds a
   row to the session (`EditSession.addRow`).
-- **Discard** asks to confirm when there are changes.
+- **Discard** asks to confirm when there are changes (the container's `confirmDiscard`).
 - **Save for approval** opens `SaveLimitChangesDialog`: the changes, then a reason (Ctrl+Enter saves, Esc goes
-  back). It sends `setLimitChangeReason` and then saves the session. The OMS makes one change set and locks its rows
+  back). It is the container's `confirmSubmit` function: it sends `setLimitChangeReason`, then resolves true and the
+  container saves the session. If the OMS refuses the save, the session stays open and the reason is kept. The OMS makes one change set and locks its rows
   as Pending; the limits in force do not change.
 - **Review changes (n)** opens `ApproveLimitChangesDialog` on the pending change sets. A supervisor other than the
   maker approves all of a set, or only the limits ticked (Space toggles; the rest are dropped), or rejects it.

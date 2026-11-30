@@ -16,6 +16,7 @@ import {
 import {
   LimitSetup,
   periodLabel,
+  removeSelectedLimits,
   scopeLabel,
   sessionChangeRows,
   TradingDataProvider,
@@ -75,6 +76,32 @@ describe("limit setup formatting", () => {
         now: "5,000",
       }),
     ]);
+  });
+
+  test("removing selected limits puts the locked ones back", async () => {
+    const actions = new Map<string, "deleteRow" | "editCell">([
+      ["EDITED", "editCell"],
+    ]);
+    const undone: string[] = [];
+    const session = {
+      get changedRowKeys() {
+        return [...actions.keys()];
+      },
+      deleteSelectedRows: async () => {
+        actions.set(QTY, "deleteRow").set("LOCKED", "deleteRow");
+        return { type: "SUCCESS_RESULT" as const, data: undefined };
+      },
+      getRowAction: (key: string) => actions.get(key),
+      undoRowChange: async (key: string) => {
+        undone.push(key);
+        actions.delete(key);
+        return undefined;
+      },
+    };
+    const locked = await removeSelectedLimits(session, (key) => key !== QTY);
+    expect(locked).toEqual(["LOCKED"]);
+    expect(undone).toEqual(["LOCKED"]);
+    expect(session.changedRowKeys).toEqual(["EDITED", QTY]);
   });
 
   test("an added session row answers its key", async () => {

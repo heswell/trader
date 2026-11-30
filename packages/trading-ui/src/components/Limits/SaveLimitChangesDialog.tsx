@@ -21,6 +21,8 @@ export interface SaveLimitChangesDialogProps {
   limitCount: number;
   /** Who can approve, e.g. "Any supervisor other than you". */
   approver?: string;
+  /** The reason to start with, e.g. after a save that failed. */
+  defaultReason?: string;
   error?: string;
   saving?: boolean;
   onCancel: () => void;
@@ -35,6 +37,7 @@ export interface SaveLimitChangesDialogProps {
 export const SaveLimitChangesDialog = ({
   approver = "Any supervisor other than you",
   changes,
+  defaultReason = "",
   error,
   limitCount,
   onCancel,
@@ -42,7 +45,7 @@ export const SaveLimitChangesDialog = ({
   saving = false,
 }: SaveLimitChangesDialogProps) => {
   useLimitsCss();
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState(defaultReason);
   const canSave = reason.trim() !== "" && !saving;
   const save = () => {
     if (canSave) onSave(reason.trim());

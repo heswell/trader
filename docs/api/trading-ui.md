@@ -4,7 +4,7 @@
 
 Every export of `@heswell/trading-ui`: React components, hooks, providers, data access, instrument linking, connection state, notifications and utilities. Guides: [components](../components/README.md), [catalogue](components.md), [UI guide](../ui-guide.md), [getting started](../getting-started.md).
 
-Imports: `@heswell/trading-ui`. 739 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-ui`. 740 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
@@ -27,7 +27,7 @@ Imports: `@heswell/trading-ui`. 739 exports. Types are shown as written in the s
 - **components/InstrumentGrid**: [addToWatchlist](#addtowatchlist), [buildInstrumentGridFilter](#buildinstrumentgridfilter), [cellUnchanged](#cellunchanged), [ChangeCell](#changecell), [COLUMN_SETS_SETTINGS_KEY](#column_sets_settings_key), [createWatchlist](#createwatchlist), [DEFAULT_INSTRUMENT_GRID_COLUMNS](#default_instrument_grid_columns), [DEFAULT_VIEW_SETTINGS](#default_view_settings), [defaultColumnSets](#defaultcolumnsets), [deleteWatchlist](#deletewatchlist), [EMPTY_WATCHLISTS](#empty_watchlists), [FILTERS_SETTINGS_KEY](#filters_settings_key), [GridChannelLinks](#gridchannellinks), [GridChannelLinksProvider](#gridchannellinksprovider), [gridSettingsKey](#gridsettingskey), [GridViewSettings](#gridviewsettings), [GROUPABLE_COLUMNS](#groupable_columns), [INSTRUMENT_GRID_LINK_SOURCE](#instrument_grid_link_source), [INSTRUMENT_TYPE_BADGES](#instrument_type_badges), [InstrumentAction](#instrumentaction), [InstrumentGrid](#instrumentgrid), [instrumentGridColumn](#instrumentgridcolumn), [InstrumentGridColumnOptions](#instrumentgridcolumnoptions), [instrumentGridColumns](#instrumentgridcolumns), [InstrumentGridFilterParts](#instrumentgridfilterparts), [InstrumentGridProps](#instrumentgridprops), [InstrumentRow](#instrumentrow), [InstrumentTypeCell](#instrumenttypecell), [isInLinkCell](#isinlinkcell), [LINK_COLUMN](#link_column), [linkColumnDescriptor](#linkcolumndescriptor), [OPTIONS_SET_COLUMNS](#options_set_columns), [parseColumnSets](#parsecolumnsets), [parseFilterState](#parsefilterstate), [parseViewSettings](#parseviewsettings), [parseWatchlists](#parsewatchlists), [PhaseCell](#phasecell), [phaseLabel](#phaselabel), [priceFormatOf](#priceformatof), [PriceMoveCell](#pricemovecell), [PutCallCell](#putcallcell), [QuantityCell](#quantitycell), [quickFilterExpression](#quickfilterexpression), [registerInstrumentGridRenderers](#registerinstrumentgridrenderers), [registerLinkCellRenderer](#registerlinkcellrenderer), [removeFromWatchlist](#removefromwatchlist), [renameWatchlist](#renamewatchlist), [rowRicOf](#rowricof), [SCREENING_COLUMNS](#screening_columns), [SCREENING_SET_COLUMNS](#screening_set_columns), [SPARKLINE_COLUMN](#sparkline_column), [StoredSetting](#storedsetting), [titleCaseColumnName](#titlecasecolumnname), [toInstrument](#toinstrument), [updateWatchlist](#updatewatchlist), [useGridChannelLinks](#usegridchannellinks), [useStoredSetting](#usestoredsetting), [useWatchlists](#usewatchlists), [UseWatchlistsResult](#usewatchlistsresult), [VIEW_SETTINGS_KEY](#view_settings_key), [Watchlist](#watchlist), [watchlistFilterExpression](#watchlistfilterexpression), [watchlistNameError](#watchlistnameerror), [WATCHLISTS_SETTINGS_KEY](#watchlists_settings_key), [WatchlistState](#watchliststate), [withSearchCasings](#withsearchcasings)
 - **components/InstrumentLookup**: [InstrumentLookup](#instrumentlookup), [InstrumentLookupProvider](#instrumentlookupprovider), [useInstrumentLookup](#useinstrumentlookup)
 - **components/InstrumentPicker**: [INSTRUMENT_PICKER_SOURCE](#instrument_picker_source), [InstrumentPicker](#instrumentpicker), [InstrumentPickerProps](#instrumentpickerprops), [instrumentSearchFilter](#instrumentsearchfilter), [toSelectedInstrument](#toselectedinstrument)
-- **components/Limits**: [AddLimitDialog](#addlimitdialog), [AddLimitDialogProps](#addlimitdialogprops), [ApproveLimitChangesDialog](#approvelimitchangesdialog), [ApproveLimitChangesDialogProps](#approvelimitchangesdialogprops), [BreachSeverityFilter](#breachseverityfilter), [BreachStatusFilter](#breachstatusfilter), [expiryTime](#expirytime), [familyFilter](#familyfilter), [formatDate](#formatdate), [formatLimit](#formatlimit), [formatLimitAmount](#formatlimitamount), [formatPct](#formatpct), [formatSetupValue](#formatsetupvalue), [formatUtilisation](#formatutilisation), [IncreaseRequestDialog](#increaserequestdialog), [IncreaseRequestDialogProps](#increaserequestdialogprops), [IncreaseTarget](#increasetarget), [KillSwitchDialog](#killswitchdialog), [KillSwitchDialogProps](#killswitchdialogprops), [KillSwitchScope](#killswitchscope), [LIMIT_FAMILIES](#limit_families), [LIMIT_SETUP_COLUMNS](#limit_setup_columns), [LIMIT_SETUP_LOCKED_ROWS](#limit_setup_locked_rows), [LIMIT_STATE_LABEL](#limit_state_label), [LimitBreaches](#limitbreaches), [LimitBreachesProps](#limitbreachesprops), [limitBreachesTableConfig](#limitbreachestableconfig), [LimitChangeRow](#limitchangerow), [LimitEntityOption](#limitentityoption), [LimitFamily](#limitfamily), [limitLabel](#limitlabel), [LimitMonitor](#limitmonitor), [LimitMonitorProps](#limitmonitorprops), [limitMonitorTableConfig](#limitmonitortableconfig), [limitRenderer](#limitrenderer), [LimitRenderer](#limitrenderer-1), [LimitSetup](#limitsetup), [LimitSetupProps](#limitsetupprops), [LimitSetupRenderer](#limitsetuprenderer), [LimitSetupShow](#limitsetupshow), [LimitShow](#limitshow), [LimitStateBadge](#limitstatebadge), [limitUnit](#limitunit), [metricLabel](#metriclabel), [PendingChangeSet](#pendingchangeset), [periodLabel](#periodlabel), [registerLimitRenderers](#registerlimitrenderers), [registerLimitSetupRenderers](#registerlimitsetuprenderers), [SaveLimitChangesDialog](#savelimitchangesdialog), [SaveLimitChangesDialogProps](#savelimitchangesdialogprops), [SCOPE_LABEL](#scope_label), [scopeLabel](#scopelabel), [sessionChangeRows](#sessionchangerows), [toChangeRows](#tochangerows), [UtilisationBar](#utilisationbar), [UtilisationBarProps](#utilisationbarprops)
+- **components/Limits**: [AddLimitDialog](#addlimitdialog), [AddLimitDialogProps](#addlimitdialogprops), [ApproveLimitChangesDialog](#approvelimitchangesdialog), [ApproveLimitChangesDialogProps](#approvelimitchangesdialogprops), [BreachSeverityFilter](#breachseverityfilter), [BreachStatusFilter](#breachstatusfilter), [expiryTime](#expirytime), [familyFilter](#familyfilter), [formatDate](#formatdate), [formatLimit](#formatlimit), [formatLimitAmount](#formatlimitamount), [formatPct](#formatpct), [formatSetupValue](#formatsetupvalue), [formatUtilisation](#formatutilisation), [IncreaseRequestDialog](#increaserequestdialog), [IncreaseRequestDialogProps](#increaserequestdialogprops), [IncreaseTarget](#increasetarget), [KillSwitchDialog](#killswitchdialog), [KillSwitchDialogProps](#killswitchdialogprops), [KillSwitchScope](#killswitchscope), [LIMIT_FAMILIES](#limit_families), [LIMIT_SETUP_COLUMNS](#limit_setup_columns), [LIMIT_SETUP_LOCKED_ROWS](#limit_setup_locked_rows), [LIMIT_STATE_LABEL](#limit_state_label), [LimitBreaches](#limitbreaches), [LimitBreachesProps](#limitbreachesprops), [limitBreachesTableConfig](#limitbreachestableconfig), [LimitChangeRow](#limitchangerow), [LimitEntityOption](#limitentityoption), [LimitFamily](#limitfamily), [limitLabel](#limitlabel), [LimitMonitor](#limitmonitor), [LimitMonitorProps](#limitmonitorprops), [limitMonitorTableConfig](#limitmonitortableconfig), [limitRenderer](#limitrenderer), [LimitRenderer](#limitrenderer-1), [LimitSetup](#limitsetup), [LimitSetupProps](#limitsetupprops), [LimitSetupRenderer](#limitsetuprenderer), [LimitSetupShow](#limitsetupshow), [LimitShow](#limitshow), [LimitStateBadge](#limitstatebadge), [limitUnit](#limitunit), [metricLabel](#metriclabel), [PendingChangeSet](#pendingchangeset), [periodLabel](#periodlabel), [registerLimitRenderers](#registerlimitrenderers), [registerLimitSetupRenderers](#registerlimitsetuprenderers), [removeSelectedLimits](#removeselectedlimits), [SaveLimitChangesDialog](#savelimitchangesdialog), [SaveLimitChangesDialogProps](#savelimitchangesdialogprops), [SCOPE_LABEL](#scope_label), [scopeLabel](#scopelabel), [sessionChangeRows](#sessionchangerows), [toChangeRows](#tochangerows), [UtilisationBar](#utilisationbar), [UtilisationBarProps](#utilisationbarprops)
 - **components/LinkedInstrumentsFooter**: [LinkedInstrument](#linkedinstrument), [linkedInstruments](#linkedinstruments), [LinkedInstrumentsFooter](#linkedinstrumentsfooter), [LinkedInstrumentsFooterProps](#linkedinstrumentsfooterprops), [useLinkedRicFilter](#uselinkedricfilter)
 - **components/LinkGroupSelector**: [LinkGroupMenuButton](#linkgroupmenubutton), [LinkGroupSelector](#linkgroupselector), [LinkGroupSelectorProps](#linkgroupselectorprops), [LinkGroupSwatch](#linkgroupswatch), [PanelLinkGroupSelector](#panellinkgroupselector)
 - **components/MarketDepth**: [MarketDepth](#marketdepth), [MarketDepthLevelClick](#marketdepthlevelclick), [MarketDepthProps](#marketdepthprops)
@@ -4449,7 +4449,7 @@ Also accepts the standard HTML attributes and `ref`.
 
 #### LimitSetup
 
-*component* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L315)
+*component* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L721)
 
 Limit setup, List view (the Setup and SetupSession boards). Read-only
 until Edit limits starts an edit session: Warn %, Limit, Hard %, Period
@@ -4479,7 +4479,7 @@ A LimitState as a badge: OK plain, Warning outlined, Soft and Hard solid.
 
 #### SaveLimitChangesDialog
 
-*component* · [components/Limits/SaveLimitChangesDialog.tsx](../../packages/trading-ui/src/components/Limits/SaveLimitChangesDialog.tsx#L35)
+*component* · [components/Limits/SaveLimitChangesDialog.tsx](../../packages/trading-ui/src/components/Limits/SaveLimitChangesDialog.tsx#L37)
 
 Save for approval (the SaveSession board): the session's changes, a
 reason (required) and who approves. Ctrl+Enter saves, Esc goes back to
@@ -4492,6 +4492,7 @@ Props: `SaveLimitChangesDialogProps`
 | `changes` | `readonly LimitChangeRow[]` |  |  |
 | `limitCount` | `number` |  | Limits changed (a limit can have several changed fields). |
 | `approver?` | `string` | `"Any supervisor other than you"` | Who can approve, e.g. "Any supervisor other than you". |
+| `defaultReason?` | `string` | `""` | The reason to start with, e.g. after a save that failed. |
 | `error?` | `string` |  |  |
 | `saving?` | `boolean` | `false` |  |
 | `onCancel` | `() => void` |  |  |
@@ -4668,6 +4669,18 @@ class name generator with vuu (once). LimitSetup calls it.
 registerLimitSetupRenderers(): void
 ```
 
+#### removeSelectedLimits
+
+*function* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L243)
+
+Marks the selected rows for removal. EditableTable can't stop locked rows
+being selected, so their removal is undone; returns their keys. (The OMS
+would refuse the whole save.)
+
+```ts
+removeSelectedLimits(editSession: Pick< EditSession, "changedRowKeys" | "deleteSelectedRows" | "getRowAction" | "undoRowChange" >, isLockedKey: (limitKey: string) => boolean): Promise<string[]>
+```
+
 #### scopeLabel
 
 *function* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L69)
@@ -4680,7 +4693,7 @@ scopeLabel(scope: unknown, ric?: unknown): string
 
 #### sessionChangeRows
 
-*function* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L245)
+*function* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L305)
 
 The session's changes, as listed in the Save for approval dialog.
 
@@ -4712,7 +4725,7 @@ const LIMIT_FAMILIES: Readonly<{ readonly order: readonly ["ORDER_QTY", "ORDER_N
 
 #### LIMIT_SETUP_COLUMNS
 
-*const* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L122)
+*const* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L124)
 
 The setup grid's columns (the Setup board). In an edit session Warn %,
 Limit, Hard %, Period and Owner are edited in the cell; the rest are
@@ -4878,7 +4891,7 @@ Props of [`LimitMonitor`](#limitmonitor).
 
 #### LimitSetupProps
 
-*interface* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L301)
+*interface* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L361)
 
 Props of [`LimitSetup`](#limitsetup).
 
@@ -4937,7 +4950,7 @@ type LimitFamily = keyof typeof LIMIT_FAMILIES | "all"
 
 #### LimitSetupShow
 
-*type* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L69)
+*type* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L71)
 
 ```ts
 type LimitSetupShow = "all" | "pending" | "temporary"
