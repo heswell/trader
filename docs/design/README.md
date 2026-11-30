@@ -51,7 +51,7 @@ boards are now history, the code is the source of truth), **Superseded**.
 
 | Design | Status | Canvas | Plan doc | Sources |
 | --- | --- | --- | --- | --- |
-| Trading limits (monitor tree grid, breaches, temporary increase, setup as a tree or list, edit sessions saved as change sets for maker-checker, templates, kill switch, ticket pre-trade check) | Approved (phases 1–4 and 6 built, from stack #148; the tree view of setup, phase 5, isn't) | [canvas](https://claude.ai/artifact/FmWSutmPWFBF6JJyMrb9FZ) | [plan](https://claude.ai/artifact/1yrcHpQS3sbVXfq6juqQxU) | [trading-limits](trading-limits/README.md) |
+| Trading limits (monitor tree grid, breaches, temporary increase, setup as a tree or list, edit sessions saved as change sets for maker-checker, templates, kill switch, ticket pre-trade check) | Built (phases 1–4 in stack #148, phase 6 in stack #158; phase 5, the tree view of setup, follows them) | [canvas](https://claude.ai/artifact/FmWSutmPWFBF6JJyMrb9FZ) | [plan](https://claude.ai/artifact/1yrcHpQS3sbVXfq6juqQxU) | [trading-limits](trading-limits/README.md) |
 
 ## Other trader plans (no canvas)
 

@@ -258,11 +258,16 @@ export const LimitTemplatesViewExample = () => {
 };
 
 /**
- * Limit setup, List view. Local mode signs in as admin (the maker) or sam,
+ * Limit setup, as a tree of entities or a list. Local mode signs in as admin (the maker) or sam,
  * another supervisor (the checker): edit limits as admin, save them for
  * approval, then switch to sam and Review changes to approve them.
  */
-export const LimitSetupExample = () => {
+export const LimitSetupExample = () => <SetupExample layout="list" />;
+
+/** The same, starting with the tree. */
+export const LimitSetupTreeExample = () => <SetupExample layout="tree" />;
+
+const SetupExample = ({ layout }: { layout: "list" | "tree" }) => {
   useDemoLimits();
   useDemoTemplates();
   const [user, setUser] = useState<string>(SHOWCASE_USER);
@@ -295,7 +300,12 @@ export const LimitSetupExample = () => {
         ))}
       </ToggleButtonGroup>
       {/* the local engine takes the user at subscribe: remount on a switch */}
-      <LimitSetup key={user} style={{ flex: 1, minHeight: 0 }} user={user} />
+      <LimitSetup
+        defaultLayout={layout}
+        key={user}
+        style={{ flex: 1, minHeight: 0 }}
+        user={user}
+      />
     </div>
   );
 };

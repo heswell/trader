@@ -8,10 +8,13 @@ import {
   useState,
 } from "react";
 
+import { watchCommits } from "./limitSessionSync";
+
 // Shared by the Limits and Templates views of LimitSetup; not exported from
 // the package.
 
 export type LimitSetupView = "limits" | "templates";
+export type LimitSetupLayout = "tree" | "list";
 
 /** Limits | Templates. */
 export const LimitSetupViewToggle = ({
@@ -36,6 +39,26 @@ export const LimitSetupViewToggle = ({
   </ToggleButtonGroup>
 );
 
+/** Tree | List: how the Limits view shows them. */
+export const LimitSetupLayoutToggle = ({
+  onChange,
+  value,
+}: {
+  onChange: (layout: LimitSetupLayout) => void;
+  value: LimitSetupLayout;
+}) => (
+  <ToggleButtonGroup
+    aria-label="Layout"
+    onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
+      onChange(e.currentTarget.value as LimitSetupLayout)
+    }
+    value={value}
+  >
+    <ToggleButton value="tree">Tree</ToggleButton>
+    <ToggleButton value="list">List</ToggleButton>
+  </ToggleButtonGroup>
+);
+
 /** Whether rows are selected in the session's table. */
 export const useHasSelection = (sessionDataSource: DataSource | undefined) => {
   const [count, setCount] = useState(0);
@@ -50,15 +73,19 @@ export const useHasSelection = (sessionDataSource: DataSource | undefined) => {
 };
 
 /** Re-renders on every change in the session; returns its counts. */
-export const useSessionCounts = (editSession: EditSession) => {
+export const useSessionCounts = (editSession: EditSession | undefined) => {
   const [, setRevision] = useState(0);
   useEffect(() => {
+    if (!editSession) return;
     const bump = () => setRevision((n) => n + 1);
+    // the events leave out an edited cell's later edits
+    const unwatch = watchCommits(editSession, bump);
     editSession.on("cellEditChanged", bump);
     editSession.on("rowActionChanged", bump);
     editSession.on("editState", bump);
     editSession.on("lifecycle", bump);
     return () => {
+      unwatch();
       editSession.removeListener("cellEditChanged", bump);
       editSession.removeListener("rowActionChanged", bump);
       editSession.removeListener("editState", bump);
@@ -66,8 +93,8 @@ export const useSessionCounts = (editSession: EditSession) => {
     };
   }, [editSession]);
   return {
-    changed: editSession.changedRowKeys,
-    invalid: editSession.invalidCount,
+    changed: editSession?.changedRowKeys ?? [],
+    invalid: editSession?.invalidCount ?? 0,
   };
 };
 

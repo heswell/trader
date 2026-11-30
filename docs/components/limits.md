@@ -10,7 +10,7 @@ Reference: [LimitMonitor](../api/trading-ui.md#limitmonitor), [LimitBreaches](..
 [ApplyLimitTemplateDialog](../api/trading-ui.md#applylimittemplatedialog).
 
 Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`, `#limit-setup`,
-`#limit-templates`,
+`#limit-setup-tree`, `#limit-templates`,
 `#limit-templates-view`. Feature: Oversight › Limits
 ([portal integration](../portal-integration.md#features)). Design: the trading limits boards
 ([docs/design](../design/README.md)). Server side: [OMS limits](../../packages/oms/README.md#limits).
@@ -21,7 +21,7 @@ Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`, `#limit-setup`,
 | `LimitBreaches` | `limitBreaches`, `limitBreachEvents` (the selected breach), `limitRequests` (pending) | `acknowledgeBreach`, `escalateBreach`, `commentBreach`, `requestLimitIncrease`, `approveLimitRequest`, `rejectLimitRequest`, `killSwitch` | view; approve, reject, release and desk or firm kill switches need `trading-supervisor` |
 | `IncreaseRequestDialog` | – | `requestLimitIncrease` | the account's `trading-execute` or `trading-supervisor` |
 | `KillSwitchDialog` | – | `killSwitch` | an account: its `trading-execute` or `trading-supervisor`; a desk or the firm: `trading-supervisor` |
-| `LimitSetup` | `limitSetup` (an edit session on it), `limitEntities`, `limitChangeSets` (pending), `limitChanges` (the set under review), `limitTemplates` and `limitTemplateLimits` (to apply) | `setLimitChangeReason`, `approveLimitChanges`, `rejectLimitChanges`, `withdrawLimitChanges` | editing and approving need `trading-supervisor`; the approver must not be the maker |
+| `LimitSetup` | `limitSetup` and, for the tree, `limitTree` (an edit session on each), `limitEntities`, `killSwitches`, `limitChangeSets` (pending), `limitChanges` (the set under review), `limitTemplates` and `limitTemplateLimits` (to apply) | `setLimitChangeReason`, `approveLimitChanges`, `rejectLimitChanges`, `withdrawLimitChanges` | editing and approving need `trading-supervisor`; the approver must not be the maker |
 | `LimitTemplates` | `limitTemplates`, `limitTemplateLimits` (an edit session, or an import session), `limitTemplateUses` (the selected template) | `createLimitTemplate` | view; changing a template needs `trading-supervisor`, but no approval |
 
 The OMS enforces every rule; the components only disable actions while disconnected. An approver must be someone
@@ -38,7 +38,9 @@ the same user.
 
 ## Limit setup
 
-`LimitSetup` is the List view of the setup boards (Setup, SetupSession, SaveSession, AddLimit, Approve). Props:
+`LimitSetup` is the setup boards (Setup, SetupSession, SetupTree, SetupTreeSession, SaveSession, AddLimit, Approve).
+The Tree | List toggle switches layout, in view mode and during a session. This section covers List and what both
+share; see [Tree](#tree) for the rest. Props: `defaultLayout` (`list` (default) \| `tree`),
 `defaultShow` (`all` (default) \| `pending` \| `temporary`), `defaultView` (`limits` (default) \| `templates`; see
 [Templates](#templates)) and `user` (the signed-in user; default the authenticated user).
 
@@ -67,6 +69,31 @@ the same user.
 vuu's `EditSession` needs that key to track a new row, and vuu-data-engine-local 5.0.0 leaves it out. The setup
 renderers (`registerLimitSetupRenderers()`) are `trading.limit-setup-value`, `-status`, `-unit`, `-effective`,
 `-scope` and `-period`, plus the `trading.limit-setup-locked` row class generator.
+
+### Tree
+
+One row per entity (firm, desk, account, then a row for each RIC with its own limits) and one column per metric, from
+`limitTree`. A limit the entity doesn't set is inherited from the nearest one above and shown in italics. Gross
+position, net delta and daily loss are caps: a value can't be above its parent's. The other metrics override, so the
+nearest value applies. Only values in force are inherited or act as caps.
+
+- **Editing.** Type a value (`40k` and `1.5m` work) to set a limit, or clear it to inherit. Values below update as you
+  go. Select a block of cells to fill, paste or clear it; locked cells, and those a metric doesn't apply to, are left
+  out. Ctrl+Z undoes the last edit, and a row's Undo takes back all its changes.
+- **Keep or reset.** Changing a desk's or the firm's value asks whether the entities below that set their own keep
+  them or go back to inheriting (`getOwnValuesBelow`).
+- **Caps.** A value newly above a cap isn't valid, and Save stays off until it is fixed. List edits are checked too.
+  The OMS checks again on save and on approval. It doesn't look ahead to values that start later.
+- **Details.** Space opens the focused cell's Warn %, Hard %, period and owner, and Esc closes them. Change them in
+  List. **Add RIC carve-out** opens `AddLimitDialog` with `carveOut`, which only offers metrics and scopes for one RIC.
+
+**One set of changes.** Only the `limitSetup` session is saved. The `limitTree` session gives live inheritance and the
+prompt, and is always discarded. `LimitSessionSync` (internal) copies each value changed on one side to the other,
+after pending edits finish, so refused values aren't copied. If a copy is refused, Save stays off until that limit
+changes. Both layouts stay mounted once opened, and the hidden one is inert.
+
+`useTradingDataSource` sets a source's `tree` option again in local mode (`withTree`), because
+vuu-data-engine-local 5.0.0 drops it. Remove that once engine-local passes it on.
 
 ## Templates
 

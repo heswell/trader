@@ -48,6 +48,7 @@ import {
   LimitMonitorExample,
   LimitSetupDialogsExample,
   LimitSetupExample,
+  LimitSetupTreeExample,
   LimitTemplatesExample,
   LimitTemplatesViewExample,
 } from "./LimitsExamples";
@@ -206,6 +207,14 @@ export const examples: ShowcaseExample[] = [
     description:
       "Every limit with Warn %, the limit and Hard %. Edit limits starts an edit session: edit Warn %, Limit, Hard %, Period and Owner in the grid, Delete marks a limit for removal, Add limit adds one. Save for approval asks for a reason and locks the rows as Pending. Switch to sam (another supervisor) and Review changes to approve or reject; admin, the maker, can only withdraw.",
     Component: LimitSetupExample,
+  },
+  {
+    id: "limit-setup-tree",
+    group: "Limits",
+    title: "Limit setup tree",
+    description:
+      "Limit setup starting with its Tree view: Firm, desks, accounts and RIC carve-outs, with a column per limit and inherited values in italics. Edit limits, then: set EQ-US's order quantity to be asked whether ACC-US-01 and ACC-US-02 keep theirs; Delete clears a value so it inherits; drag or Shift+click edits a block; Ctrl+Z undoes; Space shows a limit's details. Set EQ-US's gross position above Firm's 6,000,000 and Save turns off. Tree | List switches view in the same session, with its changes.",
+    Component: LimitSetupTreeExample,
   },
   {
     id: "limit-templates",
