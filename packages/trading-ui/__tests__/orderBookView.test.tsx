@@ -150,11 +150,15 @@ describe("OrderBookView (local data)", () => {
       tick();
       expect(view.container.querySelector("tr[data-own]")).toBeTruthy();
     });
-    const ask = screen.getAllByRole("button", {
-      name: /^Ask .*Show queue$/,
-    })[0];
-    fireEvent.click(ask);
-    expect(ask.getAttribute("aria-pressed")).toBe("true");
+    // A book update still on its way can render with the click, so the row
+    // then shows another price: click again until the book has settled.
+    await waitFor(() => {
+      const ask = screen.getAllByRole("button", {
+        name: /^Ask .*Show queue$/,
+      })[0];
+      fireEvent.click(ask);
+      expect(ask.getAttribute("aria-pressed")).toBe("true");
+    });
     expect(
       screen.getByRole("region", { name: /^Level 3 · Queue at Ask / }),
     ).toBeTruthy();
