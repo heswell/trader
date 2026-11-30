@@ -40,6 +40,7 @@ import {
   type LimitTemplatesState,
   parseLimitTemplates,
 } from "../limits/LimitTemplates";
+import { LimitTree } from "../limits/LimitTree";
 
 /** The name LimitSetup state is kept under in OMS snapshots. */
 export const LIMIT_SETUP_STATE = "limitSetup";
@@ -103,6 +104,8 @@ export class OmsService {
   readonly limitMonitor: LimitMonitor;
   /** Limit setup: edit sessions saved as change sets, approved by a checker. */
   readonly limitSetup: LimitSetup;
+  /** The limits by entity, for the setup's Tree view. */
+  readonly limitTree: LimitTree;
   /** Limit templates, and the entities each was applied to. */
   readonly limitTemplates: LimitTemplates;
   /** P&L history sampler; undefined when oms.pnlHistoryIntervalMs is 0. */
@@ -173,7 +176,18 @@ export class OmsService {
       onStateChange: () => this.engine.touchState(LIMIT_SETUP_STATE),
       onTemplatesApplied: (set, templates) =>
         this.limitTemplates.applied(set, templates),
-      onPublish: (limitKey) => this.limitTemplates?.limitChanged(limitKey),
+      onPublish: (limitKey) => {
+        this.limitTemplates?.limitChanged(limitKey);
+        this.limitTree?.schedule();
+      },
+    });
+    this.limitTree = new LimitTree({
+      book: limits,
+      sink: this.tables,
+      clock: () => this.#clock(),
+      setupRows: () => this.limitSetup.rows(),
+      isEnabled: (account) =>
+        this.engine.accounts.get(account)?.enabled ?? true,
     });
     this.limitTemplates = new LimitTemplates({
       book: limits,
@@ -202,6 +216,7 @@ export class OmsService {
     }
     this.limitSetup.publishAll();
     this.limitTemplates.publishAll();
+    this.limitTree.refresh();
     this.updateLimitUtilisation();
     this.orderEntry = new OrderEntryService({
       engine: this.engine,
@@ -367,6 +382,7 @@ export class OmsService {
       this.tables.limitUtilisation(row);
     }
     this.limitMonitor.update(rows, now);
+    this.limitTree.tick(now);
     return rows;
   }
 

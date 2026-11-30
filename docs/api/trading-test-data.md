@@ -22,7 +22,7 @@ Imports: `@heswell/trading-test-data`, `@heswell/trading-test-data/react`. 20 ex
 
 #### createTradingTestData
 
-*function* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L294)
+*function* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L301)
 
 Create the EXCHANGE and OMS engine-local modules, backed by the real
 
@@ -34,7 +34,7 @@ createTradingTestData({ seed, exchange: exchangeConfig = {}, oms: omsConfig = {}
 
 #### EXCHANGE_TABLE_NAMES
 
-*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L91)
+*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L96)
 
 ```ts
 const EXCHANGE_TABLE_NAMES: readonly ExchangeTableName[]
@@ -42,7 +42,7 @@ const EXCHANGE_TABLE_NAMES: readonly ExchangeTableName[]
 
 #### LOCAL_EXCHANGE_DEFAULTS
 
-*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L157)
+*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L163)
 
 Browser defaults: lighter than the server (50 instruments, 200 bars per
 series) so the showcase stays responsive; everything else is the server
@@ -54,7 +54,7 @@ const LOCAL_EXCHANGE_DEFAULTS: Partial<ExchangeSimConfig>
 
 #### METRICS_TABLE_NAMES
 
-*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L144)
+*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L150)
 
 ```ts
 const METRICS_TABLE_NAMES: readonly MetricsTableName[]
@@ -62,7 +62,7 @@ const METRICS_TABLE_NAMES: readonly MetricsTableName[]
 
 #### OMS_TABLE_NAMES
 
-*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L115)
+*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L120)
 
 ```ts
 const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
@@ -72,7 +72,7 @@ const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
 
 #### TradingTestData
 
-*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L193)
+*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L199)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
 
 #### TradingTestDataOptions
 
-*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L170)
+*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L176)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
 
 #### ExchangeTableName
 
-*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L78)
+*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L83)
 
 ```ts
 type ExchangeTableName = | keyof typeof exchangeTables
@@ -117,7 +117,7 @@ type ExchangeTableName = | keyof typeof exchangeTables
 
 #### OmsLocalTableName
 
-*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L81)
+*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L86)
 
 ```ts
 type OmsLocalTableName = | OmsTableName
@@ -127,7 +127,7 @@ type OmsLocalTableName = | OmsTableName
 
 #### TradingLocalTableName
 
-*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L85)
+*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L90)
 
 ```ts
 type TradingLocalTableName = | ExchangeTableName
@@ -193,7 +193,7 @@ visualLinksFor<T extends string>(defs: Partial<Record<T, TableDefinition>>, modu
 
 #### TradingLocalModule
 
-*class* · [modules/TradingLocalModule.ts](../../packages/trading-test-data/src/modules/TradingLocalModule.ts#L38)
+*class* · [modules/TradingLocalModule.ts](../../packages/trading-test-data/src/modules/TradingLocalModule.ts#L46)
 
 A config-driven engine-local VuuModule. Register it with a LocalEngine
 (createTradingTestData does).
@@ -206,6 +206,8 @@ new TradingLocalModule(config: TradingLocalModuleConfig<T>)
 
 | Member | Description |
 | --- | --- |
+| `getServices(tableName: T)` | The services, calling onSessionChange after changes to a session. |
+| `sessionTableForViewport(viewportId: string)` | The session table a viewport is on, if any. |
 | `getTable(tableName: T)` | Table by name (the engine-local wrapper; `.engineTable` for raw access). |
 | `userForViewport(viewportId: string)` | The user that owns a viewport (falls back to the current user). |
 

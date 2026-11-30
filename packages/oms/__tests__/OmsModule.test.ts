@@ -204,6 +204,7 @@ describe("OmsModule over the Vuu protocol", () => {
         "limitTemplates",
         "limitTemplateLimits",
         "limitTemplateUses",
+        "limitTree",
         "limitOverrides",
       ].sort(),
     );
@@ -371,6 +372,69 @@ describe("OmsModule over the Vuu protocol", () => {
     });
     await risk.row(setupVp, (r) => r.limitKey === QTY && r.warnPct === 75);
     expect(oms.engine.limits.limits.get(BARC)?.soft).toBe(3_500_000);
+  });
+
+  test("limit tree: a session keeps inherited values up to date, and is never saved", async () => {
+    const risk = await login("risk");
+    const columns = ["nodeId", "orderNotional", "orderNotionalEff"];
+    const tree = await risk.createViewport(OMS_MODULE, "limitTree", columns);
+    const own = (await risk.row(tree, (r) => r.nodeId === "ACC-EU-01"))
+      .orderNotional;
+    expect(own).toBeGreaterThan(0);
+    const begun = await risk.rpc(OMS_MODULE, tree, "createSessionTable", {
+      copyOption: "All",
+      sessionType: "edit",
+    });
+    expect(begun.type).toBe("SUCCESS_RESULT");
+    const session = await risk.createViewport(
+      OMS_MODULE,
+      begun.data?.sessionTable as string,
+      columns,
+    );
+    const edit = (key: string, column: string, data: unknown) =>
+      risk.rpc(OMS_MODULE, session, "editCell", { key, column, data });
+    const below = (vp: string) =>
+      risk.rpc(OMS_MODULE, vp, "getOwnValuesBelow", {
+        key: "EQ-EU",
+        column: "orderNotional",
+      });
+    expect(await edit("EQ-EU", "label", "X")).toMatchObject({
+      errorMessage: expect.stringMatching(/not editable/),
+    });
+    expect(await edit("EQ-EU", "orderNotional", 0)).toMatchObject({
+      errorMessage: expect.stringMatching(/over 0/),
+    });
+    expect(await edit("EQ-EU", "orderNotional", 1_234_567)).toMatchObject({
+      type: "SUCCESS_RESULT",
+    });
+    expect(await below(tree)).toMatchObject({ type: "ERROR_RESULT" });
+    expect((await below(session)).data).toContainEqual({
+      key: "ACC-EU-01",
+      value: own,
+    });
+    // cleared: the account takes its desk's value
+    expect(await edit("ACC-EU-01", "orderNotional", null)).toMatchObject({
+      type: "SUCCESS_RESULT",
+    });
+    await risk.row(
+      session,
+      (r) =>
+        r.nodeId === "ACC-EU-01" &&
+        r.orderNotional === null &&
+        r.orderNotionalEff === 1_234_567,
+    );
+    expect(
+      await risk.rpc(OMS_MODULE, session, "endEditSession", { save: true }),
+    ).toMatchObject({
+      type: "ERROR_RESULT",
+      errorMessage: expect.stringMatching(/limitSetup session/),
+    });
+    expect(
+      await risk.rpc(OMS_MODULE, session, "endEditSession", { save: false }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    expect(
+      risk.rowsOf(tree).find((r) => r.nodeId === "ACC-EU-01")?.orderNotional,
+    ).toBe(own);
   });
 
   test("limit templates: imported, edited and saved without approval; only a supervisor saves", async () => {
@@ -1131,7 +1195,7 @@ describe("OmsModule over the Vuu protocol", () => {
       await alice.rpc(OMS_MODULE, fills, "beginEditSession", {}),
     ).toMatchObject({
       errorMessage:
-        "beginEditSession: only parentOrders, limitSetup and limitTemplateLimits support edit sessions",
+        "beginEditSession: only parentOrders, limitSetup, limitTree and limitTemplateLimits support edit sessions",
     });
 
     expect(

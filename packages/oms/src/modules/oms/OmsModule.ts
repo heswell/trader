@@ -60,6 +60,7 @@ const TABLES: readonly OmsTableName[] = [
   "limitTemplates",
   "limitTemplateLimits",
   "limitTemplateUses",
+  "limitTree",
 ];
 
 /** Limit tables: rows by entityId, not account. */
@@ -74,6 +75,7 @@ const LIMIT_TABLES: readonly OmsTableName[] = [
   "limitSetup",
   "limitChanges",
   "limitTemplateUses",
+  "limitTree",
 ];
 
 /**

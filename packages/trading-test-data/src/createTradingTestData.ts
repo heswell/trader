@@ -71,6 +71,11 @@ import {
 } from "@heswell/trading-metrics/publish";
 import { limitSetupEditHooks } from "./modules/limitSetupEditHooks";
 import { limitTemplateEditHooks } from "./modules/limitTemplateEditHooks";
+import {
+  limitTreeEditHooks,
+  resolveTreeSession,
+  treeOwnValuesBelow,
+} from "./modules/limitTreeEdits";
 import { parentOrdersEditHooks } from "./modules/parentOrdersEditHooks";
 import { TradingLocalModule } from "./modules/TradingLocalModule";
 import { visualLinksFor } from "./modules/visualLinks";
@@ -137,6 +142,7 @@ export const OMS_TABLE_NAMES: readonly OmsLocalTableName[] = [
   "limitTemplates",
   "limitTemplateLimits",
   "limitTemplateUses",
+  "limitTree",
   "positionPrices",
   "orderEntryPrices",
 ];
@@ -277,6 +283,7 @@ const LIMIT_TABLE_NAMES = [
   "limitSetup",
   "limitChanges",
   "limitTemplateUses",
+  "limitTree",
 ] as const;
 
 const forEachTable = <T extends string, V>(
@@ -533,6 +540,28 @@ export const createTradingTestData = ({
   // limitSetup and limitTemplateLimits sessions add limits with addRow (as
   // OmsRpcHandler).
   const limitSetupServices = omsServices.filter((s) => s.rpcName !== "addRow");
+  const limitTreeServices: RpcService[] = [
+    ...limitSetupServices,
+    {
+      // As OmsRpcHandler: only in a session, so only rows the user can see.
+      rpcName: "getOwnValuesBelow",
+      service: async ({ context, params }) => {
+        const table =
+          context.type === "VIEWPORT_CONTEXT"
+            ? oms.sessionTableForViewport(context.viewPortId)
+            : undefined;
+        return table
+          ? {
+              type: "SUCCESS_RESULT",
+              data: treeOwnValuesBelow(table, params as object),
+            }
+          : {
+              type: "ERROR_RESULT",
+              errorMessage: "getOwnValuesBelow: needs an edit session",
+            };
+      },
+    },
+  ];
   // Every OMS table carries an `account` column (as OmsModule on the server).
   const permission: PermissionFunction = (viewport) => {
     const access = omsService.accessFor(viewport.user);
@@ -581,6 +610,7 @@ export const createTradingTestData = ({
   const omsEditHooks: Partial<Record<OmsLocalTableName, EditHooks>> = {
     parentOrders: parentOrdersEditHooks(omsService, rpc),
     limitSetup: limitSetupEditHooks(omsService),
+    limitTree: limitTreeEditHooks(omsService),
     limitTemplateLimits: limitTemplateEditHooks(omsService),
   };
   const oms: TradingLocalModule<OmsLocalTableName> = new TradingLocalModule({
@@ -592,7 +622,9 @@ export const createTradingTestData = ({
         ? orderEntryServices
         : name === "limitSetup" || name === "limitTemplateLimits"
           ? limitSetupServices
-          : omsServices,
+          : name === "limitTree"
+            ? limitTreeServices
+            : omsServices,
     ),
     visualLinks: visualLinksFor<OmsLocalTableName>(omsTables, OMS_TABLE_NAMES),
     permissionFunctions: forEachTable(OMS_TABLE_NAMES, (name) =>
@@ -612,6 +644,7 @@ export const createTradingTestData = ({
     // beginEditSession uses the source table's hooks and services,
     // createSessionTable its blueprint's
     editHooks: omsEditHooks,
+    onSessionChange: { limitTree: resolveTreeSession },
     editableTables: OMS_TABLE_NAMES.filter(hasSessionTable),
     sessionTableDefs: Object.fromEntries(
       omsSessionTables.map(({ name, keyField, columns, sourceTable }) => [
@@ -622,7 +655,10 @@ export const createTradingTestData = ({
             name: c.name,
             serverDataType: c.dataType,
           })),
-          services: limitSetupServices,
+          services:
+            sourceTable.name === "limitTree"
+              ? limitTreeServices
+              : limitSetupServices,
           editHooks: omsEditHooks[sourceTable.name as OmsLocalTableName],
         },
       ]),

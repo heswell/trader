@@ -8,6 +8,7 @@ export * from "./domain/session";
 export * from "./domain/entryMessages";
 export * from "./domain/orderEntryRules";
 export * from "./domain/limits";
+export * from "./domain/limitTree";
 export * from "./tables/tableDefinition";
 export * from "./tables/tables";
 export * from "./tables/sessionTables";

@@ -39,7 +39,7 @@ const oms = createOms(sim.gateway, {
 These are the `trading-schemas` OMS tables: `accounts`, `parentOrders`, `childOrders`, `fills`, `positions`, `pnlHistory`,
 `accountPnlHistory`, `clientBots`, `clientBotParams`, `limitEntities`, `limits`, `limitUtilisation`, `limitBreaches`,
 `limitBreachEvents`, `limitRequests`, `killSwitches`, `limitOverrides`, `limitSetup`, `limitChangeSets`,
-`limitChanges`, `limitTemplates`, `limitTemplateLimits`, `limitTemplateUses`, plus the
+`limitChanges`, `limitTemplates`, `limitTemplateLimits`, `limitTemplateUses`, `limitTree`, plus the
 `positionPrices` join (positions ⟕ EXCHANGE prices).
 EXCHANGE must be registered first.
 
@@ -81,7 +81,7 @@ EXCHANGE must be registered first.
   `limitBreachEvents` (`eventId`), `limitRequests` (`requestId`) and `killSwitches` (`entityId`) are the trading limits. See
   [Limits](#limits). Rows are filtered by `entityId`: a user sees the entities of the accounts they can see and every
   entity above them (their desk and the Firm). `limitSetup` (`limitKey`) and `limitChanges` (`changeId`) are filtered
-  the same way, and so is `limitTemplateUses` (`useId`). `limitChangeSets` (`changeSetId`) is open to every user,
+  the same way, and so are `limitTemplateUses` (`useId`) and `limitTree` (`nodeId`). `limitChangeSets` (`changeSetId`) is open to every user,
   since a set can span entities. So are `limitTemplates` (`templateId`) and `limitTemplateLimits`
   (`templateLimitKey`), since a template has no entity.
 
@@ -119,7 +119,7 @@ accounts (`src/limits/LimitBook.ts`). Metrics, scopes, periods and states are in
 - `limitSetup` has one row per limit, with Warn % and Hard % (warning and hard as a % of the limit), its `status`
   (`ACTIVE`, `PENDING` in a change set, `TEMPORARY` while an increase is in force) and a `note`. A pending row shows
   the values its change set proposes, and the ones in force in `wasWarnPct` / `wasSoft` / `wasHardPct`.
-- An edit session on `limitSetup` (`beginEditSession`) edits `warnPct`, `soft`, `hardPct`, `period`, `owner`,
+- An edit session on `limitSetup` (`createSessionTable` with `sessionType: "edit"`) edits `warnPct`, `soft`, `hardPct`, `period`, `owner`,
   `effectiveFrom` and `effectiveTo`; `addRow` adds a limit (key `<entityId>:<metric>[:<ric>]`); `deleteRow` removes one.
   Pending and temporary rows refuse edits.
 - Saving (`endEditSession` with `save`) needs a `trading-supervisor` and a reason, sent first with
@@ -128,8 +128,23 @@ accounts (`src/limits/LimitBook.ts`). Metrics, scopes, periods and states are in
 - A supervisor other than the maker approves it (`approveLimitChanges`, optionally only some `limitKeys`; the others
   are dropped) and it applies at once, or rejects it (`rejectLimitChanges`). The maker can withdraw it
   (`withdrawLimitChanges`). Either way its rows unlock.
+- A value on a cap metric can't be above its parent's. Saving refuses a set that would put one there, counting the
+  set's other changes but not other pending sets. Approving checks again, because other sets may have changed the
+  caps since. A limit that was already over its cap doesn't stop other changes.
 - Change sets and, once one has been approved, every limit are kept with the OMS state
   (`OmsEngine.registerState`): in snapshots and journal batches, restored on a restart.
+
+**Limits as a tree** (`src/limits/LimitTree.ts`, rules in trading-schemas' `domain/limitTree.ts`):
+
+- `limitTree` has a row for each entity, and one for each RIC with limits of its own, under its entity (`parentId`,
+  for vuu's parent-key tree). Each metric has four columns (`LIMIT_TREE_METRICS`), e.g. `orderQty` (the row's own
+  value, null if it sets none), `orderQtyEff` (its own or inherited value), `orderQtyState` (`LimitCellState`) and
+  `orderQtyWas` (the value that a pending change or a temporary increase replaces).
+- Inherited values come from limits in force. A pending change, or a limit outside its effective dates, doesn't
+  count. `pending` and `temporary` include the rows below, so a filter on them keeps the path down to each one.
+- An edit session on `limitTree` updates its inherited values after each change. Null clears a value. vuu's
+  `getOwnValuesBelow` (sessions only) lists the rows below that set their own value, leaving out locked ones.
+  **These sessions can't be saved**: the setup UI makes the same changes in a `limitSetup` session and saves that.
 
 **Limit templates** (`src/limits/LimitTemplates.ts`) are named sets of limits with no entity, at most one per metric:
 

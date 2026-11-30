@@ -8,7 +8,8 @@ import {
 } from "@heswell/trading-schemas";
 import { createExchangeSimulator, ManualClock } from "@heswell/exchange-sim";
 import { createOms } from "../src/engine/OmsService";
-import { limitBookFor } from "../src/limits/LimitBook";
+import { limitBookFor, limitDefinition } from "../src/limits/LimitBook";
+import { LimitTree } from "../src/limits/LimitTree";
 import { LimitSetup, type SessionChange } from "../src/limits/LimitSetup";
 import { handleLimitsRpc } from "../src/modules/oms/limitsRpc";
 import { resolveAccess, TradingRole } from "../src/permissions/access";
@@ -354,5 +355,196 @@ describe("persisted with the OMS", () => {
       { name: "bob", authorizations: [TradingRole.Execute] },
     );
     expect(result.type).toBe("ERROR_RESULT");
+  });
+});
+
+describe("caps", () => {
+  const add = (
+    entityId: string,
+    metric: LimitMetric,
+    soft: number,
+  ): SessionChange => {
+    const key = `${entityId}:${metric}`;
+    return {
+      action: "addRow",
+      key,
+      values: { limitKey: key, entityId, metric, soft },
+    };
+  };
+  const { DailyLoss } = LimitMetric;
+  type Setup = ReturnType<typeof fixture>["setup"];
+  const save = (setup: Setup, ...changes: SessionChange[]) => {
+    setup.stageReason("risk-admin", "caps");
+    return setup.save(changes, riskAdmin, all);
+  };
+  const saved = (setup: Setup, ...changes: SessionChange[]) => {
+    const result = save(setup, ...changes);
+    if (!result.ok) throw Error(result.text);
+    return result.value.changeSetId;
+  };
+
+  test("a value above its parent's cap can't be saved; the set's own changes count", () => {
+    const { setup } = fixture();
+    const approved = setup.approve(
+      saved(setup, add("EQ-ASIA", DailyLoss, 1_000_000)),
+      sam,
+      all,
+    );
+    expect(approved.ok).toBe(true);
+    const over = add("ACC-ASIA-03", DailyLoss, 1_200_000);
+    expect(save(setup, over)).toMatchObject({
+      ok: false,
+      text: "ACC-ASIA-03:DAILY_LOSS: Daily loss is above the EQ-ASIA cap of 1,000,000",
+    });
+    const raise: SessionChange = {
+      action: "editCell",
+      key: "EQ-ASIA:DAILY_LOSS",
+      values: { ...setup.row("EQ-ASIA:DAILY_LOSS"), soft: 1_500_000 },
+    };
+    expect(save(setup, over, raise).ok).toBe(true);
+  });
+
+  test("approving checks the caps again: another set can have changed them", () => {
+    const { setup, book } = fixture();
+    const account = saved(setup, add("ACC-ASIA-03", DailyLoss, 1_200_000));
+    const desk = saved(setup, add("EQ-ASIA", DailyLoss, 1_000_000));
+    expect(setup.approve(desk, sam, all).ok).toBe(true);
+    expect(setup.approve(account, sam, all)).toMatchObject({
+      ok: false,
+      text: expect.stringMatching(/above the EQ-ASIA cap/),
+    });
+    expect(setup.changeSets.get(account)?.status).toBe(ChangeSetStatus.Pending);
+    expect(book.limits.has("ACC-ASIA-03:DAILY_LOSS")).toBe(false);
+  });
+
+  test("a limit already over its cap doesn't stop other changes", () => {
+    const { setup, book, edit } = fixture();
+    for (const [entityId, soft] of [
+      ["EQ-US", 1_000],
+      ["ACC-US-01", 2_000],
+    ] as const) {
+      book.set(limitDefinition(entityId, DailyLoss, soft));
+    }
+    expect(save(setup, edit(QTY, { warnPct: 75 })).ok).toBe(true);
+    expect(
+      save(setup, {
+        action: "editCell",
+        key: "ACC-US-01:DAILY_LOSS",
+        values: { ...setup.row("ACC-US-01:DAILY_LOSS"), soft: 3_000 },
+      }).ok,
+    ).toBe(false);
+  });
+});
+
+describe("limitTree rows", () => {
+  const treeFixture = () => {
+    const f = fixture();
+    const rows = new Map<string, Record<string, unknown>>();
+    let writes = 0;
+    let now = 1_700_000_000_000;
+    const tree = new LimitTree({
+      book: f.book,
+      clock: () => now,
+      setupRows: () => f.setup.rows(),
+      isEnabled: (account) => account !== "ACC-ASIA-03",
+      sink: {
+        limitTree: (row) => {
+          writes += 1;
+          const values = row as Record<string, unknown>;
+          rows.set(String(values.nodeId), values);
+        },
+        deleteRow: (_table, key) => rows.delete(key),
+      },
+    });
+    tree.refresh();
+    return {
+      ...f,
+      tree,
+      rows,
+      writes: () => writes,
+      at: (time: number) => {
+        now = time;
+        tree.tick(time);
+      },
+    };
+  };
+
+  test("own and inherited values, each row after its parent", () => {
+    const { rows, book, tree, writes } = treeFixture();
+    book.set(limitDefinition("FIRM", LimitMetric.OrderRate, 300));
+    const before = writes();
+    tree.refresh();
+    expect(writes() - before).toBe(book.entities.size);
+    tree.refresh();
+    expect(writes() - before).toBe(book.entities.size);
+    expect([...rows.keys()][0]).toBe("FIRM");
+    expect(rows.get("ACC-US-01")).toMatchObject({
+      parentId: "EQ-US",
+      label: "ACC-US-01 · US Flow",
+      enabled: true,
+      orderQty: book.limits.get(QTY)?.soft,
+      orderQtyEff: book.limits.get(QTY)?.soft,
+      orderRate: null,
+      orderRateEff: 300,
+    });
+    expect(rows.get("ACC-ASIA-03")?.enabled).toBe(false);
+  });
+
+  test("a pending carve-out adds a row, counted up to the Firm; rejecting deletes it", () => {
+    const { rows, setup, tree } = treeFixture();
+    setup.stageReason("risk-admin", "carve-out");
+    const saved = setup.save(
+      [
+        {
+          action: "addRow",
+          key: BARC,
+          values: {
+            limitKey: BARC,
+            entityId: "ACC-EU-02",
+            metric: LimitMetric.PositionNotional,
+            ric: "BARC.L",
+            soft: 3_500_000,
+          },
+        },
+      ],
+      riskAdmin,
+      all,
+    );
+    if (!saved.ok) throw Error(saved.text);
+    tree.refresh();
+    expect(rows.get("ACC-EU-02:BARC.L")).toMatchObject({
+      parentId: "ACC-EU-02",
+      entityType: "RIC",
+      positionNotional: 3_500_000,
+      positionNotionalState: "PENDING_NEW",
+      orderQty: null,
+      orderQtyEff: null,
+    });
+    for (const id of ["ACC-EU-02", "EQ-EU", "FIRM"]) {
+      expect(rows.get(id)?.pending).toBe(1);
+    }
+    expect(rows.get("EQ-US")?.pending).toBe(0);
+    setup.reject(saved.value.changeSetId, sam, all);
+    tree.refresh();
+    expect(rows.has("ACC-EU-02:BARC.L")).toBe(false);
+    expect(rows.get("FIRM")?.pending).toBe(0);
+  });
+
+  test("a limit that starts later applies to those below from its date", () => {
+    const { rows, book, tree, at } = treeFixture();
+    const from = 1_700_000_100_000;
+    book.set(
+      limitDefinition("EQ-US", LimitMetric.OrderRate, 50, {
+        effectiveFrom: from,
+      }),
+    );
+    tree.refresh();
+    expect(rows.get("EQ-US")).toMatchObject({
+      orderRate: 50,
+      orderRateState: "SCHEDULED",
+    });
+    expect(rows.get("ACC-US-01")?.orderRateEff).toBeNull();
+    at(from);
+    expect(rows.get("ACC-US-01")?.orderRateEff).toBe(50);
   });
 });

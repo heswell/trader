@@ -62,6 +62,7 @@ export class TableSink implements OmsSink, PnlHistorySink {
     limitTemplates: 0,
     limitTemplateLimits: 0,
     limitTemplateUses: 0,
+    limitTree: 0,
   };
 
   attach(name: OmsTableName, table: OmsTable) {
@@ -136,6 +137,7 @@ export class TableSink implements OmsSink, PnlHistorySink {
     this.#write("limitTemplateLimits", { ...row });
   limitTemplateUse = (row: object) =>
     this.#write("limitTemplateUses", { ...row });
+  limitTree = (row: object) => this.#write("limitTree", { ...row });
   /** An orderEntry row (a full row to insert, or the changed columns). */
   orderEntry = (row: Record<string, unknown>) => this.#write("orderEntry", row);
 

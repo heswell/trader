@@ -150,7 +150,7 @@ describe("determinism", () => {
     expect(other.oms.getTable("parentOrders").data.length).toBe(1);
     expect(td.oms.getTable("parentOrders").data.length).toBe(0);
     other.dispose();
-    expect(td.engine.getTableList().length).toBe(53);
+    expect(td.engine.getTableList().length).toBe(54);
   });
 
   test("advance requires a manual clock", () => {
@@ -511,6 +511,48 @@ describe("OMS rpc", () => {
       (book.limits.get(QTY)?.soft ?? 0) * 0.75,
     );
     expect(book.limits.get(BARC)?.soft).toBe(3_500_000);
+    ds.unsubscribe();
+  });
+
+  test("a limitTree edit session keeps inherited values up to date, and is never saved", async () => {
+    setCurrentUser({
+      name: "risk-admin",
+      authorizations: ["trading-supervisor"],
+    });
+    const ds = createDs(td.oms, "limitTree");
+    await ds.subscribe({ range: RANGE }, () => undefined);
+    const session = await openTableSession(ds);
+    const table = td.oms.sessionTableForViewport(session.viewport as string);
+    if (!table) throw Error("no session table");
+    const cell = (key: string, column: string) =>
+      table.findByKey(key)?.[table.map[column]];
+    const own = cell("ACC-US-01", "orderQty");
+    const success = { type: "SUCCESS_RESULT" } as const;
+    expect(await session.editCell?.("EQ-US", "orderQty", 0)).toMatchObject({
+      type: "ERROR_RESULT",
+    });
+    expect(await session.editCell?.("EQ-US", "orderQty", 40_000)).toMatchObject(
+      success,
+    );
+    const below = () =>
+      session.rpcRequest?.({
+        type: "RPC_REQUEST",
+        rpcName: "getOwnValuesBelow",
+        params: { key: "EQ-US", column: "orderQty" },
+      });
+    expect(await below()).toMatchObject({
+      data: [{ key: "ACC-US-01", value: own }, { key: "ACC-US-02" }],
+    });
+    expect(
+      await session.editCell?.("ACC-US-01", "orderQty", null as never),
+    ).toMatchObject(success);
+    expect(cell("ACC-US-01", "orderQty")).toBeNull();
+    expect(cell("ACC-US-01", "orderQtyEff")).toBe(40_000);
+    await session.undoRowChange?.("ACC-US-01");
+    expect(cell("ACC-US-01", "orderQtyEff")).toBe(own as number);
+    expect(await session.endEditSession?.(true).catch((e) => e)).toBeInstanceOf(
+      Error,
+    );
     ds.unsubscribe();
   });
 

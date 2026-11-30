@@ -1,5 +1,5 @@
 import type { ColumnDefinition, TableDefinition } from "./tableDefinition";
-import { limitSetup, limitTemplateLimits } from "./tables";
+import { limitSetup, limitTemplateLimits, limitTree } from "./tables";
 
 /** What a session is for (vuu's SessionType, less `export`). */
 export type EditSessionType = "edit" | "import";
@@ -34,6 +34,7 @@ const defineSessionTable = (
 /** The OMS module's session tables. */
 export const omsSessionTables: readonly SessionTableDefinition[] = [
   defineSessionTable("edit", limitSetup),
+  defineSessionTable("edit", limitTree),
   defineSessionTable("edit", limitTemplateLimits),
   // vuu's CSV upload numbers the rows it adds
   defineSessionTable("import", limitTemplateLimits, [
