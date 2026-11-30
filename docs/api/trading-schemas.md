@@ -152,7 +152,7 @@ decimalsOf(value: number): number
 
 #### decodeEntryMessages
 
-*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L79)
+*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L83)
 
 Messages in a vuuMsg value. A value that is not an encoded list (e.g. a
 vuu-server stale message) is returned as one form-level error.
@@ -163,7 +163,7 @@ decodeEntryMessages(vuuMsg: string | null | undefined): EntryMessage[]
 
 #### encodeEntryMessages
 
-*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L59)
+*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L63)
 
 vuuMsg text for a list of messages ('' when there are none).
 
@@ -173,7 +173,7 @@ encodeEntryMessages(messages: readonly EntryMessage[]): string
 
 #### entryFieldForCode
 
-*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L154)
+*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L159)
 
 The draft field a reject reason or risk code is about ("form" if none).
 
@@ -183,7 +183,7 @@ entryFieldForCode(code: string): string
 
 #### entryReviewMessages
 
-*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L124)
+*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L128)
 
 The messages that send the order through Review first.
 
@@ -204,7 +204,7 @@ formatTickBands(bands: readonly TickBand[]): string
 
 #### hasEntryErrors
 
-*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L120)
+*function* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L124)
 
 true if any message blocks sending.
 
@@ -256,7 +256,7 @@ isContinuousMatching(phase: TradingPhase): boolean
 
 #### isEnumValue
 
-*function* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L298)
+*function* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L302)
 
 Type guard: `value` is one of the `allowed` enum values.
 
@@ -701,7 +701,7 @@ workingStatusFor(cumQty: number, amended: boolean): "NEW" | "PARTIALLY_FILLED" |
 
 #### ALGO_STRATEGIES
 
-*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L269)
+*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L273)
 
 ```ts
 const ALGO_STRATEGIES: readonly ValueOf<Readonly<{ readonly Dma: "DMA"; readonly Twap: "TWAP"; readonly Vwap: "VWAP"; readonly Pov: "POV"; }>>[]
@@ -727,7 +727,7 @@ const ALGO_STRATEGY_GROUPS: readonly AlgoStrategyGroup[]
 
 #### AlgoStrategy
 
-*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L262)
+*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L266)
 
 How the OMS works a parent order. DMA sends one child straight to the
 exchange; the others slice the order over time (see the OMS algo container).
@@ -738,7 +738,7 @@ const AlgoStrategy: Readonly<{ readonly Dma: "DMA"; readonly Twap: "TWAP"; reado
 
 #### BOOK_EVENT_TYPES
 
-*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L295)
+*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L299)
 
 ```ts
 const BOOK_EVENT_TYPES: readonly ValueOf<Readonly<{ readonly Add: "ADD"; readonly Execute: "EXECUTE"; readonly Reduce: "REDUCE"; readonly Delete: "DELETE"; readonly Reset: "RESET"; }>>[]
@@ -746,7 +746,7 @@ const BOOK_EVENT_TYPES: readonly ValueOf<Readonly<{ readonly Add: "ADD"; readonl
 
 #### BookEventType
 
-*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L287)
+*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L291)
 
 Type of an order-by-order (L3) book event in the EXCHANGE `bookEvents`
 table. EXECUTE is reported against the resting (maker) order only; an
@@ -760,7 +760,7 @@ const BookEventType: Readonly<{ readonly Add: "ADD"; readonly Execute: "EXECUTE"
 
 #### BOT_TYPES
 
-*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L278)
+*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L282)
 
 ```ts
 const BOT_TYPES: readonly ValueOf<Readonly<{ readonly MarketMaker: "MARKET_MAKER"; readonly Taker: "TAKER"; readonly All: "ALL"; }>>[]
@@ -768,7 +768,7 @@ const BOT_TYPES: readonly ValueOf<Readonly<{ readonly MarketMaker: "MARKET_MAKER
 
 #### BotType
 
-*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L272)
+*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L276)
 
 Bot categories driven by the exchange-sim `setBotRate` admin RPC.
 
@@ -876,7 +876,7 @@ const EntryMessageLevel: Readonly<{ readonly Error: "E"; readonly Review: "R"; r
 Codes of the pre-trade risk warnings (the other codes are RejectReasons).
 
 ```ts
-const EntryRiskCode: Readonly<{ readonly MaxOrderQty: "maxOrderQty"; readonly MaxOrderNotional: "maxOrderNotional"; readonly MaxPositionNotional: "maxPositionNotional"; readonly MaxDelta: "maxDeltaUsd"; readonly Collar: "collar"; readonly NoPrice: "noPrice"; }>
+const EntryRiskCode: Readonly<{ readonly MaxOrderQty: "maxOrderQty"; readonly MaxOrderNotional: "maxOrderNotional"; readonly MaxPositionNotional: "maxPositionNotional"; readonly MaxDelta: "maxDeltaUsd"; readonly MaxGrossNotional: "maxGrossNotional"; readonly OrderRate: "orderRate"; readonly Collar: "collar"; readonly NoPrice: "noPrice";...
 ```
 
 #### EXEC_TYPES
@@ -920,7 +920,7 @@ const FLAT_PROFILE: VolumeProfileParams
 
 #### FORM_FIELD
 
-*const* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L40)
+*const* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L44)
 
 The field of a message about the order as a whole.
 
@@ -1184,10 +1184,10 @@ const PutCall: Readonly<{ readonly Call: "CALL"; readonly Put: "PUT"; }>
 
 #### REJECT_REASONS
 
-*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L256)
+*const* · [domain/enums.ts](../../packages/trading-schemas/src/domain/enums.ts#L260)
 
 ```ts
-const REJECT_REASONS: readonly ValueOf<Readonly<{ readonly InvalidRequest: "INVALID_REQUEST"; readonly UnknownInstrument: "UNKNOWN_INSTRUMENT"; readonly UnknownAccount: "UNKNOWN_ACCOUNT"; readonly AccountDisabled: "ACCOUNT_DISABLED"; ... 24 more ...; readonly InternalError: "INTERNAL_ERROR"; }>>[]
+const REJECT_REASONS: readonly ValueOf<Readonly<{ readonly InvalidRequest: "INVALID_REQUEST"; readonly UnknownInstrument: "UNKNOWN_INSTRUMENT"; readonly UnknownAccount: "UNKNOWN_ACCOUNT"; readonly AccountDisabled: "ACCOUNT_DISABLED"; ... 26 more ...; readonly InternalError: "INTERNAL_ERROR"; }>>[]
 ```
 
 #### RejectReason
@@ -1199,7 +1199,7 @@ Reject reason codes, carried in `parentOrders.rejectReason` /
 messages (see `formatRpcError`).
 
 ```ts
-const RejectReason: Readonly<{ readonly InvalidRequest: "INVALID_REQUEST"; readonly UnknownInstrument: "UNKNOWN_INSTRUMENT"; readonly UnknownAccount: "UNKNOWN_ACCOUNT"; readonly AccountDisabled: "ACCOUNT_DISABLED"; ... 24 more ...; readonly InternalError: "INTERNAL_ERROR"; }>
+const RejectReason: Readonly<{ readonly InvalidRequest: "INVALID_REQUEST"; readonly UnknownInstrument: "UNKNOWN_INSTRUMENT"; readonly UnknownAccount: "UNKNOWN_ACCOUNT"; readonly AccountDisabled: "ACCOUNT_DISABLED"; ... 26 more ...; readonly InternalError: "INTERNAL_ERROR"; }>
 ```
 
 #### ScenarioStatus
@@ -1357,7 +1357,7 @@ const VOLUME_PROFILES: Readonly<{ flat: VolumeProfileParams; u: VolumeProfilePar
 
 #### EntryMessage
 
-*interface* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L42)
+*interface* · [domain/entryMessages.ts](../../packages/trading-schemas/src/domain/entryMessages.ts#L46)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
