@@ -496,3 +496,103 @@ export const validateLimitSetupValue = (
       return undefined;
   }
 };
+
+// -------------------------------------------------------------- templates
+
+/**
+ * One limit of a template: a limit without an entity. A template has at most
+ * one for each metric.
+ */
+export interface LimitTemplateLimit {
+  metric: LimitMetric;
+  scope: LimitScope;
+  period: LimitPeriod;
+  warnPct: number;
+  soft: number;
+  hardPct: number;
+  currency: string;
+}
+
+/** The limitTemplateLimits columns an edit session can change. */
+export const LIMIT_TEMPLATE_EDITABLE_COLUMNS = Object.freeze([
+  "period",
+  "warnPct",
+  "soft",
+  "hardPct",
+] as const);
+export type LimitTemplateField =
+  (typeof LIMIT_TEMPLATE_EDITABLE_COLUMNS)[number];
+
+/** The id of a template: its name in lower case, words joined with "-". */
+export const limitTemplateIdOf = (name: string) =>
+  name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/** The key of a template's limit: template and metric. */
+export const limitTemplateLimitKeyOf = (templateId: string, metric: string) =>
+  `${templateId}:${metric}`;
+
+/** How an entity's limit compares with a template's. */
+export const LimitTemplateMatch = Object.freeze({
+  Same: "SAME",
+  /** The entity has no limit of its own for the metric. */
+  Missing: "MISSING",
+  Differs: "DIFFERS",
+  /** Pending or temporary: applying a template skips it. */
+  Locked: "LOCKED",
+} as const);
+export type LimitTemplateMatch = ValueOf<typeof LimitTemplateMatch>;
+
+/** An entity's own limit, as compared with a template's (a limitSetup row). */
+export type LimitTemplateTarget = Pick<
+  LimitTemplateLimit,
+  LimitTemplateField
+> & { status: LimitSetupStatus };
+
+export interface LimitTemplateComparison {
+  limitKey: string;
+  entityId: string;
+  template: LimitTemplateLimit;
+  /** The entity's own limit; absent when it has none. */
+  current?: LimitTemplateTarget;
+  match: LimitTemplateMatch;
+  /** The fields that differ (DIFFERS, LOCKED). */
+  fields: LimitTemplateField[];
+}
+
+/** Limits hold absolute levels, so percentages come back to 2 decimals. */
+const comparable = (field: LimitTemplateField, value: string | number) =>
+  field === "warnPct" || field === "hardPct"
+    ? Math.round(Number(value) * 100)
+    : value;
+
+/**
+ * Compare an entity's own limits with a template's, one line per template
+ * limit. Limits the template doesn't have, and those for one RIC, are left
+ * alone. `limitOf` finds the entity's own limit by limitKey.
+ */
+export const compareWithLimitTemplate = (
+  entityId: string,
+  limits: readonly LimitTemplateLimit[],
+  limitOf: (limitKey: string) => LimitTemplateTarget | undefined,
+): LimitTemplateComparison[] =>
+  limits.map((template) => {
+    const limitKey = limitKeyOf(entityId, template.metric);
+    const current = limitOf(limitKey);
+    const fields = current
+      ? LIMIT_TEMPLATE_EDITABLE_COLUMNS.filter(
+          (f) => comparable(f, current[f]) !== comparable(f, template[f]),
+        )
+      : [];
+    const match = !current
+      ? LimitTemplateMatch.Missing
+      : current.status !== LimitSetupStatus.Active
+        ? LimitTemplateMatch.Locked
+        : fields.length > 0
+          ? LimitTemplateMatch.Differs
+          : LimitTemplateMatch.Same;
+    return { limitKey, entityId, template, current, match, fields };
+  });

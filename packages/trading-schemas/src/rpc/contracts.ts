@@ -91,6 +91,7 @@ export const RpcName = Object.freeze({
   ApproveLimitChanges: "approveLimitChanges",
   RejectLimitChanges: "rejectLimitChanges",
   WithdrawLimitChanges: "withdrawLimitChanges",
+  CreateLimitTemplate: "createLimitTemplate",
 } as const);
 export type RpcName = (typeof RpcName)[keyof typeof RpcName];
 
@@ -166,6 +167,7 @@ export const LIMITS_RPC_NAMES = Object.freeze([
   RpcName.ApproveLimitChanges,
   RpcName.RejectLimitChanges,
   RpcName.WithdrawLimitChanges,
+  RpcName.CreateLimitTemplate,
 ] as const);
 
 const id = string({ maxLength: 64 });
@@ -642,10 +644,13 @@ export interface CheckLimitsResponse {
 /**
  * The reason for the caller's next limit setup save: sent just before
  * endEditSession saves a session on limitSetup, which becomes a change set
- * with this reason.
+ * with this reason. `templates` lists the templates applied in the session
+ * (comma separated `templateId:entityId`), recorded as used once the set is
+ * approved.
  */
 export const setLimitChangeReasonParams = object({
   reason: string({ minLength: 1, maxLength: 500 }),
+  templates: optional(string({ minLength: 0, maxLength: 8000 })),
 });
 export type SetLimitChangeReasonRequest = Infer<
   typeof setLimitChangeReasonParams
@@ -674,6 +679,23 @@ export type LimitChangesActionRequest = Infer<typeof limitChangesActionParams>;
 export interface LimitChangesResponse {
   changeSetId: string;
   status: string;
+}
+
+/**
+ * Make a limit template (a supervisor): empty, or a copy of the limits of
+ * `copyOf` (a templateId). Its limits are edited in a session on
+ * limitTemplateLimits.
+ */
+export const createLimitTemplateParams = object({
+  name: string({ minLength: 1, maxLength: 60 }),
+  copyOf: optional(id),
+});
+export type CreateLimitTemplateRequest = Infer<
+  typeof createLimitTemplateParams
+>;
+
+export interface CreateLimitTemplateResponse {
+  templateId: string;
 }
 
 export interface KillSwitchResponse {
@@ -892,6 +914,10 @@ export interface RpcContracts {
   approveLimitChanges: [ApproveLimitChangesRequest, LimitChangesResponse];
   rejectLimitChanges: [LimitChangesActionRequest, LimitChangesResponse];
   withdrawLimitChanges: [LimitChangesActionRequest, LimitChangesResponse];
+  createLimitTemplate: [
+    CreateLimitTemplateRequest,
+    CreateLimitTemplateResponse,
+  ];
 }
 export type RpcRequestParams<N extends RpcName> = RpcContracts[N][0];
 export type RpcResponseData<N extends RpcName> = RpcContracts[N][1];
@@ -1010,6 +1036,7 @@ const validators = {
   approveLimitChanges: approveLimitChangesParams,
   rejectLimitChanges: limitChangesActionParams,
   withdrawLimitChanges: limitChangesActionParams,
+  createLimitTemplate: createLimitTemplateParams,
 } as const;
 
 /**

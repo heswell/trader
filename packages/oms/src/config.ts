@@ -1,4 +1,5 @@
 import { parseLimits } from "./limits/LimitBook";
+import { parseLimitTemplates } from "./limits/LimitTemplates";
 /**
  * OMS configuration. Every knob can be set in application.conf as
  * `oms.<key>` or with an `OMS_<KEY>` environment variable (UPPER_SNAKE_CASE of
@@ -55,6 +56,12 @@ export interface OmsConfig {
    */
   limits: string;
   /**
+   * Limit templates to start with, comma separated `NAME:METRIC=value` (see
+   * parseLimitTemplates); empty = none. Not read once a template has been
+   * changed and saved.
+   */
+  limitTemplates: string;
+  /**
    * Who an unacknowledged breach escalates to (after 5 minutes, or on
    * Escalate), and who approves a temporary increase by default.
    */
@@ -80,6 +87,7 @@ export const DEFAULT_OMS_CONFIG: Readonly<OmsConfig> = Object.freeze({
   clientAccounts: 5,
   clientBots: "",
   limits: "",
+  limitTemplates: "",
   limitsEscalateTo: "sam",
 });
 
@@ -149,6 +157,7 @@ export const validateOmsConfig = (config: OmsConfig) => {
     throw Error("oms.clientAccounts must be an integer 0..99");
   }
   parseLimits(config.limits);
+  parseLimitTemplates(config.limitTemplates);
   if (config.permissionMode !== "auto" && config.permissionMode !== "strict") {
     throw Error("oms.permissionMode must be 'auto' or 'strict'");
   }

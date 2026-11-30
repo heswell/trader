@@ -39,7 +39,7 @@ const oms = createOms(sim.gateway, {
 These are the `trading-schemas` OMS tables: `accounts`, `parentOrders`, `childOrders`, `fills`, `positions`, `pnlHistory`,
 `accountPnlHistory`, `clientBots`, `clientBotParams`, `limitEntities`, `limits`, `limitUtilisation`, `limitBreaches`,
 `limitBreachEvents`, `limitRequests`, `killSwitches`, `limitOverrides`, `limitSetup`, `limitChangeSets`,
-`limitChanges`, plus the
+`limitChanges`, `limitTemplates`, `limitTemplateLimits`, `limitTemplateUses`, plus the
 `positionPrices` join (positions ⟕ EXCHANGE prices).
 EXCHANGE must be registered first.
 
@@ -81,7 +81,9 @@ EXCHANGE must be registered first.
   `limitBreachEvents` (`eventId`), `limitRequests` (`requestId`) and `killSwitches` (`entityId`) are the trading limits. See
   [Limits](#limits). Rows are filtered by `entityId`: a user sees the entities of the accounts they can see and every
   entity above them (their desk and the Firm). `limitSetup` (`limitKey`) and `limitChanges` (`changeId`) are filtered
-  the same way; `limitChangeSets` (`changeSetId`) is open to every user, since a set can span entities.
+  the same way, and so is `limitTemplateUses` (`useId`). `limitChangeSets` (`changeSetId`) is open to every user,
+  since a set can span entities. So are `limitTemplates` (`templateId`) and `limitTemplateLimits`
+  (`templateLimitKey`), since a template has no entity.
 
 ## Limits
 
@@ -129,6 +131,23 @@ accounts (`src/limits/LimitBook.ts`). Metrics, scopes, periods and states are in
 - Change sets and, once one has been approved, every limit are kept with the OMS state
   (`OmsEngine.registerState`): in snapshots and journal batches, restored on a restart.
 
+**Limit templates** (`src/limits/LimitTemplates.ts`) are named sets of limits with no entity, at most one per metric:
+
+- `limitTemplates` has one row per template and `limitTemplateLimits` one per limit. `createLimitTemplate` makes an
+  empty template, or a copy of another (`copyOf`). The id comes from the name (`limitTemplateIdOf`).
+- An edit session on `limitTemplateLimits` edits `period`, `warnPct`, `soft` and `hardPct`, adds limits and removes
+  them. Saving it needs a supervisor but no approval, because it changes no entity's limits. All of it is saved, or
+  none. Rows added for a new `template` name make that template, which is how a CSV import works: an `Empty` session
+  also has the `vuuRowNum` column that vuu's CSV upload fills in. It can't replace a limit a template already has.
+- Applying a template is a one-off copy made in a `limitSetup` session, and goes for approval like any change. The
+  client lists the templates applied in `setLimitChangeReason` (`templates`, as `templateId:entityId` pairs). Once
+  the set is approved, each one with an approved change to one of the template's limits gets a `limitTemplateUses`
+  row. Changing a template later changes no entity.
+- `limitTemplateUses` compares the entity's own limits with the template (`compareWithLimitTemplate`): how many are
+  missing, differ, or are locked (pending or temporary). It follows changes to either. Limits for one RIC are left out.
+- Uses are kept with the OMS state. So is every template once one has been changed; after that, `oms.limitTemplates`
+  no longer applies.
+
 `LimitMonitor` (`src/limits/LimitMonitor.ts`) follows each utilisation update:
 
 - **Breaches.** A breach opens in `limitBreaches` when a limit reaches its warning level, and records its severity (the
@@ -154,6 +173,7 @@ accounts (`src/limits/LimitBook.ts`). Metrics, scopes, periods and states are in
 | `setLimitChangeReason` | A `trading-supervisor` (the maker) |
 | `approveLimitChanges`, `rejectLimitChanges` | A `trading-supervisor`, not the maker, who can see every entity in the set |
 | `withdrawLimitChanges` | The maker |
+| `createLimitTemplate`, and saving a `limitTemplateLimits` session | A `trading-supervisor` |
 
 In `auto` mode the unrestricted dev user (no roles, owns no accounts) counts as a supervisor.
 
@@ -470,6 +490,7 @@ Set in `application.conf` as `oms.<key>`, or with the env var `OMS_<UPPER_SNAKE>
 | `clientAccounts` | 5 | Accounts of the Sim clients desk (`CLIENT-01…`). 0 = none. |
 | `clientBots` | `""` | Client bots started with the OMS, `persona:count` comma separated. |
 | `limits` | `""` | Limits on the Firm, desks or accounts, `ENTITY:METRIC[:RIC]=value` comma separated, e.g. `FIRM:DAILY_LOSS=3000000`. |
+| `limitTemplates` | `""` | Limit templates to start with, `NAME:METRIC=value` comma separated, e.g. `Prop trader:ORDER_QTY=20000`. |
 | `limitsEscalateTo` | `"sam"` | Who unacknowledged breaches escalate to, and the default approver of a temporary increase. |
 
 ### Persistence
@@ -523,7 +544,8 @@ periodically and on shutdown. `createTradingPersistence` (`@heswell/oms/persiste
 | flow | 3 | Deterministic background flow |
 | notifications | 5 | `OmsNotifier`: one reject row, one stop-triggered toast, risk warn / breach / hysteresis, unknown accounts, `engine.observe`. |
 | stops | 9 | Stop orders against a real exchange-sim: wait and trigger (STOP → MARKET, STOP_LIMIT → LIMIT), entry rejects, amend / cancel while waiting, a rejected child, DAY expiry at end of day / close, restart, cascades. |
-| OmsModule | 17 | Over WebSocket against a real `VuuServer` with EXCHANGE + OMS: RPC → fill → rows, the join, amend/cancel, rejects, permission filtering, the edit session (amend / cancel, stale rows, edit validation, hidden rows and other sessions, strict mode), a limit setup session saved as a change set and approved, a reject reaching the owner's `notifications` with `topic=orders`. |
+| OmsModule | 23 | Over WebSocket against a real `VuuServer` with EXCHANGE + OMS: RPC → fill → rows, the join, amend/cancel, rejects, permission filtering, the edit session (amend / cancel, stale rows, edit validation, hidden rows and other sessions, strict mode), a limit setup session saved as a change set and approved, a limit template imported and edited, a reject reaching the owner's `notifications` with `topic=orders`. |
+| limitTemplates | 11 | `oms.limitTemplates`, comparing a template with an entity's limits, creating, copying, editing and importing templates (supervisor only, all or nothing), where a template is used (recorded on approval, compared again as limits change), persisted with the OMS state. |
 | limitSetup | 12 | Limit setup rows, saving a session as a change set (reason, supervisor, locks, validation), approval by another supervisor (edits, new and removed limits, some changes only), reject and withdraw, persisted with the OMS state. |
 | session | 3 | Exchange trading session: DAY expiry at the close, `MARKET_CLOSED`, `endOfDay`. |
 | persistence | 16 | Restart from memory / file stores (graceful and crash), fill replay from exec reports, idempotence, reconcile (lost requests, orphans), DAY expiry while down, session / admin state, compaction, `kill -9` of a child process, config, reset. See [docs/persistence.md](../../docs/persistence.md#tests). |

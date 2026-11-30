@@ -1,6 +1,7 @@
 import {
   type CanSaveSessionResult,
   type CellEdit,
+  type Column,
   CreateSessionTableRpcHandler,
   type DataTable,
   InMemSessionDataTable,
@@ -14,8 +15,10 @@ import {
 import {
   CLIENT_ADMIN_RPC_NAMES,
   LIMIT_SETUP_EDITABLE_COLUMNS,
+  LIMIT_TEMPLATE_EDITABLE_COLUMNS,
   LIMITS_RPC_NAMES,
   limitSetup,
+  limitTemplateLimits,
   OMS_RPC_NAMES,
   ORDER_ENTRY_EDITABLE_COLUMNS,
   ORDER_ENTRY_RPC_NAMES,
@@ -52,6 +55,12 @@ const isParentOrders = (table: DataTable) =>
 
 const isLimitSetup = (table: DataTable) =>
   table.tableDef.name === limitSetup.name;
+
+const isTemplateLimits = (table: DataTable) =>
+  table.tableDef.name === limitTemplateLimits.name;
+
+const SESSION_TABLES =
+  "only parentOrders, limitSetup and limitTemplateLimits support edit sessions";
 
 /** A table row (an array by columnMap) as column -> value. */
 const rowValues = (table: DataTable, row: readonly unknown[]) =>
@@ -112,6 +121,13 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     }
   }
 
+  /** vuu's CSV upload numbers the rows it adds to an import session. */
+  protected getSessionTableCustomColumns(sourceTable: DataTable): Column[] {
+    if (!isTemplateLimits(sourceTable)) return [];
+    const index = sourceTable.tableDef.columns.length;
+    return [{ name: "vuuRowNum", dataType: "int", index }];
+  }
+
   protected getStaleColumns(
     ...args: Parameters<CreateSessionTableRpcHandler["getStaleColumns"]>
   ) {
@@ -128,13 +144,16 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     if (
       SESSION_RPCS.has(rpcName) &&
       !isParentOrders(table) &&
-      !isLimitSetup(table)
+      !isLimitSetup(table) &&
+      !isTemplateLimits(table)
     ) {
-      return error(
-        `${rpcName}: only parentOrders and limitSetup support edit sessions`,
-      );
+      return error(`${rpcName}: ${SESSION_TABLES}`);
     }
-    if (rpcName === "addRow" && !isLimitSetup(table)) {
+    if (
+      rpcName === "addRow" &&
+      !isLimitSetup(table) &&
+      !isTemplateLimits(table)
+    ) {
       return error("addRow: use createOrder to enter orders");
     }
     return super.processRpcRequest(rpcName, params);
@@ -159,6 +178,11 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     if (!(table instanceof InMemSessionDataTable)) return false;
     if (isLimitSetup(table)) {
       return (LIMIT_SETUP_EDITABLE_COLUMNS as readonly string[]).includes(
+        column,
+      );
+    }
+    if (isTemplateLimits(table)) {
+      return (LIMIT_TEMPLATE_EDITABLE_COLUMNS as readonly string[]).includes(
         column,
       );
     }
@@ -195,6 +219,9 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
         validateLimitSetupValue(column, value)
       );
     }
+    if (isTemplateLimits(table)) {
+      return validateLimitSetupValue(column, value);
+    }
     const order = this.oms.engine.getOrder(key);
     const instrument = order && this.oms.gateway.getInstrument(order.ric);
     if (!order || !instrument) return undefined;
@@ -223,8 +250,15 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
       );
       return checked.ok ? true : `${checked.reason}: ${checked.text}`;
     }
+    if (isTemplateLimits(prepared.sourceTable)) {
+      const checked = this.oms.limitTemplates.prepare(
+        sessionChanges(prepared),
+        { user: user.name, access: this.oms.accessFor(user) },
+      );
+      return checked.ok ? true : `${checked.reason}: ${checked.text}`;
+    }
     if (!isParentOrders(prepared.sourceTable)) {
-      return "endEditSession: only parentOrders and limitSetup support edit sessions";
+      return `endEditSession: ${SESSION_TABLES}`;
     }
     if (!this.oms.accessFor(user).canExecute) {
       return `${RejectReason.PermissionDenied}: ${user.name} may not trade`;
@@ -258,6 +292,18 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
         data: { changeSetId: saved.value.changeSetId },
       };
     }
+    if (isTemplateLimits(prepared.sourceTable)) {
+      const saved = this.oms.limitTemplates.save(sessionChanges(prepared), {
+        user: user.name,
+        access: this.oms.accessFor(user),
+      });
+      if (!saved.ok) return error(`${saved.reason}: ${saved.text}`);
+      this.tableContainer.removeSessionTable(sessionTable.name);
+      return {
+        type: "SUCCESS_RESULT",
+        data: { templateIds: saved.value.map((t) => t.templateId) },
+      };
+    }
     const errors: string[] = [];
     const results: { orderId: string; action: string; status?: string }[] = [];
     for (const { action, key, cellUpdates } of prepared.changes) {
@@ -285,7 +331,7 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
 }
 
 /**
- * A limitSetup session's changes, each with its session row's values. An
+ * A limit session's changes, each with its session row's values. An
  * edited row comes with a blank action and its edits in cellUpdates.
  */
 const sessionChanges = (prepared: PreparedSessionSave): SessionChange[] =>

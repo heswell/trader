@@ -201,6 +201,9 @@ describe("OmsModule over the Vuu protocol", () => {
         "limitSetup",
         "limitChangeSets",
         "limitChanges",
+        "limitTemplates",
+        "limitTemplateLimits",
+        "limitTemplateUses",
         "limitOverrides",
       ].sort(),
     );
@@ -364,6 +367,129 @@ describe("OmsModule over the Vuu protocol", () => {
     });
     await risk.row(setupVp, (r) => r.limitKey === QTY && r.warnPct === 75);
     expect(oms.engine.limits.limits.get(BARC)?.soft).toBe(3_500_000);
+  });
+
+  test("limit templates: imported, edited and saved without approval; only a supervisor saves", async () => {
+    const columns = [
+      "templateLimitKey",
+      "templateId",
+      "template",
+      "metric",
+      "period",
+      "warnPct",
+      "soft",
+      "hardPct",
+    ];
+    const risk = await login("risk");
+    const templates = await risk.createViewport(OMS_MODULE, "limitTemplates", [
+      "templateId",
+      "name",
+      "limits",
+    ]);
+    const limits = await risk.createViewport(
+      OMS_MODULE,
+      "limitTemplateLimits",
+      columns,
+    );
+    const open = async (
+      client: VuuClient,
+      vp: string,
+      copyOption: "All" | "Empty",
+    ) => {
+      const begun = await client.rpc(OMS_MODULE, vp, "createSessionTable", {
+        copyOption,
+      });
+      expect(begun.type).toBe("SUCCESS_RESULT");
+      return client.createViewport(
+        OMS_MODULE,
+        begun.data?.sessionTable as string,
+        [...columns, "vuuRowNum", "vuuMsg"],
+      );
+    };
+    const KEY = "server-desk:ORDER_QTY";
+
+    // as vuu's CSV upload: rows added to an empty session, numbered
+    const importing = await open(risk, limits, "Empty");
+    expect(
+      await risk.rpc(OMS_MODULE, importing, "addRow", {
+        key: KEY,
+        data: {
+          templateLimitKey: KEY,
+          template: "Server desk",
+          metric: "ORDER_QTY",
+          soft: 20_000,
+          vuuRowNum: 2,
+          vuuMsg: "",
+        },
+      }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    expect(
+      await risk.rpc(OMS_MODULE, importing, "endEditSession", { save: true }),
+    ).toMatchObject({
+      type: "SUCCESS_RESULT",
+      data: { templateIds: ["server-desk"] },
+    });
+    await risk.row(
+      templates,
+      (r) => r.templateId === "server-desk" && r.limits === 1,
+    );
+    await risk.row(
+      limits,
+      (r) =>
+        r.templateLimitKey === KEY &&
+        r.templateId === "server-desk" &&
+        r.warnPct === 80 &&
+        r.hardPct === 100,
+    );
+
+    const session = await open(risk, limits, "All");
+    await risk.row(session, (r) => r.templateLimitKey === KEY);
+    const edit = (column: string, data: unknown) =>
+      risk.rpc(OMS_MODULE, session, "editCell", { key: KEY, column, data });
+    expect(await edit("metric", "X")).toMatchObject({
+      errorMessage: expect.stringMatching(/not editable/),
+    });
+    expect(await edit("soft", 0)).toMatchObject({ type: "ERROR_RESULT" });
+    expect(await edit("soft", 30_000)).toMatchObject({
+      type: "SUCCESS_RESULT",
+    });
+    expect(
+      await risk.rpc(OMS_MODULE, session, "endEditSession", { save: true }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    await risk.row(
+      limits,
+      (r) => r.templateLimitKey === KEY && r.soft === 30_000,
+    );
+    expect(oms.limitSetup.changeSets.size).toBe(1);
+
+    // a trader reads templates but can't save them
+    const aliceLimits = await alice.createViewport(
+      OMS_MODULE,
+      "limitTemplateLimits",
+      columns,
+    );
+    await alice.row(aliceLimits, (r) => r.templateLimitKey === KEY);
+    const aliceSession = await open(alice, aliceLimits, "All");
+    await alice.row(aliceSession, (r) => r.templateLimitKey === KEY);
+    await alice.rpc(OMS_MODULE, aliceSession, "editCell", {
+      key: KEY,
+      column: "soft",
+      data: 1,
+    });
+    expect(
+      await alice.rpc(OMS_MODULE, aliceSession, "endEditSession", {
+        save: true,
+      }),
+    ).toMatchObject({
+      type: "ERROR_RESULT",
+      errorMessage: expect.stringMatching(/trading-supervisor/),
+    });
+    await alice.rpc(OMS_MODULE, aliceSession, "endEditSession", {
+      save: false,
+    });
+    expect(
+      oms.limitTemplates.templates.get("server-desk")?.limits[0].soft,
+    ).toBe(30_000);
   });
 
   test("createOrder RPC -> exchange fill -> parentOrders, fills, positions rows", async () => {
@@ -996,7 +1122,7 @@ describe("OmsModule over the Vuu protocol", () => {
       await alice.rpc(OMS_MODULE, fills, "beginEditSession", {}),
     ).toMatchObject({
       errorMessage:
-        "beginEditSession: only parentOrders and limitSetup support edit sessions",
+        "beginEditSession: only parentOrders, limitSetup and limitTemplateLimits support edit sessions",
     });
 
     expect(

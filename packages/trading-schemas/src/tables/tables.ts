@@ -1714,6 +1714,104 @@ export const limitChanges = defineTable({
   ],
 });
 
+/** Limit templates: named sets of limits to copy to accounts. */
+export const limitTemplates = defineTable({
+  module: OMS_MODULE,
+  name: "limitTemplates",
+  keyField: "templateId",
+  description:
+    "Limit templates: named sets of limits. Saving one changes no account; applying it is a one-off copy through a limit setup session.",
+  columns: [
+    {
+      name: "templateId",
+      dataType: "string",
+      description: "From its name (limitTemplateIdOf).",
+    },
+    { name: "name", dataType: "string" },
+    { name: "limits", dataType: "int", description: "Limits it has." },
+    {
+      name: "accounts",
+      dataType: "int",
+      description: "Entities it has been applied to.",
+    },
+    { name: "updatedBy", dataType: "string" },
+    { name: "updatedAt", dataType: "epochtimestamp" },
+  ],
+});
+
+/** The limits of each template, edited in their own edit session. */
+export const limitTemplateLimits = defineTable({
+  module: OMS_MODULE,
+  name: "limitTemplateLimits",
+  keyField: "templateLimitKey",
+  description:
+    "The limits of each template, at most one per metric. An edit session on it saves directly (no approval).",
+  columns: [
+    {
+      name: "templateLimitKey",
+      dataType: "string",
+      description: "<templateId>:<metric>",
+    },
+    { name: "templateId", dataType: "string" },
+    {
+      name: "template",
+      dataType: "string",
+      description:
+        "The template's name. Added rows for a new name make a new template.",
+    },
+    { name: "metric", dataType: "string", description: "LimitMetric" },
+    { name: "scope", dataType: "string", description: "LimitScope" },
+    { name: "period", dataType: "string", description: "LimitPeriod" },
+    { name: "warnPct", dataType: "double" },
+    { name: "soft", dataType: "double", description: "The limit." },
+    { name: "hardPct", dataType: "double" },
+    { name: "currency", dataType: "string" },
+  ],
+});
+
+/** Where each template was applied, and how its limits compare now. */
+export const limitTemplateUses = defineTable({
+  module: OMS_MODULE,
+  name: "limitTemplateUses",
+  keyField: "useId",
+  description:
+    "The entities each template was applied to (once the change set was approved), and how their limits compare with it now.",
+  columns: [
+    {
+      name: "useId",
+      dataType: "string",
+      description: "<templateId>:<entityId>",
+    },
+    { name: "templateId", dataType: "string" },
+    { name: "entityId", dataType: "string" },
+    { name: "name", dataType: "string", description: "The entity's name." },
+    {
+      name: "parentId",
+      dataType: "string",
+      description: "The entity above: an account's desk.",
+    },
+    {
+      name: "appliedBy",
+      dataType: "string",
+      description: "Who made the change set.",
+    },
+    {
+      name: "appliedAt",
+      dataType: "epochtimestamp",
+      description: "When it was approved.",
+    },
+    { name: "changeSetId", dataType: "string" },
+    { name: "missing", dataType: "int" },
+    { name: "differ", dataType: "int" },
+    { name: "locked", dataType: "int", description: "Pending or temporary." },
+    {
+      name: "differences",
+      dataType: "string",
+      description: "The metrics missing, different or locked, comma separated.",
+    },
+  ],
+});
+
 /** Orders sent over a limit (a soft breach) with a reason: one row per limit. */
 export const limitOverrides = defineTable({
   module: OMS_MODULE,
@@ -2110,6 +2208,9 @@ export const omsTables = {
   limitSetup,
   limitChangeSets,
   limitChanges,
+  limitTemplates,
+  limitTemplateLimits,
+  limitTemplateUses,
 } as const;
 export const tradingTables = { ...exchangeTables, ...omsTables } as const;
 export const tradingJoins = {

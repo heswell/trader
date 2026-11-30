@@ -56,6 +56,9 @@ const TABLES: readonly OmsTableName[] = [
   "limitSetup",
   "limitChangeSets",
   "limitChanges",
+  "limitTemplates",
+  "limitTemplateLimits",
+  "limitTemplateUses",
 ];
 
 /** Limit tables: rows by entityId, not account. */
@@ -69,13 +72,19 @@ const LIMIT_TABLES: readonly OmsTableName[] = [
   "killSwitches",
   "limitSetup",
   "limitChanges",
+  "limitTemplateUses",
 ];
 
 /**
  * Tables every user sees whole: limitChangeSets (a set can span entities;
- * its changes, in limitChanges, are filtered by entity).
+ * its changes, in limitChanges, are filtered by entity) and the limit
+ * templates, which have no entity (limitTemplateUses is filtered).
  */
-const OPEN_TABLES: readonly OmsTableName[] = ["limitChangeSets"];
+const OPEN_TABLES: readonly OmsTableName[] = [
+  "limitChangeSets",
+  "limitTemplates",
+  "limitTemplateLimits",
+];
 
 /** Simulator tables: rows for sim-admin users only (as the EXCHANGE bots). */
 const SIM_ADMIN_TABLES: readonly OmsTableName[] = [
