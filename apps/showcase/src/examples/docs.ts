@@ -6,12 +6,14 @@
 export const COMPONENT_GUIDES: Record<string, string> = {
   // components
   AddLimitDialog: "docs/components/limits.md",
+  ApplyLimitTemplateDialog: "docs/components/limits.md",
   ApproveLimitChangesDialog: "docs/components/limits.md",
   IncreaseRequestDialog: "docs/components/limits.md",
   KillSwitchDialog: "docs/components/limits.md",
   LimitBreaches: "docs/components/limits.md",
   LimitMonitor: "docs/components/limits.md",
   LimitSetup: "docs/components/limits.md",
+  LimitTemplates: "docs/components/limits.md",
   SaveLimitChangesDialog: "docs/components/limits.md",
   LimitStateBadge: "docs/components/limits.md",
   UtilisationBar: "docs/components/limits.md",

@@ -3,7 +3,7 @@
 These are the source files of the design canvas, kept with the code as the spec.
 
 - Live canvas: https://claude.ai/artifact/FmWSutmPWFBF6JJyMrb9FZ
-- Implementation plan: none yet
+- Implementation plan: https://claude.ai/artifact/1yrcHpQS3sbVXfq6juqQxU
 
 | Board | Shows |
 | --- | --- |

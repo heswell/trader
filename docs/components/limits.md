@@ -5,9 +5,13 @@ Reference: [LimitMonitor](../api/trading-ui.md#limitmonitor), [LimitBreaches](..
 [UtilisationBar](../api/trading-ui.md#utilisationbar), [LimitStateBadge](../api/trading-ui.md#limitstatebadge),
 [LimitSetup](../api/trading-ui.md#limitsetup), [SaveLimitChangesDialog](../api/trading-ui.md#savelimitchangesdialog),
 [AddLimitDialog](../api/trading-ui.md#addlimitdialog),
-[ApproveLimitChangesDialog](../api/trading-ui.md#approvelimitchangesdialog).
+[ApproveLimitChangesDialog](../api/trading-ui.md#approvelimitchangesdialog),
+[LimitTemplates](../api/trading-ui.md#limittemplates),
+[ApplyLimitTemplateDialog](../api/trading-ui.md#applylimittemplatedialog).
 
-Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`, `#limit-setup`. Feature: Oversight › Limits
+Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`, `#limit-setup`,
+`#limit-templates`,
+`#limit-templates-view`. Feature: Oversight › Limits
 ([portal integration](../portal-integration.md#features)). Design: the trading limits boards
 ([docs/design](../design/README.md)). Server side: [OMS limits](../../packages/oms/README.md#limits).
 
@@ -17,7 +21,8 @@ Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`, `#limit-setup`. 
 | `LimitBreaches` | `limitBreaches`, `limitBreachEvents` (the selected breach), `limitRequests` (pending) | `acknowledgeBreach`, `escalateBreach`, `commentBreach`, `requestLimitIncrease`, `approveLimitRequest`, `rejectLimitRequest`, `killSwitch` | view; approve, reject, release and desk or firm kill switches need `trading-supervisor` |
 | `IncreaseRequestDialog` | – | `requestLimitIncrease` | the account's `trading-execute` or `trading-supervisor` |
 | `KillSwitchDialog` | – | `killSwitch` | an account: its `trading-execute` or `trading-supervisor`; a desk or the firm: `trading-supervisor` |
-| `LimitSetup` | `limitSetup` (an edit session on it), `limitEntities`, `limitChangeSets` (pending), `limitChanges` (the set under review) | `setLimitChangeReason`, `approveLimitChanges`, `rejectLimitChanges`, `withdrawLimitChanges` | editing and approving need `trading-supervisor`; the approver must not be the maker |
+| `LimitSetup` | `limitSetup` (an edit session on it), `limitEntities`, `limitChangeSets` (pending), `limitChanges` (the set under review), `limitTemplates` and `limitTemplateLimits` (to apply) | `setLimitChangeReason`, `approveLimitChanges`, `rejectLimitChanges`, `withdrawLimitChanges` | editing and approving need `trading-supervisor`; the approver must not be the maker |
+| `LimitTemplates` | `limitTemplates`, `limitTemplateLimits` (an edit session, or an import session), `limitTemplateUses` (the selected template) | `createLimitTemplate` | view; changing a template needs `trading-supervisor`, but no approval |
 
 The OMS enforces every rule; the components only disable actions while disconnected. An approver must be someone
 other than the requester, so in local mode (where the user is `admin`) a request can be sent but not approved by
@@ -34,8 +39,8 @@ the same user.
 ## Limit setup
 
 `LimitSetup` is the List view of the setup boards (Setup, SetupSession, SaveSession, AddLimit, Approve). Props:
-`defaultShow` (`all` (default) \| `pending` \| `temporary`) and `user` (the signed-in user; default the
-authenticated user).
+`defaultShow` (`all` (default) \| `pending` \| `temporary`), `defaultView` (`limits` (default) \| `templates`; see
+[Templates](#templates)) and `user` (the signed-in user; default the authenticated user).
 
 - **Read-only** until Edit limits. Each limit shows Warn %, the limit and Hard % (with Hard at), its period, unit,
   effective dates, owner and status. A pending change shows the value in force struck through before the new one;
@@ -48,6 +53,7 @@ authenticated user).
   `isRowSelectable`), so `removeSelectedLimits` undoes their removal and the grid says which were locked.
 - **Add limit** opens `AddLimitDialog` (entity, metric, period, scope and RIC, Warn %, the limit, Hard %) and adds a
   row to the session (`EditSession.addRow`).
+- **Apply template…** opens `ApplyLimitTemplateDialog`: see [Templates](#templates).
 - **Discard** asks to confirm when there are changes (the container's `confirmDiscard`).
 - **Save for approval** opens `SaveLimitChangesDialog`: the changes, then a reason (Ctrl+Enter saves, Esc goes
   back). It is the container's `confirmSubmit` function: it sends `setLimitChangeReason`, then resolves true and the
@@ -61,6 +67,40 @@ authenticated user).
 vuu's `EditSession` needs that key to track a new row, and vuu-data-engine-local 4.3.0 leaves it out. The setup
 renderers (`registerLimitSetupRenderers()`) are `trading.limit-setup-value`, `-status`, `-unit`, `-effective`,
 `-scope` and `-period`, plus the `trading.limit-setup-locked` row class generator.
+
+## Templates
+
+The Limits | Templates toggle shows `LimitTemplates` (the Templates board). The toggle isn't shown during a limits
+session. `LimitTemplates` has `defaultTemplateId`, `onApply` (no Apply buttons without it) and `onViewChange` (no toggle
+without it).
+
+- **The list** shows each template with its number of limits and of accounts it was applied to. While one is being
+  edited, the other templates, the toggle and the toolbar (apart from Export CSV) wait until it is saved or discarded.
+- **Edit template** starts an edit session on that template's `limitTemplateLimits` rows: Period, Warn %, Limit and
+  Hard %. Notes shows what a changed limit was ("was 3,000,000"). Add limit offers the limits the template doesn't
+  have; Delete or Remove marks the ticked rows. Save template needs no approval, because it changes no account.
+- **New template** and **Duplicate** (`createLimitTemplate`) open the new template for editing. A template can't be
+  renamed or deleted.
+- **Used by** lists where the template was applied and how those limits compare with it now (`limitTemplateUses`).
+  Applying a template is a one-off copy, listed once its change set is approved.
+- **Apply to accounts…** (or Apply… in Used by) switches to Limits, starts a session and opens
+  `ApplyLimitTemplateDialog`. It is disabled while the template is being edited, so it always applies the saved one.
+
+`ApplyLimitTemplateDialog` (the ApplyTemplate board) takes the template, the accounts (choosing a desk adds its
+accounts) and a mode, and previews the result. **Fill missing limits only** (the default) keeps every limit an account
+has. **Match the template** also changes those that differ. Pending and temporary limits, and those marked for removal
+in the session, are skipped. Limits the template doesn't have, and limits for one RIC, are left alone. Enter adds, Esc
+cancels. The preview (`planLimitTemplate`, with `sessionLimitOf`) compares with the limits as the session leaves them,
+using the same `compareWithLimitTemplate` as the OMS. Adding (`applyTemplatePlan`) makes session rows and cell edits.
+If the OMS refuses one, those before it stay in the session and the dialog shows the error and what is left. Save for
+approval sends the templates applied with the reason.
+
+**Export CSV** writes every template, with the columns `template`, `metric`, `period`, `warnPct`, `soft` and `hardPct`
+(`LIMIT_TEMPLATE_CSV_COLUMNS`, plain values). **Import CSV…** (vuu's `CsvUpload`) reads the same columns; only
+`template`, `metric` and `soft` are needed. It lists errors by row and saves nothing if there are any. A new name makes
+a template, and an existing one gains limits. A limit the template already has is an error, so to import an exported
+file again, change its template names first. `withTemplateImportKeys(dataSource)` keys each imported row by its template
+and metric, so the file needs no key column.
 
 Cell renderers (`registerLimitRenderers()`, `limitRenderer(name)`): `trading.limit-utilisation`,
 `trading.limit-state`, `trading.limit-metric`, `trading.limit-time`. Formatting helpers: `formatLimitAmount`,
@@ -84,7 +124,8 @@ ticket's state:
 
 ## Theming
 
-Class bases `tradingLimits`, `tradingLimitsDialog`, `tradingLimitSetup` and `tradingLimitChanges`. State colours are `--tradingLimits-*` tokens (`-ok`,
+Class bases `tradingLimits`, `tradingLimitsDialog`, `tradingLimitSetup`, `tradingLimitChanges` and
+`tradingLimitTemplates`. State colours are `--tradingLimits-*` tokens (`-ok`,
 `-warning`, `-soft`, `-hard`, `-track`, `-tick`, `-hard-row`), with dark values under `[data-mode="dark"]`. In dark
 mode the components also set dark row selection and a dark foreground for Salt's actionable-bold colours (the
 group-by pills and solid neutral buttons), which vuu-theme renders white on white.

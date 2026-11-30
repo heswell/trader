@@ -5,6 +5,8 @@ import {
   LIMIT_SETUP_FIELD_LABEL,
   type LimitSetupField,
   LimitSetupStatus,
+  type LimitTemplateComparison,
+  type LimitTemplateLimit,
 } from "@heswell/trading-schemas";
 import { Button, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
 import { useOptionalAuthenticatedUser } from "@vuu-ui/core";
@@ -33,14 +35,19 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { withSessionAddRowKey } from "../../data/sessionAddRowKey";
-import { sendTradingRpc, TradingRpcError } from "../../data/tradingRpc";
+import { sendTradingRpc, whenSubscribed } from "../../data/tradingRpc";
 import { useTradingDataSource } from "../../data/useTradingDataSource";
 import { useTradingRows } from "../../data/useTradingRows";
 import { useStaleData } from "../StaleIndicator/useStaleData";
 import { AddLimitDialog, type LimitEntityOption } from "./AddLimitDialog";
+import {
+  ApplyLimitTemplateDialog,
+  type LimitTemplateOption,
+} from "./ApplyLimitTemplateDialog";
 import {
   ApproveLimitChangesDialog,
   type PendingChangeSet,
@@ -51,6 +58,13 @@ import {
   registerLimitRenderers,
 } from "./LimitRenderers";
 import {
+  isDeleteRowsKey,
+  type LimitSetupView,
+  LimitSetupViewToggle,
+  useHasSelection,
+  useSessionCounts,
+} from "./LimitSetupParts";
+import {
   formatSetupValue,
   LIMIT_SETUP_LOCKED_ROWS,
   LimitSetupRenderer,
@@ -60,7 +74,10 @@ import {
   type LimitChangeRow,
   SaveLimitChangesDialog,
 } from "./SaveLimitChangesDialog";
+import { type ApplyTemplateTarget, LimitTemplates } from "./LimitTemplates";
+import { limitErrorText } from "./limitErrors";
 import { limitLabel } from "./limitFormat";
+import { applyTemplatePlan, sessionLimitOf } from "./limitTemplateSession";
 import { useLimitsCss } from "./useLimitsCss";
 
 registerLimitRenderers();
@@ -228,13 +245,6 @@ const isLocked = (row?: { status?: unknown }) =>
   row?.status === LimitSetupStatus.Pending ||
   row?.status === LimitSetupStatus.Temporary;
 
-const errorText = (err: unknown) =>
-  err instanceof TradingRpcError
-    ? err.text || err.message
-    : err instanceof Error
-      ? err.message
-      : String(err);
-
 /**
  * Marks the selected rows for removal. EditableTable can't stop locked rows
  * being selected, so their removal is undone; returns their keys. (The OMS
@@ -259,41 +269,6 @@ export const removeSelectedLimits = async (
   return locked;
 };
 
-/** Whether rows are selected in the session's table. */
-const useHasSelection = (sessionDataSource: DataSource | undefined) => {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    setCount(0);
-    sessionDataSource?.on("row-selection", setCount);
-    return () => {
-      sessionDataSource?.removeListener("row-selection", setCount);
-    };
-  }, [sessionDataSource]);
-  return count > 0;
-};
-
-/** Re-renders on every change in the session; returns its counts. */
-const useSessionCounts = (editSession: EditSession) => {
-  const [, setRevision] = useState(0);
-  useEffect(() => {
-    const bump = () => setRevision((n) => n + 1);
-    editSession.on("cellEditChanged", bump);
-    editSession.on("rowActionChanged", bump);
-    editSession.on("editState", bump);
-    editSession.on("lifecycle", bump);
-    return () => {
-      editSession.removeListener("cellEditChanged", bump);
-      editSession.removeListener("rowActionChanged", bump);
-      editSession.removeListener("editState", bump);
-      editSession.removeListener("lifecycle", bump);
-    };
-  }, [editSession]);
-  return {
-    changed: editSession.changedRowKeys,
-    invalid: editSession.invalidCount,
-  };
-};
-
 type SetupRow = Record<string, VuuRowDataItemType>;
 
 const keyParts = (limitKey: string) => {
@@ -301,7 +276,10 @@ const keyParts = (limitKey: string) => {
   return { entityId, metric, ric };
 };
 
-/** The session's changes, as listed in the Save for approval dialog. */
+/**
+ * The session's changes, as listed in the Save for approval dialog. `rows`
+ * has the limits and the rows added in the session, by key.
+ */
 export const sessionChangeRows = (
   editSession: Pick<
     EditSession,
@@ -336,7 +314,7 @@ export const sessionChangeRows = (
         action: "NEW",
         field: "",
         was: "",
-        now: formatSetupValue("soft", edited.soft),
+        now: formatSetupValue("soft", Number(edited.soft ?? row?.soft)),
       });
       continue;
     }
@@ -360,11 +338,19 @@ export const sessionChangeRows = (
 
 export interface LimitSetupProps extends HTMLAttributes<HTMLDivElement> {
   defaultShow?: LimitSetupShow;
+  /** Start on the limits (default) or the templates. */
+  defaultView?: LimitSetupView;
   /** The signed-in user (default: the authenticated user). */
   user?: string;
 }
 
-interface LimitSetupContentProps extends LimitSetupProps {
+interface LimitSetupListProps extends Omit<LimitSetupProps, "defaultView"> {
+  /** Start a session and apply this template. */
+  applyTarget?: ApplyTemplateTarget;
+  onViewChange: (view: LimitSetupView) => void;
+}
+
+interface LimitSetupContentProps extends LimitSetupListProps {
   error: string;
   /** Save asking for a reason: the container's confirmSubmit. */
   saveRequest?: PromptRequest<ConfirmSubmitContext>;
@@ -377,9 +363,11 @@ interface LimitSetupContentProps extends LimitSetupProps {
 const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
   function LimitSetupContent(
     {
+      applyTarget: initialApplyTarget,
       className,
       defaultShow = "all",
       error,
+      onViewChange,
       saveRequest,
       setError,
       settleSave,
@@ -400,7 +388,13 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
     const hasSelection = useHasSelection(editSession.sessionDataSource);
     const inSession = isEditing && (inEditMode || canCancel);
     const [show, setShow] = useState<LimitSetupShow>(defaultShow);
-    const [dialog, setDialog] = useState<"add" | "approve">();
+    const [dialog, setDialog] = useState<"add" | "apply" | "approve">();
+    const [applyTarget, setApplyTarget] = useState(initialApplyTarget);
+    const [applying, setApplying] = useState(false);
+    /** The rows added in this session: EditSession keeps only their keys. */
+    const added = useRef(new Map<string, SetupRow>());
+    /** The templates applied in this session, as templateId:entityId. */
+    const applied = useRef(new Set<string>());
     const [saving, setSaving] = useState(false);
     // kept, so a save the OMS refuses doesn't lose it
     const [reason, setReason] = useState("");
@@ -468,23 +462,67 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
         .map((e) => ({
           entityId: String(e.entityId),
           entityType: String(e.entityType),
+          parentId: String(e.parentId ?? ""),
           path: pathOf(String(e.entityId)),
         }))
         .sort((a, b) => a.path.localeCompare(b.path));
     }, [entities.rows]);
 
-    // a new session starts without the last one's dialog or reason
+    const templates = useTradingRows("limitTemplates", {
+      columns: ["templateId", "name"],
+      rowCount: 1_000,
+      sort: { sortDefs: [{ column: "name", sortType: "A" }] },
+    });
+    const templateLimits = useTradingRows("limitTemplateLimits", {
+      rowCount: 10_000,
+    });
+    const templateOptions = useMemo<LimitTemplateOption[]>(
+      () =>
+        templates.rows.map((t) => ({
+          templateId: String(t.templateId),
+          name: String(t.name),
+          limits: templateLimits.rows.filter(
+            (limit) => limit.templateId === t.templateId,
+          ) as unknown as LimitTemplateLimit[],
+        })),
+      [templates.rows, templateLimits.rows],
+    );
+
+    // a new session starts without the last one's dialog, reason or rows
     useEffect(() => {
       if (!isEditing) {
         setDialog(undefined);
         setReason("");
+        added.current.clear();
+        applied.current.clear();
       }
     }, [isEditing]);
+
+    // Apply to accounts… in Templates: start a session (which needs the
+    // source's viewport), then open the dialog in it
+    // biome-ignore lint/correctness/useExhaustiveDependencies: once, on opening
+    useEffect(() => {
+      if (!initialApplyTarget) return;
+      let open = true;
+      whenSubscribed(source, "setLimitChangeReason").then(
+        () => open && startEdit(),
+        (err: unknown) => open && setError(limitErrorText(err)),
+      );
+      return () => {
+        open = false;
+      };
+    }, []);
+    useEffect(() => {
+      if (inSession && applyTarget) setDialog("apply");
+    }, [inSession, applyTarget]);
 
     const changeRows = useMemo(
       () =>
         saveRequest
-          ? sessionChangeRows(saveRequest.value.editSession, rowsByKey)
+          ? sessionChangeRows(
+              saveRequest.value.editSession,
+              new Map([...rowsByKey, ...added.current]),
+            )
           : [],
       [saveRequest, rowsByKey],
     );
@@ -497,11 +535,13 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
       sendTradingRpc(
         source,
         "setLimitChangeReason",
-        { reason: text },
+        applied.current.size > 0
+          ? { reason: text, templates: [...applied.current].join(",") }
+          : { reason: text },
         { connectionState },
       )
         .then(() => settleSave(true))
-        .catch((err: unknown) => setError(errorText(err)))
+        .catch((err: unknown) => setError(limitErrorText(err)))
         .finally(() => setSaving(false));
     };
 
@@ -515,7 +555,7 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
             );
           }
         })
-        .catch((err: unknown) => setError(errorText(err)));
+        .catch((err: unknown) => setError(limitErrorText(err)));
     };
 
     const addLimit = (row: SetupRow) => {
@@ -526,22 +566,35 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
           if (result.type === "ERROR_RESULT") {
             setError(result.errorMessage);
           } else {
+            added.current.set(String(row.limitKey), row);
             setDialog(undefined);
           }
         })
-        .catch((err: unknown) => setError(errorText(err)));
+        .catch((err: unknown) => setError(limitErrorText(err)));
+    };
+
+    const closeApply = () => {
+      setApplyTarget(undefined);
+      setDialog(undefined);
+    };
+
+    const applyTemplate = (
+      templateId: string,
+      lines: readonly LimitTemplateComparison[],
+    ) => {
+      setError("");
+      setApplying(true);
+      applyTemplatePlan(editSession, lines, (line, row) => {
+        if (row) added.current.set(line.limitKey, row);
+        applied.current.add(`${templateId}:${line.entityId}`);
+      })
+        .then(closeApply)
+        .catch((err: unknown) => setError(limitErrorText(err)))
+        .finally(() => setApplying(false));
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-      if (!inSession || e.key !== "Delete" || !hasSelection) return;
-      const target = e.target as HTMLElement;
-      // not while editing a cell; the rows' checkboxes are inputs too
-      if (
-        target.matches("input:not([type='checkbox']), textarea") ||
-        target.isContentEditable
-      ) {
-        return;
-      }
+      if (!inSession || !hasSelection || !isDeleteRowsKey(e)) return;
       e.preventDefault();
       remove();
     };
@@ -590,6 +643,17 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
             </Button>
             <Button
               appearance="bordered"
+              disabled={templateOptions.length === 0}
+              onClick={() => {
+                setError("");
+                setDialog("apply");
+              }}
+              sentiment="neutral"
+            >
+              Apply template…
+            </Button>
+            <Button
+              appearance="bordered"
               onClick={() => void cancel()}
               sentiment="neutral"
             >
@@ -609,6 +673,11 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
           </div>
         ) : (
           <div className="tradingLimits-toolbar">
+            <LimitSetupViewToggle
+              disabled={isEditing}
+              onChange={onViewChange}
+              value="limits"
+            />
             <ToggleButtonGroup
               aria-label="Show"
               onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
@@ -691,9 +760,31 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
           <AddLimitDialog
             entities={entityOptions}
             error={error}
-            existingKeys={new Set(rowsByKey.keys())}
+            existingKeys={
+              new Set([
+                ...rowsByKey.keys(),
+                ...session.changed.filter(
+                  (key) => editSession.getRowAction(key) === "addRow",
+                ),
+              ])
+            }
             onAdd={addLimit}
             onClose={() => setDialog(undefined)}
+          />
+        ) : null}
+        {dialog === "apply" && inSession ? (
+          <ApplyLimitTemplateDialog
+            busy={applying || !all.loaded}
+            defaultEntityIds={applyTarget?.entityIds}
+            defaultTemplateId={applyTarget?.templateId}
+            entities={entityOptions}
+            error={error}
+            limitOf={sessionLimitOf(editSession, rowsByKey, added.current)}
+            onApply={applyTemplate}
+            onClose={() => {
+              if (!applying) closeApply();
+            }}
+            templates={templateOptions}
           />
         ) : null}
         {dialog === "approve" ? (
@@ -710,17 +801,9 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
   },
 );
 
-/**
- * Limit setup, List view (the Setup and SetupSession boards). Read-only
- * until Edit limits starts an edit session: Warn %, Limit, Hard %, Period
- * and Owner are edited in the grid, Delete marks a limit for removal and
- * Add limit adds one. Save for approval asks for a reason and saves the
- * session as one change set, which a supervisor other than the maker
- * approves (Review changes). Pending and temporary rows are locked.
- */
-export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
-  function LimitSetup({ defaultShow = "all", ...props }, ref) {
-    useLimitsCss();
+/** The limits, with their own data source and edit session. */
+const LimitSetupList = forwardRef<HTMLDivElement, LimitSetupListProps>(
+  function LimitSetupList({ defaultShow = "all", ...props }, ref) {
     const [error, setError] = useState("");
     const { ask, request, settle } = usePromptRequest<ConfirmSubmitContext>();
     const handleEditError = useCallback((err: Error) => {
@@ -755,6 +838,51 @@ export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
           source={source}
         />
       </EditableTableContainer>
+    );
+  },
+);
+
+/**
+ * Limit setup: the limits (the Setup and SetupSession boards, List view) or
+ * the templates (LimitTemplates). Limits are read-only until Edit limits
+ * starts an edit session: Warn %, Limit, Hard %, Period and Owner are edited
+ * in the grid, Delete marks a limit for removal, Add limit adds one and
+ * Apply template adds a template's. Save for approval asks for a reason and
+ * saves the session as one change set, which a supervisor other than the
+ * maker approves (Review changes). Pending and temporary rows are locked.
+ */
+export const LimitSetup = forwardRef<HTMLDivElement, LimitSetupProps>(
+  function LimitSetup(
+    { defaultShow, defaultView = "limits", user, ...props },
+    ref,
+  ) {
+    useLimitsCss();
+    const [view, setView] = useState(defaultView);
+    const [applyTarget, setApplyTarget] = useState<ApplyTemplateTarget>();
+    const changeView = (next: LimitSetupView) => {
+      setApplyTarget(undefined);
+      setView(next);
+    };
+    return view === "templates" ? (
+      <LimitTemplates
+        {...props}
+        defaultTemplateId={applyTarget?.templateId}
+        onApply={(target) => {
+          setApplyTarget(target);
+          setView("limits");
+        }}
+        onViewChange={changeView}
+        ref={ref}
+      />
+    ) : (
+      <LimitSetupList
+        {...props}
+        applyTarget={applyTarget}
+        defaultShow={defaultShow}
+        onViewChange={changeView}
+        ref={ref}
+        user={user}
+      />
     );
   },
 );

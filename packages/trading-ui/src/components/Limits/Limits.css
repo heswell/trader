@@ -478,3 +478,143 @@
   white-space: nowrap;
   width: 1px;
 }
+
+/* -------------------------------------------------------- limit templates */
+
+.saltDialog.tradingLimitsDialog-apply {
+  width: 820px;
+}
+
+.tradingLimitTemplates h3,
+.tradingLimitTemplates h4 {
+  font-size: var(--salt-text-fontSize);
+  margin: 0;
+}
+
+.tradingLimitTemplates-split {
+  border-top: 1px solid var(--salt-separable-primary-borderColor);
+}
+
+.tradingLimitTemplates-list {
+  border-right: 1px solid var(--salt-separable-primary-borderColor);
+  flex: 0 0 260px;
+  overflow: auto;
+}
+
+.tradingLimitTemplates-list h4 {
+  padding: var(--salt-spacing-50) var(--salt-spacing-100);
+}
+
+.tradingLimitTemplates-item {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--salt-separable-tertiary-borderColor);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  padding: var(--salt-spacing-50) var(--salt-spacing-150, 12px);
+  text-align: left;
+  width: 100%;
+}
+
+.tradingLimitTemplates-item small {
+  color: var(--salt-content-secondary-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.tradingLimitTemplates-item:hover:enabled {
+  background: var(--salt-container-secondary-background);
+}
+
+.tradingLimitTemplates-item:focus-visible {
+  outline: var(--salt-focused-outline);
+  outline-offset: -2px;
+}
+
+.tradingLimitTemplates-item:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.tradingLimitTemplates-item[aria-current] {
+  background: var(--salt-container-secondary-background);
+  box-shadow: inset 3px 0 0 var(--salt-selectable-borderColor-selected);
+}
+
+.tradingLimitTemplates-editor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  min-height: 0;
+  min-width: 0;
+}
+
+.tradingLimitTemplates-applyFields {
+  display: grid;
+  gap: var(--salt-spacing-200);
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.tradingLimitTemplates-plan th:nth-child(1) {
+  width: 110px;
+}
+
+.tradingLimitTemplates-plan th:nth-child(2) {
+  width: 190px;
+}
+
+.tradingLimitTemplates-plan th:nth-child(3),
+.tradingLimitTemplates-plan th:nth-child(4) {
+  text-align: right;
+  width: 120px;
+}
+
+.tradingLimitTemplates-plan th:nth-child(5) {
+  width: auto;
+}
+
+.tradingLimitTemplates-plan td:nth-child(3),
+.tradingLimitTemplates-plan td:nth-child(4) {
+  text-align: right;
+}
+
+.tradingLimitTemplates-plan td:nth-child(4) {
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+.tradingLimitTemplates-plan tr[data-skipped] td {
+  color: var(--salt-content-secondary-foreground);
+  font-weight: inherit;
+}
+
+.tradingLimitTemplates-uses {
+  flex: 0 0 auto;
+}
+
+.tradingLimitTemplates-uses h4 {
+  border-top: 1px solid var(--salt-separable-primary-borderColor);
+  padding: var(--salt-spacing-50) var(--salt-spacing-100);
+}
+
+.tradingLimitTemplates-uses .tradingLimitChanges {
+  max-height: 180px;
+}
+
+.tradingLimitTemplates-uses .tradingLimitChanges th {
+  width: 130px;
+}
+
+.tradingLimitTemplates-uses .tradingLimitChanges th:nth-child(4) {
+  width: 190px;
+}
+
+.tradingLimitTemplates-uses .tradingLimitChanges th:nth-child(5) {
+  width: auto;
+}
+
+.tradingLimitTemplates-uses .tradingLimitChanges th:last-child {
+  width: 90px;
+}

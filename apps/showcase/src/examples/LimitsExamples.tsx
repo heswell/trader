@@ -1,7 +1,18 @@
 import { getTradingTestData, setCurrentUser } from "@heswell/trading-test-data";
-import { LimitState, OrdType, Side } from "@heswell/trading-schemas";
+import {
+  LIMIT_METRIC_INFO,
+  type LimitMetric,
+  LimitState,
+  LimitPeriod,
+  LimitSetupStatus,
+  limitTemplateIdOf,
+  limitTemplateLimitKeyOf,
+  OrdType,
+  Side,
+} from "@heswell/trading-schemas";
 import {
   AddLimitDialog,
+  ApplyLimitTemplateDialog,
   ApproveLimitChangesDialog,
   IncreaseRequestDialog,
   KillSwitchDialog,
@@ -9,9 +20,11 @@ import {
   LimitMonitor,
   LimitSetup,
   LimitStateBadge,
+  LimitTemplates,
   OrderTicket,
   type PendingChangeSet,
   SaveLimitChangesDialog,
+  type SessionLimit,
   UtilisationBar,
   useTradingDataSource,
 } from "@heswell/trading-ui";
@@ -36,6 +49,45 @@ export const DEMO_LIMITS = [
   "ACC-US-01:ORDER_NOTIONAL=30000",
   "ACC-EU-01:ORDER_NOTIONAL=30000",
 ].join(",");
+
+/** Some of the templates the trading server starts with. */
+export const DEMO_TEMPLATES = {
+  "Flow desk": { ORDER_QTY: 50_000, DAILY_LOSS: 500_000, ORDER_RATE: 10 },
+  "Prop trader": {
+    ORDER_QTY: 20_000,
+    GROSS_POSITION_NOTIONAL: 10_000_000,
+    NET_DELTA: 3_000_000,
+    DAILY_LOSS: 1_000_000,
+    ORDER_RATE: 4,
+  },
+} as const;
+
+/** Adds DEMO_TEMPLATES to the local test data once (a no-op when remote). */
+const useDemoTemplates = () => {
+  useEffect(() => {
+    try {
+      const { limitTemplates } = getTradingTestData().omsService;
+      if (limitTemplates.templates.size > 0) return;
+      const rows = Object.entries(DEMO_TEMPLATES).flatMap(
+        ([template, limits]) =>
+          Object.entries(limits).map(([metric, soft]) => ({
+            action: "addRow" as const,
+            key: limitTemplateLimitKeyOf(limitTemplateIdOf(template), metric),
+            values: { template, metric, soft },
+          })),
+      );
+      limitTemplates.save(rows, {
+        user: "risk-admin",
+        access: getTradingTestData().omsService.accessFor({
+          name: "risk-admin",
+          authorizations: ["trading-supervisor"],
+        }),
+      });
+    } catch {
+      // remote mode: no local data
+    }
+  }, []);
+};
 
 /** Adds DEMO_LIMITS to the local test data once (a no-op when remote). */
 const useDemoLimits = () => {
@@ -175,6 +227,36 @@ export const LimitTicketExample = () => {
 
 const SETUP_USERS = [SHOWCASE_USER, "sam"] as const;
 
+/** Limit setup's Templates view (Apply to accounts… starts a session). */
+export const LimitTemplatesExample = () => {
+  useDemoLimits();
+  useDemoTemplates();
+  return (
+    <div style={fill}>
+      <LimitSetup defaultView="templates" user={SHOWCASE_USER} />
+    </div>
+  );
+};
+
+/** The Templates view on its own; Apply only reports what it would open. */
+export const LimitTemplatesViewExample = () => {
+  useDemoTemplates();
+  const [result, setResult] = useState("");
+  return (
+    <div style={{ ...fill, display: "flex", flexDirection: "column", gap: 8 }}>
+      <LimitTemplates
+        onApply={({ entityIds, templateId }) =>
+          setResult(
+            `Would apply ${templateId} to ${entityIds.join(", ") || "the accounts chosen next"}`,
+          )
+        }
+        style={{ flex: 1, minHeight: 0 }}
+      />
+      <output>{result}</output>
+    </div>
+  );
+};
+
 /**
  * Limit setup, List view. Local mode signs in as admin (the maker) or sam,
  * another supervisor (the checker): edit limits as admin, save them for
@@ -182,6 +264,7 @@ const SETUP_USERS = [SHOWCASE_USER, "sam"] as const;
  */
 export const LimitSetupExample = () => {
   useDemoLimits();
+  useDemoTemplates();
   const [user, setUser] = useState<string>(SHOWCASE_USER);
   const signInAs = (name: string) => {
     setCurrentUser({
@@ -238,13 +321,71 @@ const DEMO_CHANGES = [
   },
 ];
 
+const DEMO_ENTITIES = [
+  { entityId: "FIRM", entityType: "FIRM", path: "Firm" },
+  {
+    entityId: "EQ-US",
+    entityType: "DESK",
+    parentId: "FIRM",
+    path: "Firm › EQ-US",
+  },
+  ...["ACC-US-01", "ACC-US-02"].map((entityId) => ({
+    entityId,
+    entityType: "ACCOUNT",
+    parentId: "EQ-US",
+    path: `Firm › EQ-US › ${entityId}`,
+  })),
+];
+
+const DEMO_TEMPLATE_OPTIONS = Object.entries(DEMO_TEMPLATES).map(
+  ([name, limits]) => ({
+    templateId: limitTemplateIdOf(name),
+    name,
+    limits: Object.entries(limits).map(([key, soft]) => {
+      const metric = key as LimitMetric;
+      const { period, scope, unit } = LIMIT_METRIC_INFO[metric];
+      return {
+        metric,
+        scope,
+        period,
+        warnPct: 80,
+        soft,
+        hardPct: 110,
+        currency: unit === "USD" ? "USD" : "",
+      };
+    }),
+  }),
+);
+
+/** ACC-US-01's order quantity differs; ACC-US-02's is locked. */
+const demoLimitOf = (limitKey: string): SessionLimit | undefined => {
+  const limit = {
+    period: LimitPeriod.None,
+    warnPct: 80,
+    soft: 10_000,
+    hardPct: 110,
+  };
+  return {
+    "ACC-US-01:ORDER_QTY": {
+      ...limit,
+      note: "",
+      status: LimitSetupStatus.Active,
+    },
+    "ACC-US-02:ORDER_QTY": {
+      ...limit,
+      note: "Pending: risk-admin",
+      status: LimitSetupStatus.Pending,
+    },
+  }[limitKey];
+};
+
 /**
- * The limit setup dialogs on their own. Save and Add only report what they
- * would do; Approve works on a change set risk-admin saved (local mode).
+ * The limit setup dialogs on their own. Save, Add and Apply only report what
+ * they would do; Approve works on a change set risk-admin saved (local mode).
  */
 export const LimitSetupDialogsExample = () => {
   const dataSource = useTradingDataSource("limitChangeSets");
-  const [open, setOpen] = useState<"save" | "add" | "approve">();
+  const [open, setOpen] = useState<"save" | "add" | "apply" | "approve">();
   const [result, setResult] = useState("");
   const [changeSets, setChangeSets] = useState<PendingChangeSet[]>([]);
   useEffect(() => {
@@ -292,6 +433,9 @@ export const LimitSetupDialogsExample = () => {
         <Button appearance="bordered" onClick={() => setOpen("add")}>
           Add limit…
         </Button>
+        <Button appearance="bordered" onClick={() => setOpen("apply")}>
+          Apply template…
+        </Button>
         <Button
           appearance="bordered"
           disabled={changeSets.length === 0}
@@ -314,21 +458,26 @@ export const LimitSetupDialogsExample = () => {
       ) : null}
       {open === "add" ? (
         <AddLimitDialog
-          entities={[
-            { entityId: "FIRM", entityType: "FIRM", path: "Firm" },
-            { entityId: "EQ-US", entityType: "DESK", path: "Firm › EQ-US" },
-            {
-              entityId: "ACC-US-01",
-              entityType: "ACCOUNT",
-              path: "Firm › EQ-US › ACC-US-01",
-            },
-          ]}
+          entities={DEMO_ENTITIES}
           existingKeys={new Set(["FIRM:ORDER_RATE"])}
           onAdd={(row) => {
             setResult(`Would add ${String(row.limitKey)}`);
             setOpen(undefined);
           }}
           onClose={() => setOpen(undefined)}
+        />
+      ) : null}
+      {open === "apply" ? (
+        <ApplyLimitTemplateDialog
+          defaultEntityIds={["ACC-US-01", "ACC-US-02"]}
+          entities={DEMO_ENTITIES}
+          limitOf={demoLimitOf}
+          onApply={(templateId, lines) => {
+            setResult(`Would apply ${lines.length} from ${templateId}`);
+            setOpen(undefined);
+          }}
+          onClose={() => setOpen(undefined)}
+          templates={DEMO_TEMPLATE_OPTIONS}
         />
       ) : null}
       {open === "approve" ? (
