@@ -46,6 +46,8 @@ import {
   LimitTicketExample,
   UtilisationBarExamples,
   LimitMonitorExample,
+  LimitSetupDialogsExample,
+  LimitSetupExample,
 } from "./LimitsExamples";
 import {
   OptionChainTicket,
@@ -194,6 +196,22 @@ export const examples: ShowcaseExample[] = [
     description:
       "Today's breaches by status and severity. Select one for its timeline; Comment, Acknowledge, Request increase, Escalate and Kill switch. Pending increase requests show above with Approve and Reject (the local user counts as a supervisor, but cannot approve their own request).",
     Component: LimitBreachesExample,
+  },
+  {
+    id: "limit-setup",
+    group: "Limits",
+    title: "Limit setup",
+    description:
+      "Every limit with Warn %, the limit and Hard %. Edit limits starts an edit session: edit Warn %, Limit, Hard %, Period and Owner in the grid, Delete marks a limit for removal, Add limit adds one. Save for approval asks for a reason and locks the rows as Pending. Switch to sam (another supervisor) and Review changes to approve or reject; admin, the maker, can only withdraw.",
+    Component: LimitSetupExample,
+  },
+  {
+    id: "limit-setup-dialogs",
+    group: "Limits",
+    title: "Setup dialogs",
+    description:
+      "The limit setup dialogs on their own: Save for approval (a reason is required; Ctrl+Enter saves), Add limit (Warn %, the limit and Hard % with their values), and Approve on a change set risk-admin saved in local mode (untick a limit to approve only some; Space toggles, Ctrl+Enter approves).",
+    Component: LimitSetupDialogsExample,
   },
   {
     id: "limit-utilisation-bars",

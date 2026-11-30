@@ -2,13 +2,14 @@ import { BreachStatus, LimitRequestStatus } from "@heswell/trading-schemas";
 import {
   LimitBreaches,
   LimitMonitor,
+  LimitSetup,
   useTradingRows,
 } from "@heswell/trading-ui";
 import { ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
 import { type SyntheticEvent, useState } from "react";
 import { FeatureFrame, fillStyle, withFeatureRoot } from "./shared";
 
-type LimitsView = "monitor" | "breaches";
+type LimitsView = "monitor" | "breaches" | "setup";
 
 /** Open breaches and pending increase requests, for the Breaches tab badge. */
 const useBreachCount = () => {
@@ -30,7 +31,8 @@ const useBreachCount = () => {
  * account, contributors, kill switch) and the breaches blotter
  * (acknowledge, escalate, temporary increases). Traders see their own
  * accounts' limits and those of their desk and the Firm; a supervisor sees
- * every desk's and approves increases.
+ * every desk's and approves increases. Limit setup edits limits in an edit
+ * session saved as a change set for another supervisor to approve.
  */
 const Limits = () => {
   const [view, setView] = useState<LimitsView>("monitor");
@@ -49,13 +51,16 @@ const Limits = () => {
           <ToggleButton value="breaches">
             Breaches{breaches > 0 ? ` ${breaches}` : ""}
           </ToggleButton>
+          <ToggleButton value="setup">Limit setup</ToggleButton>
         </ToggleButtonGroup>
       }
     >
       {view === "monitor" ? (
         <LimitMonitor id="limits-monitor" style={fillStyle} />
-      ) : (
+      ) : view === "breaches" ? (
         <LimitBreaches id="limits-breaches" style={fillStyle} />
+      ) : (
+        <LimitSetup id="limits-setup" style={fillStyle} />
       )}
     </FeatureFrame>
   );

@@ -319,3 +319,162 @@
   font-weight: 700;
   text-align: right;
 }
+
+/* ---------------------------------------------------------- limit setup */
+
+.saltDialog.tradingLimitsDialog-wide {
+  width: 780px;
+}
+
+.saltDialog.tradingLimitsDialog-add {
+  width: 640px;
+}
+
+.tradingLimitsDialog-add .tradingLimitsDialog-row {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.tradingLimitSetup-editing {
+  box-shadow: inset 0 0 0 1px var(--salt-selectable-borderColor-selected);
+}
+
+.tradingLimitSetup-sessionBar {
+  background: var(--salt-container-secondary-background);
+  padding: var(--salt-spacing-50) var(--salt-spacing-100);
+}
+
+.tradingLimitSetup-sessionTitle {
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+.tradingLimitSetup-value {
+  display: inline-flex;
+  gap: var(--salt-spacing-75);
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.tradingLimitSetup-was {
+  color: var(--salt-content-secondary-foreground);
+  margin-right: var(--salt-spacing-75);
+}
+
+.tradingLimitSetup-now {
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+.tradingLimitSetup-status {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--salt-spacing-75);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tradingLimitSetup-note {
+  color: var(--salt-content-secondary-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tradingLimitSetup-tag {
+  align-items: center;
+  border: 1px solid var(--salt-separable-primary-borderColor);
+  border-radius: 9px;
+  color: var(--salt-content-secondary-foreground);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  height: 18px;
+  letter-spacing: 0.04em;
+  padding: 0 7px;
+  text-transform: uppercase;
+}
+
+.tradingLimitSetup-tag-pending,
+.tradingLimitSetup-tag-changed {
+  border-color: var(--salt-accent-borderColor);
+  color: var(--salt-content-accent-foreground, var(--salt-accent-foreground));
+}
+
+.tradingLimitSetup-tag-temporary {
+  border-color: var(--tradingLimits-warning);
+  color: var(--tradingLimits-warning-fg);
+}
+
+.tradingLimitSetup-tag-new {
+  border-color: var(--salt-status-success-borderColor);
+  color: var(--salt-status-success-foreground-informative);
+}
+
+.tradingLimitSetup-tag-remove {
+  border-color: var(--salt-status-error-borderColor);
+  color: var(--salt-status-error-foreground-informative);
+}
+
+/* pending and temporary rows are locked */
+.tradingLimitSetup .vuuTableRow.tradingLimitSetup-locked .vuuTableCell {
+  color: var(--salt-content-secondary-foreground);
+}
+
+.tradingLimitSetup-editing .vuuTableRow.tradingLimitSetup-locked {
+  background: var(--salt-container-secondary-background);
+}
+
+.tradingLimitChanges {
+  border-top: 1px solid var(--salt-separable-primary-borderColor);
+  font-size: var(--salt-text-label-fontSize);
+  font-variant-numeric: tabular-nums;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.tradingLimitChanges table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.tradingLimitChanges th {
+  background: var(--salt-container-secondary-background);
+  font-weight: var(--salt-text-fontWeight-strong);
+  position: sticky;
+  text-align: left;
+  top: 0;
+}
+
+.tradingLimitChanges th,
+.tradingLimitChanges td {
+  border-bottom: 1px solid var(--salt-separable-tertiary-borderColor);
+  height: 28px;
+  overflow: hidden;
+  padding: 0 var(--salt-spacing-100);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tradingLimitChanges th:nth-last-child(4) {
+  width: 110px;
+}
+
+.tradingLimitChanges th:nth-last-child(3) {
+  width: 190px;
+}
+
+.tradingLimitChanges th:nth-last-child(2) {
+  width: 100px;
+}
+
+.tradingLimitChanges table[data-selectable] th:first-child {
+  width: 32px;
+}
+
+.tradingLimits-srOnly {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}

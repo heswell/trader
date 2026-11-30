@@ -2,9 +2,12 @@
 
 Reference: [LimitMonitor](../api/trading-ui.md#limitmonitor), [LimitBreaches](../api/trading-ui.md#limitbreaches),
 [IncreaseRequestDialog](../api/trading-ui.md#increaserequestdialog), [KillSwitchDialog](../api/trading-ui.md#killswitchdialog),
-[UtilisationBar](../api/trading-ui.md#utilisationbar), [LimitStateBadge](../api/trading-ui.md#limitstatebadge).
+[UtilisationBar](../api/trading-ui.md#utilisationbar), [LimitStateBadge](../api/trading-ui.md#limitstatebadge),
+[LimitSetup](../api/trading-ui.md#limitsetup), [SaveLimitChangesDialog](../api/trading-ui.md#savelimitchangesdialog),
+[AddLimitDialog](../api/trading-ui.md#addlimitdialog),
+[ApproveLimitChangesDialog](../api/trading-ui.md#approvelimitchangesdialog).
 
-Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`. Feature: Oversight › Limits
+Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`, `#limit-setup`. Feature: Oversight › Limits
 ([portal integration](../portal-integration.md#features)). Design: the trading limits boards
 ([docs/design](../design/README.md)). Server side: [OMS limits](../../packages/oms/README.md#limits).
 
@@ -14,6 +17,7 @@ Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`. Feature: Oversig
 | `LimitBreaches` | `limitBreaches`, `limitBreachEvents` (the selected breach), `limitRequests` (pending) | `acknowledgeBreach`, `escalateBreach`, `commentBreach`, `requestLimitIncrease`, `approveLimitRequest`, `rejectLimitRequest`, `killSwitch` | view; approve, reject, release and desk or firm kill switches need `trading-supervisor` |
 | `IncreaseRequestDialog` | – | `requestLimitIncrease` | the account's `trading-execute` or `trading-supervisor` |
 | `KillSwitchDialog` | – | `killSwitch` | an account: its `trading-execute` or `trading-supervisor`; a desk or the firm: `trading-supervisor` |
+| `LimitSetup` | `limitSetup` (an edit session on it), `limitEntities`, `limitChangeSets` (pending), `limitChanges` (the set under review) | `setLimitChangeReason`, `approveLimitChanges`, `rejectLimitChanges`, `withdrawLimitChanges` | editing and approving need `trading-supervisor`; the approver must not be the maker |
 
 The OMS enforces every rule; the components only disable actions while disconnected. An approver must be someone
 other than the requester, so in local mode (where the user is `admin`) a request can be sent but not approved by
@@ -26,6 +30,35 @@ the same user.
 | `IncreaseRequestDialog` | `target` (`IncreaseTarget`: the limit, its use and levels, and an optional breach), `dataSource`, `approver`, `onClose`. New limit (accepts `k` / `m` / `b`), the hard limit keeping its margin, expiry (end of day 22:00, end of week, or a date; `expiryTime`), reason and detail. |
 | `KillSwitchDialog` | `entities` (the scope chain: account, desk, firm), `workingOrders(entityId)`, `dataSource`, `breachId`, `defaultReason`, `onClose`, `onDone`. Scope, cancel working orders, reason. |
 | `UtilisationBar` | `utilisation`, `warningPct`, `hardPct`, `state`. A `role="img"` bar (`aria-label` "Utilisation 90%") on a 125% scale. |
+
+## Limit setup
+
+`LimitSetup` is the List view of the setup boards (Setup, SetupSession, SaveSession, AddLimit, Approve). Props:
+`defaultShow` (`all` (default) \| `pending` \| `temporary`) and `user` (the signed-in user; default the
+authenticated user).
+
+- **Read-only** until Edit limits. Each limit shows Warn %, the limit and Hard % (with Hard at), its period, unit,
+  effective dates, owner and status. A pending change shows the value in force struck through before the new one;
+  pending and temporary rows show their tag and note.
+- **Edit limits** starts an edit session on `limitSetup` (vuu `useEditableTable` with `useEditableColumns`): Warn %,
+  Limit, Hard % and Owner are input cells and Period a dropdown cell. A changed cell gets vuu's edited bar, a
+  changed row a Changed tag. A value the OMS refuses is marked not valid, and Save stays off until it is fixed.
+  Delete (or Remove) marks the selected rows for removal, and the undo column takes a row's change back. Pending and
+  temporary rows are locked: they can't be selected, and the OMS refuses edits to them.
+- **Add limit** opens `AddLimitDialog` (entity, metric, period, scope and RIC, Warn %, the limit, Hard %) and adds a
+  row to the session (`EditSession.addRow`).
+- **Discard** asks to confirm when there are changes.
+- **Save for approval** opens `SaveLimitChangesDialog`: the changes, then a reason (Ctrl+Enter saves, Esc goes
+  back). It sends `setLimitChangeReason` and then saves the session. The OMS makes one change set and locks its rows
+  as Pending; the limits in force do not change.
+- **Review changes (n)** opens `ApproveLimitChangesDialog` on the pending change sets. A supervisor other than the
+  maker approves all of a set, or only the limits ticked (Space toggles; the rest are dropped), or rejects it.
+  Ctrl+Enter approves. The maker can only withdraw.
+
+`withSessionAddRowKey(dataSource)` makes the session data sources of `dataSource` answer the key of a row they add.
+vuu's `EditSession` needs that key to track a new row, and vuu-data-engine-local 4.3.0 leaves it out. The setup
+renderers (`registerLimitSetupRenderers()`) are `trading.limit-setup-value`, `-status`, `-unit`, `-effective`,
+`-scope` and `-period`, plus the `trading.limit-setup-locked` row class generator.
 
 Cell renderers (`registerLimitRenderers()`, `limitRenderer(name)`): `trading.limit-utilisation`,
 `trading.limit-state`, `trading.limit-metric`, `trading.limit-time`. Formatting helpers: `formatLimitAmount`,
@@ -49,7 +82,7 @@ ticket's state:
 
 ## Theming
 
-Class bases `tradingLimits` and `tradingLimitsDialog`. State colours are `--tradingLimits-*` tokens (`-ok`,
+Class bases `tradingLimits`, `tradingLimitsDialog`, `tradingLimitSetup` and `tradingLimitChanges`. State colours are `--tradingLimits-*` tokens (`-ok`,
 `-warning`, `-soft`, `-hard`, `-track`, `-tick`, `-hard-row`), with dark values under `[data-mode="dark"]`. In dark
 mode the components also set dark row selection and a dark foreground for Salt's actionable-bold colours (the
 group-by pills and solid neutral buttons), which vuu-theme renders white on white.

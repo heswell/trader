@@ -60,6 +60,7 @@ export * from "./components/OptionChain";
 export * from "./components/OrderTicket";
 export * from "./components/SideLabel";
 export * from "./data/editSessionAmend";
+export * from "./data/sessionAddRowKey";
 export * from "./data/useTableSelectedKeys";
 export * from "./utils/csv";
 export * from "./export";

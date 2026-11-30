@@ -14,6 +14,8 @@ Roles are enforced by the OMS on every viewport and RPC; components only shape t
 | Component | Folder | Tables | RPCs | Composes | Showcase | Guide |
 | --- | --- | --- | --- | --- | --- | --- |
 | [AccountSelector](trading-ui.md#accountselector) | `components/AccountSelector` | `accounts` |  | OrderTicket | `selectors` | [guide](../components/selection-and-linking.md#accounts) |
+| [AddLimitDialog](trading-ui.md#addlimitdialog) | `components/Limits` |  |  |  | `limit-setup-dialogs` | [guide](../components/limits.md) |
+| [ApproveLimitChangesDialog](trading-ui.md#approvelimitchangesdialog) | `components/Limits` | `limitChanges` |  |  | `limit-setup-dialogs` | [guide](../components/limits.md) |
 | [BotDetail](trading-ui.md#botdetail) | `components/SimulatorGrids` | `botFills`, `botHistory`, `botParams`, `bots`, `depth`, `instrumentPrices`, `trades` |  | InstrumentLookup, LinkGroupSelector, PnlValue, SimulatorControls, Sparkline, StaleIndicator, TradingCellRenderers | `simulator-monitor` | [guide](../components/simulator.md) |
 | [BotFillsTape](trading-ui.md#botfillstape) | `components/SimulatorGrids` | `botFills`, `depth`, `instrumentPrices`, `trades` |  | InstrumentLookup, LinkGroupSelector, StaleIndicator, TradingCellRenderers | `simulator-instrument` | [guide](../components/simulator.md) |
 | [BotsGrid](trading-ui.md#botsgrid) | `components/SimulatorGrids` | `bots`, `depth`, `instrumentPrices`, `trades` |  | InstrumentLookup, LinkGroupSelector, StaleIndicator, TradingCellRenderers | `simulator-monitor` | [guide](../components/simulator.md) |
@@ -37,6 +39,7 @@ Roles are enforced by the OMS on every viewport and RPC; components only shape t
 | [KillSwitchDialog](trading-ui.md#killswitchdialog) | `components/Limits` |  | `killSwitch` |  | `limit-dialogs` | [guide](../components/limits.md) |
 | [LimitBreaches](trading-ui.md#limitbreaches) | `components/Limits` | `limitBreachEvents`, `limitBreaches`, `limitEntities`, `limitRequests` | `killSwitch`, `requestLimitIncrease` | StaleIndicator | `limit-breaches` | [guide](../components/limits.md) |
 | [LimitMonitor](trading-ui.md#limitmonitor) | `components/Limits` | `killSwitches`, `limitEntities`, `limitOverrides`, `limitUtilisation`, `parentOrders`, `positions` | `killSwitch`, `releaseKillSwitch`, `requestLimitIncrease` | StaleIndicator, TradingCellRenderers | `limit-monitor` | [guide](../components/limits.md) |
+| [LimitSetup](trading-ui.md#limitsetup) | `components/Limits` | `limitChangeSets`, `limitChanges`, `limitEntities`, `limitSetup` | `setLimitChangeReason` | StaleIndicator | `limit-setup` | [guide](../components/limits.md) |
 | [LimitStateBadge](trading-ui.md#limitstatebadge) | `components/Limits` |  |  |  | `limit-utilisation-bars` | [guide](../components/limits.md) |
 | [LinkedInstrumentsFooter](trading-ui.md#linkedinstrumentsfooter) | `components/LinkedInstrumentsFooter` |  |  | ChannelRowMarkers | `linked-instruments-footer` | [guide](../components/blotters.md#channels-in-the-orders-and-fills-blotters) |
 | [LinkGroupMenuButton](trading-ui.md#linkgroupmenubutton) | `components/LinkGroupSelector` |  |  |  | `panel-link-group` | [guide](../components/selection-and-linking.md) |
@@ -69,6 +72,7 @@ Roles are enforced by the OMS on every viewport and RPC; components only shape t
 | [PriceMoveCell](trading-ui.md#pricemovecell) | `components/InstrumentGrid` |  |  | Sparkline | `primitives-cell-renderers` | [guide](../components/instrument-grid.md#cell-renderers) |
 | [PutCallCell](trading-ui.md#putcallcell) | `components/InstrumentGrid` |  |  | Sparkline | `primitives-cell-renderers` | [guide](../components/instrument-grid.md#cell-renderers) |
 | [QuantityCell](trading-ui.md#quantitycell) | `components/InstrumentGrid` |  |  | Sparkline | `primitives-cell-renderers` | [guide](../components/instrument-grid.md#cell-renderers) |
+| [SaveLimitChangesDialog](trading-ui.md#savelimitchangesdialog) | `components/Limits` |  |  |  | `limit-setup-dialogs` | [guide](../components/limits.md) |
 | [ScenarioRuns](trading-ui.md#scenarioruns) | `components/SimulatorControls` | `scenarioRuns` |  |  | `simulator-control` | [guide](../components/simulator.md#control) |
 | [SideLabel](trading-ui.md#sidelabel) | `components/SideLabel` |  |  |  | `side-label-variants`, `stack-instrument-prices` | [guide](../components/primitives.md) |
 | [SimBooksGrid](trading-ui.md#simbooksgrid) | `components/SimulatorGrids` | `simBooks` |  | InstrumentLookup, LinkGroupSelector, StaleIndicator, TradingCellRenderers | `simulator-monitor` | [guide](../components/simulator.md) |
@@ -109,7 +113,7 @@ Class bases (elements are `<base>-<element>`), the CSS custom properties each fo
 | `components/FillsBlotter` | `tradingFillsBlotter` |  | `data-testid` |
 | `components/InstrumentGrid` | `tradingGridColumnsPanel`, `tradingInstrumentCell`, `tradingInstrumentGrid`, `tradingInstrumentGridFooter`, `tradingInstrumentGridHeader`, `tradingLinkCell`, `tradingRowActions` | `--trading-buy`, `--trading-down`, `--trading-neutral`, `--trading-sell`, `--trading-up`, `--tradingRowActions-fade` | `data-direction`, `data-phase`, `data-put-call`, `data-ric`, `data-type` |
 | `components/InstrumentPicker` | `tradingInstrumentPicker` |  | `data-instrument-picker`, `data-link-group` |
-| `components/Limits` | `tradingLimits` | `--tradingLimits-hard`, `--tradingLimits-hard-row`, `--tradingLimits-ok`, `--tradingLimits-soft`, `--tradingLimits-soft-solid`, `--tradingLimits-solid-fg`, `--tradingLimits-tick`, `--tradingLimits-track`, `--tradingLimits-warning`, `--tradingLimits-warning-fg`, `--tradingUtilisationBar-colour` | `data-testid` |
+| `components/Limits` | `tradingLimitSetup`, `tradingLimits` | `--tradingLimits-hard`, `--tradingLimits-hard-row`, `--tradingLimits-ok`, `--tradingLimits-soft`, `--tradingLimits-soft-solid`, `--tradingLimits-solid-fg`, `--tradingLimits-tick`, `--tradingLimits-track`, `--tradingLimits-warning`, `--tradingLimits-warning-fg`, `--tradingUtilisationBar-colour` | `data-limit-key`, `data-selectable`, `data-testid` |
 | `components/LinkGroupSelector` | `tradingLinkGroupSelector` | `--tradingLinkGroupSelector-haloSize`, `--tradingLinkGroupSelector-swatchSize` | `data-link-group` |
 | `components/LinkedInstrumentsFooter` | `tradingLinkedFooter` |  | `data-active` |
 | `components/MarketDepth` | `tradingMarketDepth` | `--tradingMarketDepth-ask-bar`, `--tradingMarketDepth-bid-bar`, `--tradingMarketDepth-flash`, `--tradingMarketDepth-own`, `--tradingMarketDepth-rowHeight` | `data-flash`, `data-inactive`, `data-level`, `data-link-group`, `data-own`, `data-phase` |
@@ -158,7 +162,7 @@ Class bases (elements are `<base>-<element>`), the CSS custom properties each fo
 | FillsBlotter | `fills-blotter` | [guide](../components/blotters.md) |
 | Hosting | `hosting-connection-override`, `hosting-feature-root`, `hosting-user-settings` | [guide](../components/hosting.md) |
 | InstrumentGrid | `instrument-grid`, `instrument-grid-200`, `instrument-grid-continuations`, `instrument-grid-dialogs`, `instrument-grid-futures`, `instrument-grid-options`, `instrument-grid-prices` | [guide](../components/instrument-grid.md#instrumentgrid) |
-| Limits | `limit-breaches`, `limit-dialogs`, `limit-monitor`, `limit-ticket`, `limit-utilisation-bars` | [guide](../components/limits.md) |
+| Limits | `limit-breaches`, `limit-dialogs`, `limit-monitor`, `limit-setup`, `limit-setup-dialogs`, `limit-ticket`, `limit-utilisation-bars` | [guide](../components/limits.md) |
 | LinkedInstrumentsFooter | `linked-instruments-footer` | [guide](../components/blotters.md#channels-in-the-orders-and-fills-blotters) |
 | Linking | `linking-providers` | [guide](../components/selection-and-linking.md) |
 | MarketDepth | `market-depth-selected` | [guide](../components/market-depth-and-ladder.md#marketdepth) |
