@@ -41,6 +41,15 @@ import {
 } from "./LinkingExamples";
 import { MarketDepthExamples } from "./MarketDepthExamples";
 import {
+  LimitBreachesExample,
+  LimitDialogsExample,
+  LimitTicketExample,
+  UtilisationBarExamples,
+  LimitMonitorExample,
+  LimitSetupDialogsExample,
+  LimitSetupExample,
+} from "./LimitsExamples";
+import {
   OptionChainTicket,
   OptionInstrumentGrid,
   OptionPositions,
@@ -171,6 +180,62 @@ export const examples: ShowcaseExample[] = [
     description:
       "The grid's Salt dialogs on their own (no browser prompts). New column set: a name, checked against the sets there are (try prices); Enter creates. New watchlist: a name (Energy is taken), then search and filter instruments; Enter picks the highlighted row, Alt+A adds every match, Ctrl+Enter creates.",
     Component: InstrumentGridDialogs,
+  },
+  {
+    id: "limit-monitor",
+    group: "Limits",
+    title: "Limit monitor",
+    description:
+      "Every limit's live usage, grouped by desk then entity: utilisation bars with ticks at warning and the limit (dotted: hard), Show and family toggles, state counts. Select a limit for its contributors, Request increase or Kill switch. Local mode adds tight desk and firm limits so the background flow reaches them.",
+    Component: LimitMonitorExample,
+  },
+  {
+    id: "limit-breaches",
+    group: "Limits",
+    title: "Breaches",
+    description:
+      "Today's breaches by status and severity. Select one for its timeline; Comment, Acknowledge, Request increase, Escalate and Kill switch. Pending increase requests show above with Approve and Reject (the local user counts as a supervisor, but cannot approve their own request).",
+    Component: LimitBreachesExample,
+  },
+  {
+    id: "limit-setup",
+    group: "Limits",
+    title: "Limit setup",
+    description:
+      "Every limit with Warn %, the limit and Hard %. Edit limits starts an edit session: edit Warn %, Limit, Hard %, Period and Owner in the grid, Delete marks a limit for removal, Add limit adds one. Save for approval asks for a reason and locks the rows as Pending. Switch to sam (another supervisor) and Review changes to approve or reject; admin, the maker, can only withdraw.",
+    Component: LimitSetupExample,
+  },
+  {
+    id: "limit-setup-dialogs",
+    group: "Limits",
+    title: "Setup dialogs",
+    description:
+      "The limit setup dialogs on their own: Save for approval (a reason is required; Ctrl+Enter saves), Add limit (Warn %, the limit and Hard % with their values), and Approve on a change set risk-admin saved in local mode (untick a limit to approve only some; Space toggles, Ctrl+Enter approves).",
+    Component: LimitSetupDialogsExample,
+  },
+  {
+    id: "limit-utilisation-bars",
+    group: "Limits",
+    title: "Utilisation bars",
+    description:
+      "UtilisationBar and LimitStateBadge in each state: ticks at warning (80%), the limit and (dotted) hard (110%), on a 125% scale.",
+    Component: UtilisationBarExamples,
+  },
+  {
+    id: "limit-dialogs",
+    group: "Limits",
+    title: "Dialogs",
+    description:
+      "IncreaseRequestDialog (new limit with k / m / b, the hard limit keeping its margin, expiry, reason) and KillSwitchDialog (scope over account, desk and firm, cancel working orders, reason) on a demo ACC-US-01 limit. Sending is real: the kill switch stops trading until released from the monitor.",
+    Component: LimitDialogsExample,
+  },
+  {
+    id: "limit-ticket",
+    group: "Limits",
+    title: "Ticket limit check",
+    description:
+      "The order ticket's pre-trade limit check on ACC-US-02 (position limit 600k USD, hard 660k, AAPL.OQ): about 80% of the limit warns, over 600k opens the override step (reason 1-4, Enter sends), over 660k is blocked with Use max (Alt+U) and Request increase….",
+    Component: LimitTicketExample,
   },
   {
     id: "side-label-variants",

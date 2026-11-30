@@ -1,5 +1,11 @@
 import { Random } from "@heswell/exchange-sim/engine";
 import {
+  type CheckLimitsRequest,
+  type CheckLimitsResponse,
+  limitCheckState,
+  RejectReason,
+} from "@heswell/trading-schemas";
+import {
   DEFAULT_OMS_CONFIG,
   type OmsConfig,
   splitList,
@@ -10,6 +16,7 @@ import { ClientFlow, parseClientBots } from "../flow/ClientFlow";
 import { publishClientBots } from "../flow/clientBotRows";
 import {
   type AccessScope,
+  canSeeAccount,
   type PermissionMode,
   resolveAccess,
   type TradingUser,
@@ -20,11 +27,24 @@ import {
   SIM_CLIENTS_DESK,
   simClientAccounts,
 } from "../reference/accounts";
+import {
+  limitBookFor,
+  parseLimits,
+  visibleEntities,
+} from "../limits/LimitBook";
+import { type LimitActor, LimitMonitor } from "../limits/LimitMonitor";
+import { LimitSetup } from "../limits/LimitSetup";
+
+/** The name LimitSetup state is kept under in OMS snapshots. */
+export const LIMIT_SETUP_STATE = "limitSetup";
+import { limitUtilisation } from "../limits/utilisation";
 import { TableSink } from "../modules/oms/TableSink";
 import { OrderEntryService } from "../entry/OrderEntryService";
 import { DelayedGateway, type OmsGateway, type Scheduler } from "./gateway";
 import { OmsEngine } from "./OmsEngine";
 import { PnlHistory } from "./PnlHistory";
+import type { OmsResult } from "./OmsEngine";
+import { limitCheckLine, limitChecks } from "../risk/preTradeRisk";
 
 /** How often order ticket rows' messages are rebuilt (ms). */
 export const ORDER_ENTRY_REFRESH_MS = 500;
@@ -70,10 +90,16 @@ export class OmsService {
   readonly logger: OmsLogger;
   /** Order ticket rows (the orderEntry table). */
   readonly orderEntry: OrderEntryService;
+  /** Breaches, temporary increases and kill switches. */
+  readonly limitMonitor: LimitMonitor;
+  /** Limit setup: edit sessions saved as change sets, approved by a checker. */
+  readonly limitSetup: LimitSetup;
   /** P&L history sampler; undefined when oms.pnlHistoryIntervalMs is 0. */
   readonly pnlHistory: PnlHistory | undefined;
   #timers: ReturnType<typeof setInterval>[] = [];
   #clock: () => number;
+  /** used|state|soft of each limitUtilisation row last written, by limitKey. */
+  #utilisation = new Map<string, string>();
 
   constructor(gateway: OmsGateway, options: OmsServiceOptions = {}) {
     const config = validateOmsConfig({
@@ -95,9 +121,15 @@ export class OmsService {
       ...SEED_ACCOUNTS,
       ...simClientAccounts(config.clientAccounts),
     ];
+    const limits = limitBookFor(accounts, [], () => this.#clock());
+    for (const limit of parseLimits(config.limits)) {
+      if (limits.entities.has(limit.entityId)) limits.set(limit);
+      else this.logger.warn(`oms.limits: no entity ${limit.entityId}`);
+    }
     this.engine = new OmsEngine({
       gateway: this.gateway,
       accounts,
+      limits,
       clock: this.#clock,
       sink: this.tables,
       collarPct: config.collarPct,
@@ -105,6 +137,43 @@ export class OmsService {
       log: options.log ?? ((message) => this.logger.warn(message)),
       algoSliceMs: config.algoSliceMs,
     });
+    for (const entity of limits.entities.values()) {
+      this.tables.limitEntity(entity);
+    }
+    this.limitMonitor = new LimitMonitor({
+      book: limits,
+      sink: this.tables,
+      clock: () => this.#clock(),
+      escalateTo: config.limitsEscalateTo,
+      cancelWorking: (accountIds, user) =>
+        accountIds.flatMap((account) => {
+          const result = this.engine.cancelAll({ account }, { user });
+          return result.ok ? result.value.orderIds : [];
+        }),
+      onLimitChange: (limitKey) => this.limitSetup?.publish(limitKey),
+    });
+    this.limitSetup = new LimitSetup({
+      book: limits,
+      sink: this.tables,
+      clock: () => this.#clock(),
+      temporaryApprover: (limitKey) =>
+        this.limitMonitor.temporaryApprover(limitKey),
+      onApplied: (changed, removed) => this.#limitsApplied(changed, removed),
+      onStateChange: () => this.engine.touchState(LIMIT_SETUP_STATE),
+    });
+    this.engine.registerState(LIMIT_SETUP_STATE, {
+      exportState: () => this.limitSetup.exportState(),
+      restoreState: (state) =>
+        this.limitSetup.restoreState(
+          state as ReturnType<LimitSetup["exportState"]>,
+        ),
+    });
+    for (const limitKey of limits.limits.keys()) {
+      const row = this.limitMonitor.limitRow(limitKey);
+      if (row) this.tables.limit(row);
+    }
+    this.limitSetup.publishAll();
+    this.updateLimitUtilisation();
     this.orderEntry = new OrderEntryService({
       engine: this.engine,
       gateway: this.gateway,
@@ -167,6 +236,111 @@ export class OmsService {
     );
   }
 
+  /**
+   * Add or replace limits, as `oms.limits` (`ENTITY:METRIC[:RIC]=value`
+   * comma separated); entries for an unknown entity are skipped. Returns
+   * the limitKeys set. For demos and tests; users change limits through
+   * limit setup change sets.
+   */
+  addLimits(text: string) {
+    const book = this.engine.limits;
+    const keys: string[] = [];
+    for (const limit of parseLimits(text)) {
+      if (!book.entities.has(limit.entityId)) continue;
+      book.set(limit);
+      const row = this.limitMonitor.limitRow(limit.limitKey);
+      if (row) this.tables.limit(row);
+      this.limitSetup.publish(limit.limitKey);
+      keys.push(limit.limitKey);
+    }
+    this.updateLimitUtilisation();
+    return keys;
+  }
+
+  /**
+   * The pre-trade limit check of an order, without placing it (the
+   * checkLimits RPC): for an account the user can see (access undefined =
+   * unrestricted).
+   */
+  checkLimits(
+    request: CheckLimitsRequest,
+    access?: AccessScope,
+  ): OmsResult<CheckLimitsResponse> {
+    const fail = (reason: RejectReason, text: string) =>
+      ({ ok: false, reason, text }) as const;
+    const engine = this.engine;
+    const account = engine.accounts.get(request.account);
+    if (!account || (access && !canSeeAccount(access, request.account))) {
+      return fail(
+        RejectReason.UnknownAccount,
+        `account ${request.account} is not available`,
+      );
+    }
+    const ctx = engine.riskContext(request.account, request.ric);
+    if (!ctx.instrument) {
+      return fail(
+        RejectReason.UnknownInstrument,
+        `unknown instrument ${request.ric}`,
+      );
+    }
+    const lines = limitChecks(request, account, ctx.instrument, ctx).map(
+      limitCheckLine,
+    );
+    return { ok: true, value: { state: limitCheckState(lines), lines } };
+  }
+
+  /** The limit entities (and so limit rows) a user may see. */
+  visibleLimitEntities(user: TradingUser) {
+    return visibleEntities(this.engine.limits, this.accessFor(user));
+  }
+
+  /** Whether `actor` can see an entity's limits (access undefined = all). */
+  canSeeLimitEntity(actor: LimitActor) {
+    const { access } = actor;
+    if (!access || access.all) return () => true;
+    const visible = visibleEntities(this.engine.limits, access);
+    return (entityId: string) => visible.has(entityId);
+  }
+
+  /** Publish limits an approved change set changed, and drop removed ones. */
+  #limitsApplied(changed: readonly string[], removed: readonly string[]) {
+    for (const limitKey of changed) {
+      const row = this.limitMonitor.limitRow(limitKey);
+      if (row) this.tables.limit(row);
+    }
+    for (const limitKey of removed) {
+      this.tables.deleteRow("limits", limitKey);
+      this.tables.deleteRow("limitUtilisation", limitKey);
+      this.#utilisation.delete(limitKey);
+    }
+    this.updateLimitUtilisation();
+  }
+
+  /**
+   * Recompute limitUtilisation (writing the rows whose usage or state
+   * changed), then follow breaches, increases and kill switches.
+   */
+  updateLimitUtilisation(now = this.#clock()) {
+    const engine = this.engine;
+    const rows = limitUtilisation(
+      engine.limits,
+      {
+        positions: engine.positions.values(),
+        orderPeak: (account) => engine.orderPeak(account, now),
+        recentOrders: (entityId) => engine.recentOrders(entityId, now),
+      },
+      now,
+    );
+    for (const row of rows) {
+      const seen = `${row.used}|${row.state}|${row.soft}`;
+      if (this.#utilisation.get(row.limitKey) === seen) continue;
+      this.#utilisation.set(row.limitKey, seen);
+      this.tables.limitUtilisation(row);
+    }
+    this.limitMonitor.update(rows, now);
+    return rows;
+  }
+
   get running() {
     return this.#timers.length > 0;
   }
@@ -177,6 +351,7 @@ export class OmsService {
    */
   mark(now = this.#clock()) {
     const changed = this.engine.markToMarket();
+    this.updateLimitUtilisation(now);
     const history = this.pnlHistory;
     if (history?.due(now)) history.sample(now, this.engine.positions.values());
     return changed;

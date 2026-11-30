@@ -13,6 +13,8 @@ import {
   connectClientFlowToSim,
   exchangeMetricsSource,
   handleClientAdminRpc,
+  handleLimitsRpc,
+  type LimitsRpcName,
   handleOmsRpc,
   handleOrderEntryEditCell,
   handleOrderEntryRpc,
@@ -27,6 +29,7 @@ import {
 import { canAdminSim } from "@heswell/exchange-sim/engine";
 import {
   CLIENT_ADMIN_RPC_NAMES,
+  LIMITS_RPC_NAMES,
   EXCHANGE_ADMIN_RPC_NAMES,
   EXCHANGE_QUERY_RPC_NAMES,
   EXCHANGE_MODULE,
@@ -63,6 +66,7 @@ import {
   type MetricsTableName,
   MetricsTablePublisher,
 } from "@heswell/trading-metrics/publish";
+import { limitSetupEditHooks } from "./modules/limitSetupEditHooks";
 import { parentOrdersEditHooks } from "./modules/parentOrdersEditHooks";
 import { TradingLocalModule } from "./modules/TradingLocalModule";
 import { visualLinksFor } from "./modules/visualLinks";
@@ -115,6 +119,17 @@ export const OMS_TABLE_NAMES: readonly OmsLocalTableName[] = [
   "clientBots",
   "clientBotParams",
   "orderEntry",
+  "limitEntities",
+  "limits",
+  "limitUtilisation",
+  "limitBreaches",
+  "limitBreachEvents",
+  "limitRequests",
+  "killSwitches",
+  "limitOverrides",
+  "limitSetup",
+  "limitChangeSets",
+  "limitChanges",
   "positionPrices",
   "orderEntryPrices",
 ];
@@ -240,6 +255,21 @@ const isOrderEntryRpc = (name: string): name is OrderEntryRpcName =>
   (ORDER_ENTRY_RPC_NAMES as readonly string[]).includes(name);
 const isClientAdminRpc = (name: string): name is ClientAdminRpcName =>
   (CLIENT_ADMIN_RPC_NAMES as readonly string[]).includes(name);
+const isLimitsRpc = (name: string): name is LimitsRpcName =>
+  (LIMITS_RPC_NAMES as readonly string[]).includes(name);
+
+/** Limit tables: rows by entityId (as OmsModule's LIMIT_TABLES). */
+const LIMIT_TABLE_NAMES = [
+  "limitEntities",
+  "limits",
+  "limitUtilisation",
+  "limitBreaches",
+  "limitBreachEvents",
+  "limitRequests",
+  "killSwitches",
+  "limitSetup",
+  "limitChanges",
+] as const;
 
 const forEachTable = <T extends string, V>(
   names: readonly T[],
@@ -393,6 +423,8 @@ export const createTradingTestData = ({
       return handleOrderEntryRpc(omsService, rpcName, params, user);
     if (isClientAdminRpc(rpcName))
       return handleClientAdminRpc(omsService, rpcName, params, user);
+    if (isLimitsRpc(rpcName))
+      return handleLimitsRpc(omsService, rpcName, params, user);
     if (isExchangeRpc(rpcName))
       return handleExchangeAdminRpc(sim, rpcName, params, user.name);
     if (isTimeSeriesRpc(rpcName))
@@ -479,6 +511,7 @@ export const createTradingTestData = ({
   const omsServices: RpcService[] = [
     ...rpcServices(OMS_RPC_NAMES, () => oms),
     ...rpcServices(CLIENT_ADMIN_RPC_NAMES, () => oms),
+    ...rpcServices(LIMITS_RPC_NAMES, () => oms),
     ...rpcServices(ORDER_ENTRY_RPC_NAMES, () => oms),
     {
       // As OmsRpcHandler: orders are only entered with createOrder.
@@ -489,6 +522,8 @@ export const createTradingTestData = ({
       }),
     },
   ];
+  // limitSetup sessions add limits with addRow (as OmsRpcHandler).
+  const limitSetupServices = omsServices.filter((s) => s.rpcName !== "addRow");
   // Every OMS table carries an `account` column (as OmsModule on the server).
   const permission: PermissionFunction = (viewport) => {
     const access = omsService.accessFor(viewport.user);
@@ -526,24 +561,41 @@ export const createTradingTestData = ({
     canAdminSim(viewport.user, omsService.permissionMode)
       ? AllowAllPermissionFilter
       : PermissionFilter(() => false);
+  // Limit tables: the user's accounts' entities and those above (as OmsModule).
+  const limitRows: PermissionFunction = (viewport) =>
+    PermissionFilter(
+      "entityId",
+      omsService.visibleLimitEntities(viewport.user),
+    );
+  const isLimitTable = (name: OmsLocalTableName) =>
+    (LIMIT_TABLE_NAMES as readonly string[]).includes(name);
   const oms: TradingLocalModule<OmsLocalTableName> = new TradingLocalModule({
     name: OMS_MODULE,
     schemas: omsSchemas,
     tables: omsTablesByName,
     services: forEachTable(OMS_TABLE_NAMES, (name) =>
-      isOrderEntryTable(name) ? orderEntryServices : omsServices,
+      isOrderEntryTable(name)
+        ? orderEntryServices
+        : name === "limitSetup"
+          ? limitSetupServices
+          : omsServices,
     ),
     visualLinks: visualLinksFor<OmsLocalTableName>(omsTables, OMS_TABLE_NAMES),
     permissionFunctions: forEachTable(OMS_TABLE_NAMES, (name) =>
       name === "clientBots" || name === "clientBotParams"
         ? simAdminOnly
-        : isOrderEntryTable(name)
-          ? ownRows
-          : permission,
+        : name === "limitChangeSets"
+          ? () => AllowAllPermissionFilter
+          : isLimitTable(name)
+            ? limitRows
+            : isOrderEntryTable(name)
+              ? ownRows
+              : permission,
     ),
     onCreateDataSource,
     editHooks: {
       parentOrders: parentOrdersEditHooks(omsService, rpc),
+      limitSetup: limitSetupEditHooks(omsService),
     },
   });
 

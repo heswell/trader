@@ -48,6 +48,17 @@ export class TableSink implements OmsSink, PnlHistorySink {
     clientBots: 0,
     clientBotParams: 0,
     orderEntry: 0,
+    limitEntities: 0,
+    limits: 0,
+    limitUtilisation: 0,
+    limitBreaches: 0,
+    limitBreachEvents: 0,
+    limitRequests: 0,
+    killSwitches: 0,
+    limitOverrides: 0,
+    limitSetup: 0,
+    limitChangeSets: 0,
+    limitChanges: 0,
   };
 
   attach(name: OmsTableName, table: OmsTable) {
@@ -104,6 +115,19 @@ export class TableSink implements OmsSink, PnlHistorySink {
 
   clientBot = (row: object) => this.#write("clientBots", { ...row });
   clientBotParam = (row: object) => this.#write("clientBotParams", { ...row });
+  limitEntity = (row: object) => this.#write("limitEntities", { ...row });
+  limit = (row: object) => this.#write("limits", { ...row });
+  limitUtilisation = (row: object) =>
+    this.#write("limitUtilisation", { ...row });
+  limitBreach = (row: object) => this.#write("limitBreaches", { ...row });
+  limitBreachEvent = (row: object) =>
+    this.#write("limitBreachEvents", { ...row });
+  limitRequest = (row: object) => this.#write("limitRequests", { ...row });
+  killSwitch = (row: object) => this.#write("killSwitches", { ...row });
+  limitOverride = (row: object) => this.#write("limitOverrides", { ...row });
+  limitSetup = (row: object) => this.#write("limitSetup", { ...row });
+  limitChangeSet = (row: object) => this.#write("limitChangeSets", { ...row });
+  limitChange = (row: object) => this.#write("limitChanges", { ...row });
   /** An orderEntry row (a full row to insert, or the changed columns). */
   orderEntry = (row: Record<string, unknown>) => this.#write("orderEntry", row);
 

@@ -90,8 +90,10 @@ export const applyOmsBatches = (
   const fills = [...base.fills];
   const execIds = new Set(fills.map((f) => f.execId));
   let { orderSeq } = base;
+  const extensions = { ...base.extensions };
   for (const batch of batches) {
     orderSeq = Math.max(orderSeq, batch.orderSeq);
+    Object.assign(extensions, batch.extensions);
     for (const p of batch.parents ?? []) parents.set(p.orderId, p);
     for (const c of batch.children ?? []) children.set(c.orderId, c);
     for (const p of batch.positions ?? []) positions.set(p.id, p);
@@ -108,6 +110,7 @@ export const applyOmsBatches = (
     children: [...children.values()],
     fills,
     positions: [...positions.values()],
+    extensions,
   };
 };
 

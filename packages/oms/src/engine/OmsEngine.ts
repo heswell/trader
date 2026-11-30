@@ -1,29 +1,31 @@
 import {
-  contractMultiplierOf,
-  type InstrumentStatic,
-  InstrumentType,
   AlgoStrategy,
   type AmendOrderRequest,
-  type CancelAllRequest,
-  type CreateOrderRequest,
   canAmend,
   canCancel,
+  type CancelAllRequest,
+  contractMultiplierOf,
+  type CreateOrderRequest,
   ExecType,
+  type InstrumentStatic,
+  InstrumentType,
   isStopOrdType,
   isStopTriggered,
   isTerminalStatus,
   isWorkingStatus,
+  LimitMetric,
   Liquidity,
+  type OrderReject,
   OrdStatus,
   OrdType,
-  type OrderReject,
   positionKey,
   RejectReason,
-  Side,
   sessionClosedSince,
+  Side,
   TimeInForce,
   TradingPhase,
   UNSCHEDULED,
+  usdPerUnit,
   validateAmend,
 } from "@heswell/trading-schemas";
 import type { ExecutionReport, MarketTrade } from "@heswell/exchange-sim";
@@ -52,10 +54,19 @@ import {
   positionGreeks,
 } from "../domain/positionMath";
 import { type AccessScope, canSeeAccount } from "../permissions/access";
-import type { Account } from "../reference/accounts";
 import {
-  checkPreTradeRisk,
+  type LimitBook,
+  limitBookFor,
+  orderLimits,
+  totalLimits,
+} from "../limits/LimitBook";
+import type { Account } from "../reference/accounts";
+import type { OrderPeak } from "../limits/utilisation";
+import {
   deltaUsdPerUnit,
+  expectedPrice,
+  type LimitCheck,
+  preTradeRisk,
   referencePrice,
 } from "../risk/preTradeRisk";
 import type { OmsGateway } from "./gateway";
@@ -214,6 +225,30 @@ export interface OmsSink {
   childOrder?(row: Record<string, unknown>): void;
   fill?(row: Fill): void;
   position?(row: Position): void;
+  limitOverride?(row: LimitOverrideRow): void;
+}
+
+/** A row of the limitOverrides table: one limit an order was sent over. */
+export interface LimitOverrideRow {
+  overrideId: string;
+  time: number;
+  user: string;
+  account: string;
+  ric: string;
+  side: string;
+  quantity: number;
+  orderId: string;
+  clOrdId: string;
+  limitKey: string;
+  entityId: string;
+  metric: string;
+  before: number;
+  after: number;
+  soft: number;
+  hard: number;
+  utilisation: number;
+  reason: string;
+  note: string;
 }
 
 /** Who is making a request. access undefined = unrestricted (internal flow, tests). */
@@ -240,6 +275,14 @@ export interface OmsState {
   children: ChildOrder[];
   fills: Fill[];
   positions: Position[];
+  /** Registered state (see `OmsEngine.registerState`), by name. */
+  extensions?: Record<string, unknown>;
+}
+
+/** State kept beside the orders: exported, journaled and restored with them. */
+export interface OmsStateExtension {
+  exportState(): unknown;
+  restoreState(state: unknown): void;
 }
 
 /**
@@ -252,6 +295,8 @@ export interface OmsJournalBatch {
   children?: ChildOrder[];
   fills?: Fill[];
   positions?: Position[];
+  /** The whole of each registered state that changed (latest wins). */
+  extensions?: Record<string, unknown>;
 }
 
 export type OmsJournal = (batch: OmsJournalBatch) => void;
@@ -279,6 +324,9 @@ const execSeqOf = (execId: string) => {
   return Number.isFinite(n) ? n : undefined;
 };
 
+/** Days since the epoch, UTC: when per-day order peaks reset. */
+const utcDay = (time: number) => Math.floor(time / 86_400_000);
+
 const childRecord = ({ lastRequestReject: _, ...child }: ChildOrder) =>
   child as ChildOrder;
 
@@ -292,6 +340,11 @@ export interface OmsEngineOptions {
   log?: (message: string) => void;
   /** Algo timer interval: how often algo orders are re-sliced (ms). */
   algoSliceMs?: number;
+  /**
+   * The limits pre-trade risk checks orders against; default: the accounts'
+   * entity tree with each account's own limits.
+   */
+  limits?: LimitBook;
 }
 
 /**
@@ -306,6 +359,8 @@ export class OmsEngine {
   readonly fills: Fill[] = [];
   readonly positions = new Map<string, Position>();
   readonly restricted: Set<string>;
+  /** The limits pre-trade risk checks orders against. */
+  readonly limits: LimitBook;
   collarPct: number;
   /**
    * Hot-path timers (requests, risk, execution reports, order lifecycle),
@@ -350,6 +405,8 @@ export class OmsEngine {
   #fillListeners = new Set<(fill: Fill) => void>();
   #observers = new Set<OmsSink>();
   #journal: OmsJournal | undefined;
+  #extensions = new Map<string, OmsStateExtension>();
+  #dirtyExtensions = new Set<string>();
   #dirtyParents = new Set<ParentOrder>();
   #dirtyChildren = new Set<ChildOrder>();
   #dirtyPositions = new Set<Position>();
@@ -363,6 +420,10 @@ export class OmsEngine {
   #stops = new Map<string, ParentOrder>();
   /** Tape trades not yet checked against the waiting stops. */
   #stopTrades: MarketTrade[] = [];
+  /** Times of the orders created in the last second, by limit entity. */
+  #orderTimes = new Map<string, number[]>();
+  /** The largest order each account created today (UTC day number). */
+  #orderPeaks = new Map<string, OrderPeak & { day: number }>();
 
   constructor({
     gateway,
@@ -373,6 +434,7 @@ export class OmsEngine {
     restrictedRics = [],
     log = (message) => console.warn(`[OMS] ${message}`),
     algoSliceMs = 250,
+    limits,
   }: OmsEngineOptions) {
     this.#gateway = gateway;
     this.#clock = clock;
@@ -405,6 +467,7 @@ export class OmsEngine {
         sink.fill?.(row);
         for (const o of observers) o.fill?.(row);
       },
+      limitOverride: (row) => sink.limitOverride?.(row),
       position: (row) => {
         sink.position?.(row);
         for (const o of observers) o.position?.(row);
@@ -413,6 +476,7 @@ export class OmsEngine {
     this.#log = log;
     this.collarPct = collarPct;
     this.restricted = new Set(restrictedRics);
+    this.limits = limits ?? limitBookFor(accounts, [], () => this.#clock());
     for (const account of accounts) {
       this.accounts.set(account.account, account);
       sink.account?.(account);
@@ -563,7 +627,9 @@ export class OmsEngine {
         if (
           parent.ric === trade.ric &&
           isWorkingStatus(parent.state.status) &&
-          isStopTriggered(parent.side, parent.stopPrice ?? 0, trade.price)
+          isStopTriggered(parent.side, parent.stopPrice ?? 0, trade.price) &&
+          // a kill switch holds stops: they trigger on a later trade
+          !this.limits.killedBy(parent.account)
         ) {
           this.#triggerStop(parent, trade.price);
         }
@@ -636,8 +702,12 @@ export class OmsEngine {
     else this.#childrenByParent.set(child.parentOrderId, [child]);
   }
 
-  /** New algo child (always LIMIT, at a price the slicer chose). */
+  /**
+   * New algo child (always LIMIT, at a price the slicer chose). Not sent
+   * while a kill switch is on for the account: the algo stops slicing.
+   */
   #sendChild(parent: ParentOrder, request: SliceRequest) {
+    if (this.limits.killedBy(parent.account)) return;
     const childOrderId = `${parent.orderId}-${(parent.childSeq ?? 0) + 1}`;
     parent.childSeq = (parent.childSeq ?? 0) + 1;
     const now = this.#clock();
@@ -739,6 +809,20 @@ export class OmsEngine {
     this.#journal = journal;
   }
 
+  /**
+   * Keep `extension`'s state with the orders: in every export, in a journal
+   * batch after each `touchState(name)`, and restored by `restoreState`.
+   */
+  registerState(name: string, extension: OmsStateExtension) {
+    this.#extensions.set(name, extension);
+  }
+
+  /** A registered state changed: journal it with the next batch. */
+  touchState(name: string) {
+    this.#dirtyExtensions.add(name);
+    this.#markDirty();
+  }
+
   #markDirty() {
     if (!this.#journal || this.#flushScheduled) return;
     this.#flushScheduled = true;
@@ -754,11 +838,21 @@ export class OmsEngine {
       this.#dirtyParents.size === 0 &&
       this.#dirtyChildren.size === 0 &&
       this.#dirtyPositions.size === 0 &&
-      this.#newFills.length === 0
+      this.#newFills.length === 0 &&
+      this.#dirtyExtensions.size === 0
     ) {
       return;
     }
     const batch: OmsJournalBatch = { orderSeq: this.#orderSeq };
+    if (this.#dirtyExtensions.size) {
+      batch.extensions = Object.fromEntries(
+        [...this.#dirtyExtensions].flatMap((name) => {
+          const extension = this.#extensions.get(name);
+          return extension ? [[name, extension.exportState()]] : [];
+        }),
+      );
+      this.#dirtyExtensions = new Set();
+    }
     if (this.#dirtyParents.size) batch.parents = [...this.#dirtyParents];
     if (this.#dirtyChildren.size)
       batch.children = [...this.#dirtyChildren].map(childRecord);
@@ -779,6 +873,9 @@ export class OmsEngine {
       children: [...this.children.values()].map(childRecord),
       fills: this.fills,
       positions: [...this.positions.values()],
+      extensions: Object.fromEntries(
+        [...this.#extensions].map(([name, e]) => [name, e.exportState()]),
+      ),
     };
   }
 
@@ -847,6 +944,10 @@ export class OmsEngine {
     for (const parent of this.parents.values()) {
       if (isWaitingStop(parent)) this.#stops.set(parent.orderId, parent);
     }
+    for (const [name, value] of Object.entries(state.extensions ?? {})) {
+      this.#extensions.get(name)?.restoreState(value);
+    }
+    this.#dirtyExtensions.clear();
   }
 
   /**
@@ -1025,10 +1126,19 @@ export class OmsEngine {
    * preview (OrderEntryService).
    */
   riskContext(account: string, ric: string) {
-    return this.#riskContext(account, ric);
+    return this.#riskContext(account, ric, undefined, true);
   }
 
-  #riskContext(account: string, ric: string, excludeOrderId?: string) {
+  /**
+   * excludeOrderId: the order being checked, so its own leaves are not also
+   * counted as working. newOrder: count the order rate (not for an amend).
+   */
+  #riskContext(
+    account: string,
+    ric: string,
+    excludeOrderId?: string,
+    newOrder = false,
+  ) {
     const top = this.#gateway.getTopOfBook(ric);
     const working = this.#workingQty(account, ric, excludeOrderId);
     const instrument = this.#gateway.getInstrument(ric);
@@ -1052,7 +1162,104 @@ export class OmsEngine {
         instrument?.liquid === false
           ? this.#gateway.nearestLiquidOption?.(ric)
           : undefined,
+      limits: orderLimits(
+        this.limits,
+        account,
+        ric,
+        instrument?.underlying || ric,
+      ),
+      totals: this.#totals(account, ric, newOrder),
+      killedBy: this.limits.killedBy(account),
     };
+  }
+
+  /**
+   * Gross position notional and (for a new order) order rate of each entity
+   * from the account up to the firm that sets a limit on its own total.
+   */
+  #totals(account: string, ric: string, newOrder: boolean) {
+    const now = this.#clock();
+    return {
+      gross: totalLimits(
+        this.limits,
+        account,
+        LimitMetric.GrossPositionNotional,
+      ).map((levels) => ({
+        ...levels,
+        otherUsd: this.grossPositionUsd(levels.entityId, { account, ric }),
+      })),
+      rate: newOrder
+        ? totalLimits(this.limits, account, LimitMetric.OrderRate).map(
+            (levels) => ({
+              ...levels,
+              count: this.recentOrders(levels.entityId, now),
+            }),
+          )
+        : [],
+    };
+  }
+
+  /** Whether `account` is the limit entity or below it. */
+  #isUnder(account: string, entityId: string) {
+    return this.limits.ancestors(account).some((e) => e.entityId === entityId);
+  }
+
+  /**
+   * Sum of the absolute USD market value of the positions of a limit entity
+   * (an account, a desk or the firm), less one account's position in one RIC.
+   */
+  grossPositionUsd(
+    entityId: string,
+    except?: { account: string; ric: string },
+  ) {
+    let gross = 0;
+    const under = new Map<string, boolean>();
+    for (const position of this.positions.values()) {
+      if (position.account === except?.account && position.ric === except.ric) {
+        continue;
+      }
+      let isUnder = under.get(position.account);
+      if (isUnder === undefined) {
+        isUnder = this.#isUnder(position.account, entityId);
+        under.set(position.account, isUnder);
+      }
+      if (isUnder) gross += Math.abs(position.marketValueUsd ?? 0);
+    }
+    return gross;
+  }
+
+  /** Orders a limit entity created in the second up to `now`. */
+  recentOrders(entityId: string, now = this.#clock()) {
+    const times = this.#orderTimes.get(entityId);
+    if (!times) return 0;
+    while (times.length > 0 && times[0] <= now - 1_000) times.shift();
+    return times.length;
+  }
+
+  /** The largest order (quantity, USD notional) the account created today. */
+  orderPeak(account: string, now = this.#clock()): OrderPeak | undefined {
+    const peak = this.#orderPeaks.get(account);
+    return peak && peak.day === utcDay(now) ? peak : undefined;
+  }
+
+  #countOrder(account: string, now: number, qty: number, notionalUsd: number) {
+    const day = utcDay(now);
+    const peak = this.#orderPeaks.get(account);
+    if (!peak || peak.day !== day) {
+      this.#orderPeaks.set(account, { qty, notionalUsd, day });
+    } else {
+      peak.qty = Math.max(peak.qty, qty);
+      peak.notionalUsd = Math.max(peak.notionalUsd, notionalUsd);
+    }
+    for (const { entityId } of this.limits.ancestors(account)) {
+      let times = this.#orderTimes.get(entityId);
+      if (!times) {
+        times = [];
+        this.#orderTimes.set(entityId, times);
+      }
+      times.push(now);
+      this.recentOrders(entityId, now);
+    }
   }
 
   /**
@@ -1092,13 +1299,45 @@ export class OmsEngine {
     counts.set(reason, (counts.get(reason) ?? 0) + 1);
   }
 
-  /** checkPreTradeRisk, timed. */
-  #checkRisk(...args: Parameters<typeof checkPreTradeRisk>) {
+  /** preTradeRisk, timed. */
+  #checkRisk(...args: Parameters<typeof preTradeRisk>) {
     const timer = this.#timing.risk;
     const t0 = timer.start();
-    const reject = checkPreTradeRisk(...args);
+    const result = preTradeRisk(...args);
     timer.stop(t0);
-    return reject;
+    return result;
+  }
+
+  /** Record the limits an order was sent over (limitOverrides). */
+  #recordOverrides(
+    parent: ParentOrder,
+    request: CreateOrderRequest,
+    user: string,
+    overridden: readonly LimitCheck[],
+  ) {
+    for (const check of overridden) {
+      this.#sink.limitOverride?.({
+        overrideId: `${parent.orderId}:${check.limitKey}`,
+        time: parent.created,
+        user,
+        account: parent.account,
+        ric: parent.ric,
+        side: parent.side,
+        quantity: request.quantity,
+        orderId: parent.orderId,
+        clOrdId: parent.clOrdId ?? "",
+        limitKey: check.limitKey,
+        entityId: check.entityId,
+        metric: check.metric,
+        before: check.before,
+        after: check.after,
+        soft: check.soft,
+        hard: check.hard,
+        utilisation: check.soft > 0 ? (check.after / check.soft) * 100 : 0,
+        reason: request.overrideReason ?? "",
+        note: request.overrideNote ?? "",
+      });
+    }
   }
 
   #createOrder(
@@ -1181,14 +1420,28 @@ export class OmsEngine {
     };
     this.parents.set(parent.orderId, parent);
 
-    const riskReject = this.#checkRisk(
+    const risk = this.#checkRisk(
       { ...request, timeInForce },
-      this.#riskContext(request.account, request.ric),
+      this.#riskContext(request.account, request.ric, parent.orderId, true),
+      request.overrideReason
+        ? { reason: request.overrideReason, note: request.overrideNote }
+        : undefined,
     );
-    if (riskReject) {
-      this.#applyParent(parent, { type: "reject", ...riskReject });
-      return fail(riskReject.reason, riskReject.text, parent.orderId);
+    if (risk.reject) {
+      this.#applyParent(parent, { type: "reject", ...risk.reject });
+      return fail(risk.reject.reason, risk.reject.text, parent.orderId);
     }
+    this.#recordOverrides(parent, request, ctx.user, risk.overridden);
+    this.#countOrder(
+      parent.account,
+      now,
+      request.quantity,
+      instrument
+        ? request.quantity *
+            expectedPrice(request, instrument, top) *
+            usdPerUnit(instrument)
+        : 0,
+    );
     this.#publishParent(parent);
 
     if (isAlgoParent(parent)) {
@@ -1410,7 +1663,7 @@ export class OmsEngine {
           stopPrice: waitingStop ? stopPrice : undefined,
         },
         this.#riskContext(parent.account, parent.ric, parent.orderId),
-      );
+      ).reject;
     if (invalid) return fail(invalid.reason, invalid.text, parent.orderId);
 
     if (waitingStop) {

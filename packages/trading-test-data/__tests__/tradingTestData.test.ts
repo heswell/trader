@@ -141,7 +141,7 @@ describe("determinism", () => {
     expect(other.oms.getTable("parentOrders").data.length).toBe(1);
     expect(td.oms.getTable("parentOrders").data.length).toBe(0);
     other.dispose();
-    expect(td.engine.getTableList().length).toBe(39);
+    expect(td.engine.getTableList().length).toBe(50);
   });
 
   test("advance requires a manual clock", () => {
@@ -451,6 +451,58 @@ describe("OMS rpc", () => {
     td.advance(100);
     expect(bots.findByKey("CB1")).toBeUndefined();
     expect(params.findByKey("CB1|ordersPerMin")).toBeUndefined();
+  });
+
+  test("a limitSetup edit session saves as a change set, approved by another supervisor", async () => {
+    const QTY = "ACC-US-01:ORDER_QTY";
+    const BARC = "ACC-EU-02:POSITION_NOTIONAL:BARC.L";
+    setCurrentUser({
+      name: "risk-admin",
+      authorizations: ["trading-supervisor"],
+    });
+    const ds = createDs(td.oms, "limitSetup");
+    await ds.subscribe({ range: RANGE }, () => undefined);
+    const session = await openSession(ds);
+    expect(await session.editCell?.(QTY, "metric", "X")).toMatchObject({
+      type: "ERROR_RESULT",
+    });
+    expect(await session.editCell?.(QTY, "warnPct", 75)).toMatchObject({
+      type: "SUCCESS_RESULT",
+    });
+    expect(
+      await session.addRow?.({
+        limitKey: BARC,
+        entityId: "ACC-EU-02",
+        metric: "POSITION_NOTIONAL",
+        scope: "PER_RIC",
+        ric: "BARC.L",
+        soft: 3_500_000,
+        warnPct: 80,
+        hardPct: 110,
+      }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    // a reason is needed: the save fails and the session stays open
+    expect(await session.endEditSession?.(true).catch((e) => e)).toBeInstanceOf(
+      Error,
+    );
+    expect(
+      td.rpc("setLimitChangeReason", { reason: "Q4 rebalance" }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    await session.endEditSession?.(true);
+    const setup = td.omsService.limitSetup;
+    expect(setup.changeSets.get("1")?.changes).toHaveLength(2);
+    expect(setup.lockOf(QTY)).toMatch(/change set #1/);
+
+    setCurrentUser({ name: "sam", authorizations: ["trading-supervisor"] });
+    expect(td.rpc("approveLimitChanges", { changeSetId: "1" })).toMatchObject({
+      type: "SUCCESS_RESULT",
+    });
+    const book = td.omsService.engine.limits;
+    expect(book.limits.get(QTY)?.warning).toBeCloseTo(
+      (book.limits.get(QTY)?.soft ?? 0) * 0.75,
+    );
+    expect(book.limits.get(BARC)?.soft).toBe(3_500_000);
+    ds.unsubscribe();
   });
 
   test("saving a parentOrders edit session amends via the OMS", async () => {

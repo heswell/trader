@@ -4,11 +4,11 @@
 
 Every export of `@heswell/trading-ui`: React components, hooks, providers, data access, instrument linking, connection state, notifications and utilities. Guides: [components](../components/README.md), [catalogue](components.md), [UI guide](../ui-guide.md), [getting started](../getting-started.md).
 
-Imports: `@heswell/trading-ui`. 679 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-ui`. 740 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
-- **data**: [applySelectionChange](#applyselectionchange), [ChartDataSourceOptions](#chartdatasourceoptions), [connectToVuuServer](#connecttovuuserver), [DataSourceRows](#datasourcerows), [DataSourceRowsConfig](#datasourcerowsconfig), [DataSourceRowsUpdate](#datasourcerowsupdate), [DEFAULT_RPC_TIMEOUT_MS](#default_rpc_timeout_ms), [disconnectedRpcError](#disconnectedrpcerror), [disconnectFromVuuServer](#disconnectfromvuuserver), [editOrdersInSession](#editordersinsession), [openOrderEditSession](#openordereditsession), [OrderEdits](#orderedits), [OrderEditSession](#ordereditsession), [rpcTimeoutError](#rpctimeouterror), [RpcTransportFailure](#rpctransportfailure), [sendTradingRpc](#sendtradingrpc), [StaleOrderEditError](#staleorderediterror), [subscribeTradingRows](#subscribetradingrows), [toTradingRow](#totradingrow), [tradingColumnNames](#tradingcolumnnames), [TradingDataMode](#tradingdatamode), [TradingDataModeContextValue](#tradingdatamodecontextvalue), [TradingDataProvider](#tradingdataprovider), [TradingDataProviderProps](#tradingdataproviderprops), [TradingDataSourceOptions](#tradingdatasourceoptions), [TradingRow](#tradingrow), [TradingRows](#tradingrows), [TradingRowsOptions](#tradingrowsoptions), [TradingRpcError](#tradingrpcerror), [TradingRpcOptions](#tradingrpcoptions), [tradingTableSchema](#tradingtableschema), [tradingVuuTable](#tradingvuutable), [useChartDataSource](#usechartdatasource), [useDataSourceRows](#usedatasourcerows), [UseDataSourceRowsOptions](#usedatasourcerowsoptions), [useHasDataProvider](#usehasdataprovider), [useTableSelectedKeys](#usetableselectedkeys), [useTradingDataMode](#usetradingdatamode), [useTradingDataSource](#usetradingdatasource), [useTradingRows](#usetradingrows), [VuuServerConnection](#vuuserverconnection), [whenSubscribed](#whensubscribed), [withRpcTimeout](#withrpctimeout)
+- **data**: [applySelectionChange](#applyselectionchange), [ChartDataSourceOptions](#chartdatasourceoptions), [connectToVuuServer](#connecttovuuserver), [DataSourceRows](#datasourcerows), [DataSourceRowsConfig](#datasourcerowsconfig), [DataSourceRowsUpdate](#datasourcerowsupdate), [DEFAULT_RPC_TIMEOUT_MS](#default_rpc_timeout_ms), [disconnectedRpcError](#disconnectedrpcerror), [disconnectFromVuuServer](#disconnectfromvuuserver), [editOrdersInSession](#editordersinsession), [openOrderEditSession](#openordereditsession), [OrderEdits](#orderedits), [OrderEditSession](#ordereditsession), [rpcTimeoutError](#rpctimeouterror), [RpcTransportFailure](#rpctransportfailure), [sendTradingRpc](#sendtradingrpc), [StaleOrderEditError](#staleorderediterror), [subscribeTradingRows](#subscribetradingrows), [toTradingRow](#totradingrow), [tradingColumnNames](#tradingcolumnnames), [TradingDataMode](#tradingdatamode), [TradingDataModeContextValue](#tradingdatamodecontextvalue), [TradingDataProvider](#tradingdataprovider), [TradingDataProviderProps](#tradingdataproviderprops), [TradingDataSourceOptions](#tradingdatasourceoptions), [TradingRow](#tradingrow), [TradingRows](#tradingrows), [TradingRowsOptions](#tradingrowsoptions), [TradingRpcError](#tradingrpcerror), [TradingRpcOptions](#tradingrpcoptions), [tradingTableSchema](#tradingtableschema), [tradingVuuTable](#tradingvuutable), [useChartDataSource](#usechartdatasource), [useDataSourceRows](#usedatasourcerows), [UseDataSourceRowsOptions](#usedatasourcerowsoptions), [useHasDataProvider](#usehasdataprovider), [useTableSelectedKeys](#usetableselectedkeys), [useTradingDataMode](#usetradingdatamode), [useTradingDataSource](#usetradingdatasource), [useTradingRows](#usetradingrows), [VuuServerConnection](#vuuserverconnection), [whenSubscribed](#whensubscribed), [withRpcTimeout](#withrpctimeout), [withSessionAddRowKey](#withsessionaddrowkey)
 - **instrument-context**: [ACTIVE_CHANNEL_STATE_KEY](#active_channel_state_key), [ACTIVE_GROUP](#active_group), [ACTIVE_LINK_GROUP](#active_link_group), [bindInstrumentLinkStore](#bindinstrumentlinkstore), [BroadcastChannelLike](#broadcastchannellike), [channelOfRic](#channelofric), [clearChannel](#clearchannel), [ComponentLinkGroup](#componentlinkgroup), [connectBroadcastChannel](#connectbroadcastchannel), [ConnectBroadcastChannelOptions](#connectbroadcastchanneloptions), [createInstrumentLinkBus](#createinstrumentlinkbus), [CreateInstrumentLinkBusOptions](#createinstrumentlinkbusoptions), [DEFAULT_LINK_CHANNEL_NAME](#default_link_channel_name), [DEFAULT_LINK_GROUP](#default_link_group), [DEFAULT_LINK_GROUPS](#default_link_groups), [ensureInstrumentLinkPersistence](#ensureinstrumentlinkpersistence), [getInstrumentLinkBus](#getinstrumentlinkbus), [getInstrumentLinkStore](#getinstrumentlinkstore), [INSTRUMENT_LINK_BUS_VERSION](#instrument_link_bus_version), [INSTRUMENT_LINK_STATE_KEY](#instrument_link_state_key), [INSTRUMENT_LINK_STATE_TITLE](#instrument_link_state_title), [INSTRUMENT_LINK_STATE_VERSION](#instrument_link_state_version), [InstrumentContextProvider](#instrumentcontextprovider), [InstrumentContextProviderProps](#instrumentcontextproviderprops), [InstrumentContextValue](#instrumentcontextvalue), [InstrumentLinkBus](#instrumentlinkbus), [InstrumentLinkListener](#instrumentlinklistener), [InstrumentLinkPersistence](#instrumentlinkpersistence), [InstrumentLinkSelection](#instrumentlinkselection), [InstrumentLinkStateStore](#instrumentlinkstatestore), [InstrumentLinkTransport](#instrumentlinktransport), [InstrumentSelection](#instrumentselection), [isUnlinkedGroup](#isunlinkedgroup), [LINK_GROUP_PERSIST_PREFIX](#link_group_persist_prefix), [LINK_GROUP_STATE_KEY](#link_group_state_key), [LINK_SELECTIONS_KEY](#link_selections_key), [linkGroupDefinition](#linkgroupdefinition), [LinkGroupDefinition](#linkgroupdefinition-1), [LinkGroupId](#linkgroupid), [LinkGroupProps](#linkgroupprops), [LinkGroupProvider](#linkgroupprovider), [linkInstrument](#linkinstrument), [MAX_RECENT_RICS](#max_recent_rics), [readSavedSelections](#readsavedselections), [resetInstrumentLinkPersistence](#resetinstrumentlinkpersistence), [sameInstrument](#sameinstrument), [sanitizeSelectedInstrument](#sanitizeselectedinstrument), [SelectedInstrument](#selectedinstrument), [UNLINKED](#unlinked), [UNLINKED_GROUP](#unlinked_group), [useActiveChannelPersistence](#useactivechannelpersistence), [useComponentLinkGroup](#usecomponentlinkgroup), [UseComponentLinkGroupOptions](#usecomponentlinkgroupoptions), [useComponentSetting](#usecomponentsetting), [useInheritedLinkGroup](#useinheritedlinkgroup), [useInstrumentLinkBus](#useinstrumentlinkbus), [useInstrumentLinkPersistence](#useinstrumentlinkpersistence), [useOptionalWorkspaceChannel](#useoptionalworkspacechannel), [useSelectedInstrument](#useselectedinstrument), [UseSelectedInstrumentOptions](#useselectedinstrumentoptions), [useWorkspaceChannel](#useworkspacechannel), [useWorkspaceItemState](#useworkspaceitemstate), [WORKSPACE_ITEM_STATE_TYPE](#workspace_item_state_type), [WORKSPACE_ITEM_STATE_VERSION](#workspace_item_state_version), [WorkspaceChannelContextValue](#workspacechannelcontextvalue), [WorkspaceChannelProvider](#workspacechannelprovider), [WorkspaceChannelProviderProps](#workspacechannelproviderprops), [workspaceItemState](#workspaceitemstate), [WorkspaceItemState](#workspaceitemstate-1)
 - **hooks**: [actionableOrders](#actionableorders), [BookOrderRow](#bookorderrow), [BookQueueOptions](#bookqueueoptions), [BookQueueSource](#bookqueuesource), [BookQueueState](#bookqueuestate), [buildLadderQueues](#buildladderqueues), [DepthLevel](#depthlevel), [FlashDirection](#flashdirection), [FollowedInstrument](#followedinstrument), [InstrumentPrice](#instrumentprice), [LadderQueue](#ladderqueue), [LadderQueues](#ladderqueues), [ladderQueuesOf](#ladderqueuesof), [LevelFlash](#levelflash), [levelKey](#levelkey), [MarketDepthState](#marketdepthstate), [OrderBookChildOrder](#orderbookchildorder), [OrderBookOptions](#orderbookoptions), [OrderBookParentOrder](#orderbookparentorder), [OrderBookState](#orderbookstate), [OWN_ORDER_STATUSES](#own_order_statuses), [OwnOrder](#ownorder), [OwnOrdersAtPrice](#ownordersatprice), [ownOrdersKey](#ownorderskey), [OwnWorkingOrders](#ownworkingorders), [OwnWorkingOrdersOptions](#ownworkingordersoptions), [priceKey](#pricekey), [QueueOrder](#queueorder), [QueuePosition](#queueposition), [restsAtLimit](#restsatlimit), [useBookQueue](#usebookqueue), [useFollowedInstrument](#usefollowedinstrument), [useInstrumentPrice](#useinstrumentprice), [useLevelFlash](#uselevelflash), [useMarketDepth](#usemarketdepth), [useOrderBook](#useorderbook), [useOwnExchangeOrderIds](#useownexchangeorderids), [useOwnWorkingOrders](#useownworkingorders), [useStableCallback](#usestablecallback), [useTradedVolume](#usetradedvolume)
 - **connection**: [combineConnectionState](#combineconnectionstate), [CONNECTION_STATE_SEVERITY](#connection_state_severity), [ConnectionAttemptClosedError](#connectionattemptclosederror), [ConnectionAttemptTimeoutError](#connectionattempttimeouterror), [connectionClientWithTimeout](#connectionclientwithtimeout), [ConnectionReconnectInfo](#connectionreconnectinfo), [connectionStateStore](#connectionstatestore), [createResilientConnectionRegistry](#createresilientconnectionregistry), [DEFAULT_LOGIN_TIMEOUT_MS](#default_login_timeout_ms), [DEFAULT_RECONNECT_POLICY](#default_reconnect_policy), [observeConnectionRegistry](#observeconnectionregistry), [observeDefaultConnectionRegistry](#observedefaultconnectionregistry), [reconnectDelay](#reconnectdelay), [ReconnectPolicy](#reconnectpolicy), [reconnectSchedule](#reconnectschedule), [ReconnectState](#reconnectstate), [ReconnectSupervisor](#reconnectsupervisor), [ReconnectSupervisorOptions](#reconnectsupervisoroptions), [ReconnectTimers](#reconnecttimers), [ResilientConnectionRegistryOptions](#resilientconnectionregistryoptions), [resolveReconnectPolicy](#resolvereconnectpolicy), [StaleIndicatorOptions](#staleindicatoroptions), [StaleIndicatorState](#staleindicatorstate), [StaleReason](#stalereason), [SupervisorSnapshot](#supervisorsnapshot), [SupervisorState](#supervisorstate), [toConnectionState](#toconnectionstate), [TradingConnectionState](#tradingconnectionstate), [TradingConnectionStateOverride](#tradingconnectionstateoverride), [TradingConnectionStatus](#tradingconnectionstatus), [useStaleIndicator](#usestaleindicator), [useTradingConnectionStatus](#usetradingconnectionstatus), [useVuuConnectionStatuses](#usevuuconnectionstatuses), [withConnectTimeout](#withconnecttimeout), [worstConnectionState](#worstconnectionstate)
@@ -27,6 +27,7 @@ Imports: `@heswell/trading-ui`. 679 exports. Types are shown as written in the s
 - **components/InstrumentGrid**: [addToWatchlist](#addtowatchlist), [buildInstrumentGridFilter](#buildinstrumentgridfilter), [cellUnchanged](#cellunchanged), [ChangeCell](#changecell), [COLUMN_SETS_SETTINGS_KEY](#column_sets_settings_key), [createWatchlist](#createwatchlist), [DEFAULT_INSTRUMENT_GRID_COLUMNS](#default_instrument_grid_columns), [DEFAULT_VIEW_SETTINGS](#default_view_settings), [defaultColumnSets](#defaultcolumnsets), [deleteWatchlist](#deletewatchlist), [EMPTY_WATCHLISTS](#empty_watchlists), [FILTERS_SETTINGS_KEY](#filters_settings_key), [GridChannelLinks](#gridchannellinks), [GridChannelLinksProvider](#gridchannellinksprovider), [gridSettingsKey](#gridsettingskey), [GridViewSettings](#gridviewsettings), [GROUPABLE_COLUMNS](#groupable_columns), [INSTRUMENT_GRID_LINK_SOURCE](#instrument_grid_link_source), [INSTRUMENT_TYPE_BADGES](#instrument_type_badges), [InstrumentAction](#instrumentaction), [InstrumentGrid](#instrumentgrid), [instrumentGridColumn](#instrumentgridcolumn), [InstrumentGridColumnOptions](#instrumentgridcolumnoptions), [instrumentGridColumns](#instrumentgridcolumns), [InstrumentGridFilterParts](#instrumentgridfilterparts), [InstrumentGridProps](#instrumentgridprops), [InstrumentRow](#instrumentrow), [InstrumentTypeCell](#instrumenttypecell), [isInLinkCell](#isinlinkcell), [LINK_COLUMN](#link_column), [linkColumnDescriptor](#linkcolumndescriptor), [OPTIONS_SET_COLUMNS](#options_set_columns), [parseColumnSets](#parsecolumnsets), [parseFilterState](#parsefilterstate), [parseViewSettings](#parseviewsettings), [parseWatchlists](#parsewatchlists), [PhaseCell](#phasecell), [phaseLabel](#phaselabel), [priceFormatOf](#priceformatof), [PriceMoveCell](#pricemovecell), [PutCallCell](#putcallcell), [QuantityCell](#quantitycell), [quickFilterExpression](#quickfilterexpression), [registerInstrumentGridRenderers](#registerinstrumentgridrenderers), [registerLinkCellRenderer](#registerlinkcellrenderer), [removeFromWatchlist](#removefromwatchlist), [renameWatchlist](#renamewatchlist), [rowRicOf](#rowricof), [SCREENING_COLUMNS](#screening_columns), [SCREENING_SET_COLUMNS](#screening_set_columns), [SPARKLINE_COLUMN](#sparkline_column), [StoredSetting](#storedsetting), [titleCaseColumnName](#titlecasecolumnname), [toInstrument](#toinstrument), [updateWatchlist](#updatewatchlist), [useGridChannelLinks](#usegridchannellinks), [useStoredSetting](#usestoredsetting), [useWatchlists](#usewatchlists), [UseWatchlistsResult](#usewatchlistsresult), [VIEW_SETTINGS_KEY](#view_settings_key), [Watchlist](#watchlist), [watchlistFilterExpression](#watchlistfilterexpression), [watchlistNameError](#watchlistnameerror), [WATCHLISTS_SETTINGS_KEY](#watchlists_settings_key), [WatchlistState](#watchliststate), [withSearchCasings](#withsearchcasings)
 - **components/InstrumentLookup**: [InstrumentLookup](#instrumentlookup), [InstrumentLookupProvider](#instrumentlookupprovider), [useInstrumentLookup](#useinstrumentlookup)
 - **components/InstrumentPicker**: [INSTRUMENT_PICKER_SOURCE](#instrument_picker_source), [InstrumentPicker](#instrumentpicker), [InstrumentPickerProps](#instrumentpickerprops), [instrumentSearchFilter](#instrumentsearchfilter), [toSelectedInstrument](#toselectedinstrument)
+- **components/Limits**: [AddLimitDialog](#addlimitdialog), [AddLimitDialogProps](#addlimitdialogprops), [ApproveLimitChangesDialog](#approvelimitchangesdialog), [ApproveLimitChangesDialogProps](#approvelimitchangesdialogprops), [BreachSeverityFilter](#breachseverityfilter), [BreachStatusFilter](#breachstatusfilter), [expiryTime](#expirytime), [familyFilter](#familyfilter), [formatDate](#formatdate), [formatLimit](#formatlimit), [formatLimitAmount](#formatlimitamount), [formatPct](#formatpct), [formatSetupValue](#formatsetupvalue), [formatUtilisation](#formatutilisation), [IncreaseRequestDialog](#increaserequestdialog), [IncreaseRequestDialogProps](#increaserequestdialogprops), [IncreaseTarget](#increasetarget), [KillSwitchDialog](#killswitchdialog), [KillSwitchDialogProps](#killswitchdialogprops), [KillSwitchScope](#killswitchscope), [LIMIT_FAMILIES](#limit_families), [LIMIT_SETUP_COLUMNS](#limit_setup_columns), [LIMIT_SETUP_LOCKED_ROWS](#limit_setup_locked_rows), [LIMIT_STATE_LABEL](#limit_state_label), [LimitBreaches](#limitbreaches), [LimitBreachesProps](#limitbreachesprops), [limitBreachesTableConfig](#limitbreachestableconfig), [LimitChangeRow](#limitchangerow), [LimitEntityOption](#limitentityoption), [LimitFamily](#limitfamily), [limitLabel](#limitlabel), [LimitMonitor](#limitmonitor), [LimitMonitorProps](#limitmonitorprops), [limitMonitorTableConfig](#limitmonitortableconfig), [limitRenderer](#limitrenderer), [LimitRenderer](#limitrenderer-1), [LimitSetup](#limitsetup), [LimitSetupProps](#limitsetupprops), [LimitSetupRenderer](#limitsetuprenderer), [LimitSetupShow](#limitsetupshow), [LimitShow](#limitshow), [LimitStateBadge](#limitstatebadge), [limitUnit](#limitunit), [metricLabel](#metriclabel), [PendingChangeSet](#pendingchangeset), [periodLabel](#periodlabel), [registerLimitRenderers](#registerlimitrenderers), [registerLimitSetupRenderers](#registerlimitsetuprenderers), [removeSelectedLimits](#removeselectedlimits), [SaveLimitChangesDialog](#savelimitchangesdialog), [SaveLimitChangesDialogProps](#savelimitchangesdialogprops), [SCOPE_LABEL](#scope_label), [scopeLabel](#scopelabel), [sessionChangeRows](#sessionchangerows), [toChangeRows](#tochangerows), [UtilisationBar](#utilisationbar), [UtilisationBarProps](#utilisationbarprops)
 - **components/LinkedInstrumentsFooter**: [LinkedInstrument](#linkedinstrument), [linkedInstruments](#linkedinstruments), [LinkedInstrumentsFooter](#linkedinstrumentsfooter), [LinkedInstrumentsFooterProps](#linkedinstrumentsfooterprops), [useLinkedRicFilter](#uselinkedricfilter)
 - **components/LinkGroupSelector**: [LinkGroupMenuButton](#linkgroupmenubutton), [LinkGroupSelector](#linkgroupselector), [LinkGroupSelectorProps](#linkgroupselectorprops), [LinkGroupSwatch](#linkgroupswatch), [PanelLinkGroupSelector](#panellinkgroupselector)
 - **components/MarketDepth**: [MarketDepth](#marketdepth), [MarketDepthLevelClick](#marketdepthlevelclick), [MarketDepthProps](#marketdepthprops)
@@ -35,7 +36,7 @@ Imports: `@heswell/trading-ui`. 679 exports. Types are shown as written in the s
 - **components/OrderBlotter**: [CHILD_ORDER_COLUMNS](#child_order_columns), [childOrdersTableConfig](#childorderstableconfig), [ORDER_BLOTTER_COLUMNS](#order_blotter_columns), [ORDER_BLOTTER_TABS](#order_blotter_tabs), [OrderBlotter](#orderblotter), [OrderBlotterContext](#orderblottercontext), [OrderBlotterProps](#orderblotterprops), [OrderBlotterTab](#orderblottertab), [orderBlotterTabFilter](#orderblottertabfilter), [orderBlotterTableConfig](#orderblottertableconfig), [OrderRowActions](#orderrowactions)
 - **components/OrderBookView**: [BookLevelRef](#booklevelref), [OrderBookView](#orderbookview), [OrderBookViewProps](#orderbookviewprops), [orderTypeLabel](#ordertypelabel), [queueActivityText](#queueactivitytext)
 - **components/OrderStatusBadge**: [OrderStatusBadge](#orderstatusbadge), [OrderStatusBadgeProps](#orderstatusbadgeprops)
-- **components/OrderTicket**: [algoParamField](#algoparamfield), [AlgoParamKey](#algoparamkey), [connectionBlockedReason](#connectionblockedreason), [DEFAULT_COLLAR_PCT](#default_collar_pct), [defaultLimitPrice](#defaultlimitprice), [defaultStopPrice](#defaultstopprice), [describePriceShorthand](#describepriceshorthand), [draftFromPrefill](#draftfromprefill), [DraftValidation](#draftvalidation), [EMPTY_DRAFT](#empty_draft), [fieldForRejectReason](#fieldforrejectreason), [filterStrategies](#filterstrategies), [focusTicketField](#focusticketfield), [formatPriceInput](#formatpriceinput), [INDICATIVE_USD_PER_PRICE_UNIT](#indicative_usd_per_price_unit), [isOrderLine](#isorderline), [isPriceShorthand](#ispriceshorthand), [isValueInput](#isvalueinput), [LAST_ACCOUNT_STORAGE_KEY](#last_account_storage_key), [marketValuationPrice](#marketvaluationprice), [newClOrdId](#newclordid), [nudgePrice](#nudgeprice), [nudgeQuantity](#nudgequantity), [nudgeStopPrice](#nudgestopprice), [ORDER_TICKET_ORD_TYPES](#order_ticket_ord_types), [ORDER_TICKET_SELECTION_SOURCE](#order_ticket_selection_source), [ORDER_TICKET_STRATEGIES](#order_ticket_strategies), [OrderDraft](#orderdraft), [OrderDraftErrors](#orderdrafterrors), [OrderDraftField](#orderdraftfield), [OrderLine](#orderline), [OrderTicket](#orderticket), [OrderTicketAccount](#orderticketaccount), [OrderTicketDialog](#orderticketdialog), [OrderTicketDialogProps](#orderticketdialogprops), [OrderTicketInstrument](#orderticketinstrument), [OrderTicketLauncher](#orderticketlauncher), [OrderTicketLauncherProvider](#orderticketlauncherprovider), [OrderTicketLauncherProviderProps](#orderticketlauncherproviderprops), [OrderTicketPanel](#orderticketpanel), [OrderTicketPanelProps](#orderticketpanelprops), [OrderTicketPrefill](#orderticketprefill), [OrderTicketProps](#orderticketprops), [OrderTicketReviewReason](#orderticketreviewreason), [OrderTicketState](#orderticketstate), [OrderTicketSubmission](#orderticketsubmission), [OrderTicketTarget](#ordertickettarget), [OrderTicketTypeNotice](#ordertickettypenotice), [OrderTicketVariant](#orderticketvariant), [parseAlgoParam](#parsealgoparam), [parseDurationInput](#parsedurationinput), [parseOrderLine](#parseorderline), [parsePercentInput](#parsepercentinput), [parsePrice](#parseprice), [parseQuantity](#parsequantity), [parseTimeInput](#parsetimeinput), [previewRisk](#previewrisk), [referencePrice](#referenceprice), [resolvePriceInput](#resolvepriceinput), [resolveQuantityInput](#resolvequantityinput), [reviewReasons](#reviewreasons), [RiskPreview](#riskpreview), [RiskPreviewOptions](#riskpreviewoptions), [RiskWarning](#riskwarning), [scheduleOf](#scheduleof), [scheduleSummary](#schedulesummary), [useOrderTicket](#useorderticket), [useOrderTicketLauncher](#useorderticketlauncher), [UseOrderTicketProps](#useorderticketprops), [useOrderTicketTarget](#useordertickettarget), [validateDraft](#validatedraft), [withKnockOns](#withknockons)
+- **components/OrderTicket**: [algoParamField](#algoparamfield), [AlgoParamKey](#algoparamkey), [connectionBlockedReason](#connectionblockedreason), [DEFAULT_COLLAR_PCT](#default_collar_pct), [defaultLimitPrice](#defaultlimitprice), [defaultStopPrice](#defaultstopprice), [describePriceShorthand](#describepriceshorthand), [draftFromPrefill](#draftfromprefill), [DraftValidation](#draftvalidation), [EMPTY_DRAFT](#empty_draft), [fieldForRejectReason](#fieldforrejectreason), [filterStrategies](#filterstrategies), [focusTicketField](#focusticketfield), [formatPriceInput](#formatpriceinput), [INDICATIVE_USD_PER_PRICE_UNIT](#indicative_usd_per_price_unit), [isOrderLine](#isorderline), [isOverrideComplete](#isoverridecomplete), [isPriceShorthand](#ispriceshorthand), [isValueInput](#isvalueinput), [LAST_ACCOUNT_STORAGE_KEY](#last_account_storage_key), [marketValuationPrice](#marketvaluationprice), [newClOrdId](#newclordid), [nudgePrice](#nudgeprice), [nudgeQuantity](#nudgequantity), [nudgeStopPrice](#nudgestopprice), [ORDER_TICKET_ORD_TYPES](#order_ticket_ord_types), [ORDER_TICKET_SELECTION_SOURCE](#order_ticket_selection_source), [ORDER_TICKET_STRATEGIES](#order_ticket_strategies), [OrderDraft](#orderdraft), [OrderDraftErrors](#orderdrafterrors), [OrderDraftField](#orderdraftfield), [OrderLine](#orderline), [OrderTicket](#orderticket), [OrderTicketAccount](#orderticketaccount), [OrderTicketDialog](#orderticketdialog), [OrderTicketDialogProps](#orderticketdialogprops), [OrderTicketInstrument](#orderticketinstrument), [OrderTicketLauncher](#orderticketlauncher), [OrderTicketLauncherProvider](#orderticketlauncherprovider), [OrderTicketLauncherProviderProps](#orderticketlauncherproviderprops), [OrderTicketOverride](#orderticketoverride), [OrderTicketPanel](#orderticketpanel), [OrderTicketPanelProps](#orderticketpanelprops), [OrderTicketPrefill](#orderticketprefill), [OrderTicketProps](#orderticketprops), [OrderTicketReviewReason](#orderticketreviewreason), [OrderTicketState](#orderticketstate), [OrderTicketSubmission](#orderticketsubmission), [OrderTicketTarget](#ordertickettarget), [OrderTicketTypeNotice](#ordertickettypenotice), [OrderTicketVariant](#orderticketvariant), [OVERRIDE_REASONS](#override_reasons), [parseAlgoParam](#parsealgoparam), [parseDurationInput](#parsedurationinput), [parseOrderLine](#parseorderline), [parsePercentInput](#parsepercentinput), [parsePrice](#parseprice), [parseQuantity](#parsequantity), [parseTimeInput](#parsetimeinput), [previewRisk](#previewrisk), [referencePrice](#referenceprice), [resolvePriceInput](#resolvepriceinput), [resolveQuantityInput](#resolvequantityinput), [reviewReasons](#reviewreasons), [RiskPreview](#riskpreview), [RiskPreviewOptions](#riskpreviewoptions), [RiskWarning](#riskwarning), [scheduleOf](#scheduleof), [scheduleSummary](#schedulesummary), [useOrderTicket](#useorderticket), [useOrderTicketLauncher](#useorderticketlauncher), [UseOrderTicketProps](#useorderticketprops), [useOrderTicketTarget](#useordertickettarget), [validateDraft](#validatedraft), [withKnockOns](#withknockons)
 - **components/PnlHistoryChart**: [PnlHistoryChart](#pnlhistorychart), [PnlHistoryChartProps](#pnlhistorychartprops)
 - **components/PnlValue**: [PnlValue](#pnlvalue), [PnlValueProps](#pnlvalueprops)
 - **components/PositionsView**: [CurrencyTotals](#currencytotals), [POSITIONS_GROUP_BY](#positions_group_by), [PositionsGrouping](#positionsgrouping), [PositionsView](#positionsview), [PositionsViewProps](#positionsviewprops), [totalsByCurrency](#totalsbycurrency)
@@ -171,7 +172,7 @@ test data, remote server or portal host - see TradingDataProvider).
 initial config only: the data source is created once per table/provider.
 Change config afterwards through the DataSource (`ds.sort = ...`) or let
 a vuu Table drive it. Columns default to every column of the schema.
-The data source is unsubscribed on unmount.
+The data source is unsubscribed (a tick) after unmount.
 
 ```ts
 useTradingDataSource(table: TradingSchemaName, options: TradingDataSourceOptions = {}): DataSource
@@ -370,6 +371,21 @@ Reject with rpcTimeoutError if `promise` has not settled within
 
 ```ts
 withRpcTimeout<T>(promise: Promise<T>, rpcName: RpcName, timeoutMs = DEFAULT_RPC_TIMEOUT_MS): Promise<T>
+```
+
+#### withSessionAddRowKey
+
+*function* · [data/sessionAddRowKey.ts](../../packages/trading-ui/src/data/sessionAddRowKey.ts#L21)
+
+vuu's EditSession only tracks an added row (New tag, Undo, the change
+count) when addRow answers with its key. vuu-server does
+(`{ key }`); vuu-data-engine-local 4.3.0 answers `data: undefined`. Makes
+the session data sources of `dataSource` answer the key of the row they
+added, taken from its key column, when the engine leaves it out. Remove
+once engine-local returns the key.
+
+```ts
+withSessionAddRowKey(dataSource: DataSource): DataSource
 ```
 
 ### Classes (data)
@@ -4309,6 +4325,647 @@ const INSTRUMENT_PICKER_SOURCE: "InstrumentPicker"
 
 Props of [`InstrumentPicker`](#instrumentpicker).
 
+## components/Limits
+
+### Components (components/Limits)
+
+#### AddLimitDialog
+
+*component* · [components/Limits/AddLimitDialog.tsx](../../packages/trading-ui/src/components/Limits/AddLimitDialog.tsx#L71)
+
+Add limit (the AddLimit board): what the limit applies to, the metric,
+its scope and period, Warn %, the limit and Hard %. Adds a row to the
+edit session; it goes for approval with the session's other changes.
+
+Props: `AddLimitDialogProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entities` | `readonly LimitEntityOption[]` |  | The entities a limit can be added to (those the user can see). |
+| `existingKeys` | `ReadonlySet<string>` |  | Keys of the limits that exist, so a duplicate is refused here. |
+| `defaultEntityId?` | `string` |  |  |
+| `error?` | `string` |  |  |
+| `onClose` | `() => void` |  |  |
+| `onAdd` | `(row: Record<string, VuuRowDataItemType>) => void` |  | The new row's values, for EditSession.addRow. |
+
+#### ApproveLimitChangesDialog
+
+*component* · [components/Limits/ApproveLimitChangesDialog.tsx](../../packages/trading-ui/src/components/Limits/ApproveLimitChangesDialog.tsx#L110)
+
+Approve limit changes (the Approve board): a pending change set's
+changes with their old and new values. A supervisor other than its
+maker approves (all, or the limits ticked) or rejects it; the maker can
+only withdraw it. Space toggles a limit, Ctrl+Enter approves.
+
+Props: `ApproveLimitChangesDialogProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `changeSets` | `readonly PendingChangeSet[]` |  |  |
+| `user?` | `string` |  | The signed-in user: the maker of a set can only withdraw it. |
+| `dataSource` | `DataSource` |  | Any OMS data source, subscribed, to send the RPCs through. |
+| `connectionState?` | `TradingConnectionState` |  |  |
+| `defaultChangeSetId?` | `string` |  |  |
+| `onClose` | `() => void` |  |  |
+
+#### IncreaseRequestDialog
+
+*component* · [components/Limits/IncreaseRequestDialog.tsx](../../packages/trading-ui/src/components/Limits/IncreaseRequestDialog.tsx#L76)
+
+Request a temporary increase (the IncreaseRequest board): a new limit
+keeping the limit's hard margin, an expiry, a reason and detail, sent to
+a supervisor for approval.
+
+Props: `IncreaseRequestDialogProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `target` | `IncreaseTarget` |  |  |
+| `dataSource` | `DataSource` |  | Any OMS data source, subscribed, to send the RPC through. |
+| `connectionState?` | `TradingConnectionState` |  |  |
+| `approver?` | `string` |  | Shown as who will be asked. |
+| `onClose` | `() => void` |  |  |
+| `now?` | `() => Date` | `() => new Date()` | Clock, for the expiry choices (tests). |
+
+#### KillSwitchDialog
+
+*component* · [components/Limits/KillSwitchDialog.tsx](../../packages/trading-ui/src/components/Limits/KillSwitchDialog.tsx#L48)
+
+Stop trading (the KillSwitch board): pick the account, its desk or the
+Firm, whether to cancel working orders, and a reason. Positions stay
+open; only a supervisor can turn trading back on.
+
+Props: `KillSwitchDialogProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `dataSource` | `DataSource` |  | Any OMS data source, subscribed, to send the RPC through. |
+| `connectionState?` | `TradingConnectionState` |  |  |
+| `breachId?` | `string` |  | A breach this kill switch answers, recorded on its timeline. |
+| `defaultReason?` | `string` | `""` |  |
+| `onClose` | `() => void` |  |  |
+| `onDone?` | `(entityId: string) => void` |  | After the kill switch is on. |
+| `entities` | `{ entityId: string; entityType: string; label: string }[]` |  | The account, its desk and the Firm (any that apply), nearest first. (from `KillSwitchScope`) |
+| `workingOrders?` | `(entityId: string) => number` |  | Working orders of each entity, to say how many would be cancelled. (from `KillSwitchScope`) |
+
+#### LimitBreaches
+
+*component* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L169)
+
+The breaches blotter (the Breaches board): today's breaches by status
+and severity, and for the selected one its timeline with Comment,
+Acknowledge, Request increase, Escalate and Kill switch. Pending
+increase requests are listed for a supervisor to approve or reject.
+
+Props: `LimitBreachesProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultStatus?` | `BreachStatusFilter` | `"open"` |  |
+| `defaultSeverity?` | `BreachSeverityFilter` | `"all"` |  |
+| `defaultBreachId?` | `string` |  | The breach shown in the detail pane at first (e.g. from a notification). |
+| `supervisor?` | `string` |  | Who supervises (the default approver), shown on Request increase. |
+
+Also accepts the standard HTML attributes and `ref`.
+
+#### LimitMonitor
+
+*component* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L172)
+
+The limit monitor (the Main board): every limit's live usage as a tree by
+desk and entity, with utilisation bars, Show and family toggles, state
+counts, active kill switches, and a contributors pane for the selected
+limit. Kill switch stops trading for the selected entity.
+
+Props: `LimitMonitorProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultShow?` | `LimitShow` | `"all"` |  |
+| `defaultFamily?` | `LimitFamily` | `"all"` |  |
+| `showContributors?` | `boolean` | `true` | Show the contributors pane for the selected limit. Default true. |
+
+Also accepts the standard HTML attributes and `ref`.
+
+#### LimitSetup
+
+*component* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L721)
+
+Limit setup, List view (the Setup and SetupSession boards). Read-only
+until Edit limits starts an edit session: Warn %, Limit, Hard %, Period
+and Owner are edited in the grid, Delete marks a limit for removal and
+Add limit adds one. Save for approval asks for a reason and saves the
+session as one change set, which a supervisor other than the maker
+approves (Review changes). Pending and temporary rows are locked.
+
+Props: `LimitSetupProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultShow?` | `LimitSetupShow` | `"all"` |  |
+| `user?` | `string` |  | The signed-in user (default: the authenticated user). |
+
+Also accepts the standard HTML attributes and `ref`.
+
+#### LimitStateBadge
+
+*component* · [components/Limits/LimitStateBadge.tsx](../../packages/trading-ui/src/components/Limits/LimitStateBadge.tsx#L5)
+
+A LimitState as a badge: OK plain, Warning outlined, Soft and Hard solid.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `state` | `string` |  |  |
+
+#### SaveLimitChangesDialog
+
+*component* · [components/Limits/SaveLimitChangesDialog.tsx](../../packages/trading-ui/src/components/Limits/SaveLimitChangesDialog.tsx#L37)
+
+Save for approval (the SaveSession board): the session's changes, a
+reason (required) and who approves. Ctrl+Enter saves, Esc goes back to
+the session.
+
+Props: `SaveLimitChangesDialogProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `changes` | `readonly LimitChangeRow[]` |  |  |
+| `limitCount` | `number` |  | Limits changed (a limit can have several changed fields). |
+| `approver?` | `string` | `"Any supervisor other than you"` | Who can approve, e.g. "Any supervisor other than you". |
+| `defaultReason?` | `string` | `""` | The reason to start with, e.g. after a save that failed. |
+| `error?` | `string` |  |  |
+| `saving?` | `boolean` | `false` |  |
+| `onCancel` | `() => void` |  |  |
+| `onSave` | `(reason: string) => void` |  |  |
+
+#### UtilisationBar
+
+*component* · [components/Limits/UtilisationBar.tsx](../../packages/trading-ui/src/components/Limits/UtilisationBar.tsx#L24)
+
+Utilisation as a bar with ticks at warning and the limit, and a dotted
+tick at hard; the percent is its accessible name.
+
+Props: `UtilisationBarProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `utilisation` | `number` |  | used / soft. |
+| `warningPct` | `number` |  | warning / soft and hard / soft, for the ticks. |
+| `hardPct` | `number` |  |  |
+| `state` | `string` |  | LimitState, for the colour. |
+
+### Functions (components/Limits)
+
+#### expiryTime
+
+*function* · [components/Limits/IncreaseRequestDialog.tsx](../../packages/trading-ui/src/components/Limits/IncreaseRequestDialog.tsx#L49)
+
+End of day (22:00 local), end of the week (Friday 22:00), or a date's 22:00.
+
+```ts
+expiryTime(expiry: Expiry, now: Date, date = ""): number
+```
+
+#### familyFilter
+
+*function* · [components/Limits/limitFormat.ts](../../packages/trading-ui/src/components/Limits/limitFormat.ts#L56)
+
+Vuu filter for the metrics of a family ("" = all).
+
+```ts
+familyFilter(family: LimitFamily): string
+```
+
+#### formatDate
+
+*function* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L39)
+
+An epoch time as a date: 1 Dec 2026.
+
+```ts
+formatDate(epoch: number): string
+```
+
+#### formatLimit
+
+*function* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L56)
+
+A limit in full: 2,500,000.
+
+```ts
+formatLimit(value: unknown): string
+```
+
+#### formatLimitAmount
+
+*function* · [components/Limits/limitFormat.ts](../../packages/trading-ui/src/components/Limits/limitFormat.ts#L8)
+
+Compact amount: 1.25m, 400k, 120.
+
+```ts
+formatLimitAmount(value: unknown): string
+```
+
+#### formatPct
+
+*function* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L50)
+
+80 -> "80%", 112.5 -> "112.5%".
+
+```ts
+formatPct(value: unknown): string
+```
+
+#### formatSetupValue
+
+*function* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L100)
+
+A warnPct / soft / hardPct value as shown: 80% or 2,500,000.
+
+```ts
+formatSetupValue(column: string, value: unknown): string
+```
+
+#### formatUtilisation
+
+*function* · [components/Limits/limitFormat.ts](../../packages/trading-ui/src/components/Limits/limitFormat.ts#L50)
+
+Percent of the limit: 0.912 -> "91%".
+
+```ts
+formatUtilisation(value: unknown): string
+```
+
+#### limitLabel
+
+*function* · [components/Limits/limitFormat.ts](../../packages/trading-ui/src/components/Limits/limitFormat.ts#L24)
+
+"Position notional · BARC.L" (the RIC of a carve-out, if any).
+
+```ts
+limitLabel(metric: unknown, ric?: unknown): string
+```
+
+#### limitRenderer
+
+*function* · [components/Limits/LimitRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitRenderers.tsx#L75)
+
+A column type using one of the LimitRenderer renderers.
+
+```ts
+limitRenderer(name: string): { name: "string"; renderer: { name: string; }; }
+```
+
+#### limitUnit
+
+*function* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L88)
+
+USD, qty or /s; the limit's currency for a USD metric.
+
+```ts
+limitUnit(metric: unknown, currency?: unknown): string
+```
+
+#### metricLabel
+
+*function* · [components/Limits/limitFormat.ts](../../packages/trading-ui/src/components/Limits/limitFormat.ts#L18)
+
+A metric's label, e.g. "Position notional"; the value itself if unknown.
+
+```ts
+metricLabel(metric: unknown): string
+```
+
+#### periodLabel
+
+*function* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L84)
+
+A LimitPeriod as text: "Intraday".
+
+```ts
+periodLabel(period: unknown): string
+```
+
+#### registerLimitRenderers
+
+*function* · [components/Limits/LimitRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitRenderers.tsx#L61)
+
+Registers the LimitRenderer cell renderers with vuu (once). LimitMonitor
+and LimitBreaches call it; call it yourself to use the renderers in
+another table.
+
+```ts
+registerLimitRenderers(): void
+```
+
+#### registerLimitSetupRenderers
+
+*function* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L187)
+
+Registers the LimitSetupRenderer cell renderers and the locked rows
+class name generator with vuu (once). LimitSetup calls it.
+
+```ts
+registerLimitSetupRenderers(): void
+```
+
+#### removeSelectedLimits
+
+*function* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L243)
+
+Marks the selected rows for removal. EditableTable can't stop locked rows
+being selected, so their removal is undone; returns their keys. (The OMS
+would refuse the whole save.)
+
+```ts
+removeSelectedLimits(editSession: Pick< EditSession, "changedRowKeys" | "deleteSelectedRows" | "getRowAction" | "undoRowChange" >, isLockedKey: (limitKey: string) => boolean): Promise<string[]>
+```
+
+#### scopeLabel
+
+*function* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L69)
+
+A limit's scope, with its RIC when a carve-out: "One RIC · BARC.L".
+
+```ts
+scopeLabel(scope: unknown, ric?: unknown): string
+```
+
+#### sessionChangeRows
+
+*function* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L305)
+
+The session's changes, as listed in the Save for approval dialog.
+
+```ts
+sessionChangeRows(editSession: Pick< EditSession, "changedRowKeys" | "getRowAction" | "getEditedValues" >, rows: ReadonlyMap<string, SetupRow>): LimitChangeRow[]
+```
+
+#### toChangeRows
+
+*function* · [components/Limits/ApproveLimitChangesDialog.tsx](../../packages/trading-ui/src/components/Limits/ApproveLimitChangesDialog.tsx#L86)
+
+limitChanges rows as LimitChangeRow, a limit's fields together.
+
+```ts
+toChangeRows(rows: readonly Record<string, unknown>[]): LimitChangeRow[]
+```
+
+### Constants (components/Limits)
+
+#### LIMIT_FAMILIES
+
+*const* · [components/Limits/limitFormat.ts](../../packages/trading-ui/src/components/Limits/limitFormat.ts#L30)
+
+Monitor families: which metrics each Show family toggle keeps.
+
+```ts
+const LIMIT_FAMILIES: Readonly<{ readonly order: readonly ["ORDER_QTY", "ORDER_NOTIONAL", "ORDER_RATE"]; readonly position: readonly ["POSITION_NOTIONAL", "GROSS_POSITION_NOTIONAL"]; readonly risk: readonly ["NET_DELTA"]; readonly pnl: readonly ["DAILY_LOSS"]; }>
+```
+
+#### LIMIT_SETUP_COLUMNS
+
+*const* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L124)
+
+The setup grid's columns (the Setup board). In an edit session Warn %,
+Limit, Hard %, Period and Owner are edited in the cell; the rest are
+read-only.
+
+```ts
+const LIMIT_SETUP_COLUMNS: ColumnDescriptor[]
+```
+
+#### LIMIT_SETUP_LOCKED_ROWS
+
+*const* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L36)
+
+Row class name generator: pending and temporary rows are locked.
+
+```ts
+const LIMIT_SETUP_LOCKED_ROWS: "trading.limit-setup-locked"
+```
+
+#### LIMIT_STATE_LABEL
+
+*const* · [components/Limits/limitFormat.ts](../../packages/trading-ui/src/components/Limits/limitFormat.ts#L42)
+
+```ts
+const LIMIT_STATE_LABEL: Readonly<Record<string, string>>
+```
+
+#### limitBreachesTableConfig
+
+*const* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L99)
+
+```ts
+const limitBreachesTableConfig: TableConfig
+```
+
+#### limitMonitorTableConfig
+
+*const* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L96)
+
+```ts
+const limitMonitorTableConfig: TableConfig
+```
+
+#### LimitRenderer
+
+*const* · [components/Limits/LimitRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitRenderers.tsx#L10)
+
+Cell renderers of the limit tables (registered by registerLimitRenderers).
+
+```ts
+const LimitRenderer: Readonly<{ readonly Utilisation: "trading.limit-utilisation"; readonly State: "trading.limit-state"; readonly Metric: "trading.limit-metric"; readonly Time: "trading.limit-time"; }>
+```
+
+#### LimitSetupRenderer
+
+*const* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L16)
+
+Cell renderers of the limitSetup table (registered by registerLimitSetupRenderers).
+
+```ts
+const LimitSetupRenderer: Readonly<{ readonly Value: "trading.limit-setup-value"; readonly Status: "trading.limit-setup-status"; readonly Unit: "trading.limit-setup-unit"; readonly Effective: "trading.limit-setup-effective"; readonly Scope: "trading.limit-setup-scope"; readonly Period: "trading.limit-setup-period"; }>
+```
+
+#### SCOPE_LABEL
+
+*const* · [components/Limits/LimitSetupRenderers.tsx](../../packages/trading-ui/src/components/Limits/LimitSetupRenderers.tsx#L61)
+
+```ts
+const SCOPE_LABEL: Readonly<Record<string, string>>
+```
+
+### Interfaces (components/Limits)
+
+#### AddLimitDialogProps
+
+*interface* · [components/Limits/AddLimitDialog.tsx](../../packages/trading-ui/src/components/Limits/AddLimitDialog.tsx#L34)
+
+Props of [`AddLimitDialog`](#addlimitdialog).
+
+#### ApproveLimitChangesDialogProps
+
+*interface* · [components/Limits/ApproveLimitChangesDialog.tsx](../../packages/trading-ui/src/components/Limits/ApproveLimitChangesDialog.tsx#L48)
+
+Props of [`ApproveLimitChangesDialog`](#approvelimitchangesdialog).
+
+#### IncreaseRequestDialogProps
+
+*interface* · [components/Limits/IncreaseRequestDialog.tsx](../../packages/trading-ui/src/components/Limits/IncreaseRequestDialog.tsx#L34)
+
+Props of [`IncreaseRequestDialog`](#increaserequestdialog).
+
+#### IncreaseTarget
+
+*interface* · [components/Limits/IncreaseRequestDialog.tsx](../../packages/trading-ui/src/components/Limits/IncreaseRequestDialog.tsx#L23)
+
+The limit an increase is asked for (a limitUtilisation or limitBreaches row).
+
+| Member | Type | Default | Description |
+| --- | --- | --- | --- |
+| `limitKey` | `string` |  |  |
+| `entityId` | `string` |  |  |
+| `metric` | `string` |  |  |
+| `ric` | `string` |  |  |
+| `used` | `number` |  |  |
+| `soft` | `number` |  |  |
+| `hard` | `number` |  |  |
+| `breachId?` | `string` |  |  |
+
+#### KillSwitchDialogProps
+
+*interface* · [components/Limits/KillSwitchDialog.tsx](../../packages/trading-ui/src/components/Limits/KillSwitchDialog.tsx#L25)
+
+Props of [`KillSwitchDialog`](#killswitchdialog).
+
+#### KillSwitchScope
+
+*interface* · [components/Limits/KillSwitchDialog.tsx](../../packages/trading-ui/src/components/Limits/KillSwitchDialog.tsx#L18)
+
+The entity a kill switch can be turned on for, and those above it.
+
+| Member | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entities` | `{ entityId: string; entityType: string; label: string }[]` |  | The account, its desk and the Firm (any that apply), nearest first. |
+| `workingOrders?` | `(entityId: string) => number` |  | Working orders of each entity, to say how many would be cancelled. |
+
+#### LimitBreachesProps
+
+*interface* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L154)
+
+Props of [`LimitBreaches`](#limitbreaches).
+
+#### LimitChangeRow
+
+*interface* · [components/Limits/LimitChangeParts.tsx](../../packages/trading-ui/src/components/Limits/LimitChangeParts.tsx#L11)
+
+One changed field of one limit, as listed before saving or approving.
+
+| Member | Type | Default | Description |
+| --- | --- | --- | --- |
+| `limitKey` | `string` |  |  |
+| `entityId` | `string` |  |  |
+| `label` | `string` |  | "Position notional · BARC.L" |
+| `field` | `string` |  | "Warn %", "Limit", ...; blank for a new or removed limit. |
+| `was` | `string` |  |  |
+| `now` | `string` |  |  |
+| `action` | `"EDIT" \| "NEW" \| "REMOVE"` |  |  |
+
+#### LimitEntityOption
+
+*interface* · [components/Limits/AddLimitDialog.tsx](../../packages/trading-ui/src/components/Limits/AddLimitDialog.tsx#L27)
+
+| Member | Type | Default | Description |
+| --- | --- | --- | --- |
+| `entityId` | `string` |  |  |
+| `entityType` | `string` |  |  |
+| `path` | `string` |  | "Firm › EQ Cash › ACC-US-01" |
+
+#### LimitMonitorProps
+
+*interface* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L144)
+
+Props of [`LimitMonitor`](#limitmonitor).
+
+#### LimitSetupProps
+
+*interface* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L361)
+
+Props of [`LimitSetup`](#limitsetup).
+
+#### PendingChangeSet
+
+*interface* · [components/Limits/ApproveLimitChangesDialog.tsx](../../packages/trading-ui/src/components/Limits/ApproveLimitChangesDialog.tsx#L39)
+
+A pending change set, from limitChangeSets.
+
+| Member | Type | Default | Description |
+| --- | --- | --- | --- |
+| `changeSetId` | `string` |  |  |
+| `maker` | `string` |  |  |
+| `createdAt` | `number` |  |  |
+| `reason` | `string` |  |  |
+| `changes` | `number` |  |  |
+| `entities` | `string` |  |  |
+
+#### SaveLimitChangesDialogProps
+
+*interface* · [components/Limits/SaveLimitChangesDialog.tsx](../../packages/trading-ui/src/components/Limits/SaveLimitChangesDialog.tsx#L18)
+
+Props of [`SaveLimitChangesDialog`](#savelimitchangesdialog).
+
+#### UtilisationBarProps
+
+*interface* · [components/Limits/UtilisationBar.tsx](../../packages/trading-ui/src/components/Limits/UtilisationBar.tsx#L10)
+
+Props of [`UtilisationBar`](#utilisationbar).
+
+### Types (components/Limits)
+
+#### BreachSeverityFilter
+
+*type* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L51)
+
+```ts
+type BreachSeverityFilter = "all" | "hard" | "soft" | "warning"
+```
+
+#### BreachStatusFilter
+
+*type* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L50)
+
+```ts
+type BreachStatusFilter = "open" | "acknowledged" | "closed" | "all"
+```
+
+#### LimitFamily
+
+*type* · [components/Limits/limitFormat.ts](../../packages/trading-ui/src/components/Limits/limitFormat.ts#L40)
+
+```ts
+type LimitFamily = keyof typeof LIMIT_FAMILIES | "all"
+```
+
+#### LimitSetupShow
+
+*type* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L71)
+
+```ts
+type LimitSetupShow = "all" | "pending" | "temporary"
+```
+
+#### LimitShow
+
+*type* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L61)
+
+Rows the Show toggle keeps.
+
+```ts
+type LimitShow = "all" | "near" | "breached"
+```
+
 ## components/LinkedInstrumentsFooter
 
 ### Components (components/LinkedInstrumentsFooter)
@@ -5099,7 +5756,7 @@ Props of [`OrderStatusBadge`](#orderstatusbadge).
 
 #### OrderTicket
 
-*component* · [components/OrderTicket/OrderTicket.tsx](../../packages/trading-ui/src/components/OrderTicket/OrderTicket.tsx#L1193)
+*component* · [components/OrderTicket/OrderTicket.tsx](../../packages/trading-ui/src/components/OrderTicket/OrderTicket.tsx#L1223)
 
 Order entry. The side buttons carry the quote (Sell on the bid, Buy on
 the ask). Instrument, side, quantity and price stay in place; the
@@ -5113,7 +5770,11 @@ sit below them. Keyboard first:
 - Price `b` / `a` / `m` / `b+2`; quantity `10k` / `$250k`.
 - The instrument field takes a whole order line (`b 5k vod.l b twap 45m`,
   `s 200 vod.l stop 99.5 lmt 99.4`).
-Orders over a limit or outside the collar go through Review first.
+The OMS checks the order against the limits as it is typed: from a
+warning the ticket shows the limits nearest their levels; an order over a
+limit (a soft breach) goes through an override step with a reason (1-4,
+Enter sends); one over a hard limit is blocked, with the largest quantity
+that fits (Alt+U) and Request increase….
 
 Props: `OrderTicketProps`
 
@@ -5231,7 +5892,7 @@ Also accepts the standard HTML attributes.
 
 #### useOrderTicket
 
-*hook* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L650)
+*hook* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L690)
 
 State and behaviour of the order ticket (one core used by every layout
 variant). Exposed for custom ticket layouts.
@@ -5244,7 +5905,7 @@ row and reports errors, warnings and notices in its vuuMsg column
 (decodeEntryMessages); sendOrder turns it into an order.
 
 ```ts
-useOrderTicket({ prefill, followSelection = true, linkGroup, publishSelection = true, onOrderEvent, onClose, notify: notifyEnabled = true, rememberAccount = true, clOrdIdPrefix, usdPerPriceUnit, collarPct, }: UseOrderTicketProps = {}): { draft: OrderDraft; update: (change: Partial<OrderDraft>) => void; commit: (field: OrderDraftField) => void; selectInstrument: (selected: SelectedInstrument) => void; ... 26 more ...; handleKeyDown: (event: KeyboardEvent<...>) => void; }
+useOrderTicket({ prefill, followSelection = true, linkGroup, publishSelection = true, onOrderEvent, onClose, notify: notifyEnabled = true, rememberAccount = true, clOrdIdPrefix, usdPerPriceUnit, collarPct, }: UseOrderTicketProps = {}): { draft: OrderDraft; update: (change: Partial<OrderDraft>) => void; commit: (field: OrderDraftField) => void; selectInstrument: (selected: SelectedInstrument) => void; ... 33 more ...; handleKeyDown: (event: KeyboardEvent<...>) => void; }
 ```
 
 #### useOrderTicketLauncher
@@ -5272,7 +5933,7 @@ useOrderTicketTarget(enabled = true): OrderTicketPrefill | undefined
 
 #### algoParamField
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L584)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L624)
 
 `data-order-ticket-field` of a strategy parameter input.
 
@@ -5282,7 +5943,7 @@ algoParamField(key: AlgoParamKey): string
 
 #### connectionBlockedReason
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L564)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L604)
 
 Why orders cannot be sent in this connection state, else undefined.
 
@@ -5323,7 +5984,7 @@ describePriceShorthand(text: string): string | undefined
 
 #### draftFromPrefill
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L305)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L345)
 
 A draft from a prefill (anything unset takes the empty draft's value).
 
@@ -5354,7 +6015,7 @@ filterStrategies(query = ""): readonly AlgoStrategyDefinition[]
 
 #### focusTicketField
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L603)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L643)
 
 Focus a ticket field and select its text, as Tab does, so typing
 replaces the value rather than appending to it.
@@ -5381,6 +6042,16 @@ Whether text in the instrument field is an order line, not a search.
 
 ```ts
 isOrderLine(text: string): boolean
+```
+
+#### isOverrideComplete
+
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L317)
+
+An override can be sent: a reason, and a note for OTHER.
+
+```ts
+isOverrideComplete(override: OrderTicketOverride): boolean
 ```
 
 #### isPriceShorthand
@@ -5654,7 +6325,7 @@ validateDraft(draft: OrderDraft, instrument: OrderTicketInstrument | undefined, 
 
 #### withKnockOns
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L490)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L530)
 
 A change with the knock-on rules the OMS applies to the row (shared from
 trading-schemas), applied here too so the next key works on the result:
@@ -5701,7 +6372,7 @@ const INDICATIVE_USD_PER_PRICE_UNIT: Readonly<Record<string, number>>
 
 #### LAST_ACCOUNT_STORAGE_KEY
 
-*const* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L167)
+*const* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L173)
 
 ```ts
 const LAST_ACCOUNT_STORAGE_KEY: "trading.orderTicket.lastAccount"
@@ -5709,10 +6380,20 @@ const LAST_ACCOUNT_STORAGE_KEY: "trading.orderTicket.lastAccount"
 
 #### ORDER_TICKET_SELECTION_SOURCE
 
-*const* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L166)
+*const* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L172)
 
 ```ts
 const ORDER_TICKET_SELECTION_SOURCE: "orderTicket"
+```
+
+#### OVERRIDE_REASONS
+
+*const* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L303)
+
+The override reasons, in the order the override step lists them (1-4).
+
+```ts
+const OVERRIDE_REASONS: readonly LimitOverrideReason[]
 ```
 
 ### Interfaces (components/OrderTicket)
@@ -5834,6 +6515,17 @@ it loads.
 
 Props of [`OrderTicketLauncherProvider`](#orderticketlauncherprovider).
 
+#### OrderTicketOverride
+
+*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L311)
+
+Why an order over a limit is sent anyway (the override step).
+
+| Member | Type | Default | Description |
+| --- | --- | --- | --- |
+| `reason?` | `LimitOverrideReason` |  |  |
+| `note` | `string` |  |  |
+
 #### OrderTicketPanelProps
 
 *interface* · [components/OrderTicket/OrderTicketLauncher.tsx](../../packages/trading-ui/src/components/OrderTicket/OrderTicketLauncher.tsx#L160)
@@ -5842,7 +6534,7 @@ Props of [`OrderTicketPanel`](#orderticketpanel).
 
 #### OrderTicketPrefill
 
-*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L95)
+*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L101)
 
 Values to open a ticket with (from a grid Buy/Sell action, a ladder click,
 a position row ...). Anything omitted keeps its default.
@@ -5862,13 +6554,13 @@ a position row ...). Anything omitted keeps its default.
 
 #### OrderTicketProps
 
-*interface* · [components/OrderTicket/OrderTicket.tsx](../../packages/trading-ui/src/components/OrderTicket/OrderTicket.tsx#L86)
+*interface* · [components/OrderTicket/OrderTicket.tsx](../../packages/trading-ui/src/components/OrderTicket/OrderTicket.tsx#L93)
 
 Props of [`OrderTicket`](#orderticket).
 
 #### OrderTicketReviewReason
 
-*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L126)
+*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L132)
 
 A reason the order goes through Review before it is sent.
 
@@ -5879,7 +6571,7 @@ A reason the order goes through Review before it is sent.
 
 #### OrderTicketTypeNotice
 
-*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L120)
+*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L126)
 
 Why the ticket just changed the order type or strategy for you: stops are
 DMA only, so picking one of them resets the other (`field` is the one
@@ -5925,7 +6617,7 @@ that was changed).
 
 #### UseOrderTicketProps
 
-*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L143)
+*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L149)
 
 Extends `RiskPreviewOptions`.
 
@@ -5982,7 +6674,7 @@ type OrderDraftField = | "ric"
 
 #### OrderTicketState
 
-*type* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L1802)
+*type* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L1935)
 
 ```ts
 type OrderTicketState = ReturnType<typeof useOrderTicket>
@@ -5990,7 +6682,7 @@ type OrderTicketState = ReturnType<typeof useOrderTicket>
 
 #### OrderTicketSubmission
 
-*type* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L131)
+*type* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L137)
 
 ```ts
 type OrderTicketSubmission = | { state: "idle" }
@@ -6015,7 +6707,7 @@ type OrderTicketTarget = (prefill: OrderTicketPrefill) => void
 
 #### OrderTicketVariant
 
-*type* · [components/OrderTicket/OrderTicket.tsx](../../packages/trading-ui/src/components/OrderTicket/OrderTicket.tsx#L84)
+*type* · [components/OrderTicket/OrderTicket.tsx](../../packages/trading-ui/src/components/OrderTicket/OrderTicket.tsx#L91)
 
 ```ts
 type OrderTicketVariant = "panel" | "compact"

@@ -1309,6 +1309,461 @@ export const positions = defineTable({
  * when ric is set, and keeps the draft's errors and warnings in vuuMsg
  * (encodeEntryMessages). Numeric draft fields are 0 when empty.
  */
+/** The entities limits attach to: the Firm, desks, accounts (a tree by parentId). */
+export const limitEntities = defineTable({
+  module: OMS_MODULE,
+  name: "limitEntities",
+  keyField: "entityId",
+  description: "The tree of entities limits attach to: Firm, desks, accounts.",
+  columns: [
+    { name: "entityId", dataType: "string" },
+    { name: "entityType", dataType: "string", description: "LimitEntityType" },
+    { name: "name", dataType: "string" },
+    {
+      name: "parentId",
+      dataType: "string",
+      description: "The entity above this one, blank for the Firm.",
+    },
+  ],
+});
+
+const limitColumns = [
+  { name: "limitKey", dataType: "string" },
+  { name: "entityId", dataType: "string" },
+  { name: "entityType", dataType: "string", description: "LimitEntityType" },
+  { name: "metric", dataType: "string", description: "LimitMetric" },
+  { name: "scope", dataType: "string", description: "LimitScope" },
+  {
+    name: "ric",
+    dataType: "string",
+    description: "PER_RIC / UNDERLYING: one RIC or underlying, blank for each.",
+  },
+  { name: "period", dataType: "string", description: "LimitPeriod" },
+  { name: "warning", dataType: "double" },
+  {
+    name: "soft",
+    dataType: "double",
+    description: "The limit; above it is a breach.",
+  },
+  {
+    name: "hard",
+    dataType: "double",
+    description: "Nothing can be overridden at or above it.",
+  },
+  { name: "currency", dataType: "string" },
+  {
+    name: "temporaryUntil",
+    dataType: "epochtimestamp",
+    description:
+      "An approved temporary increase is in force until then; 0 = none.",
+  },
+] as const;
+
+/** Every limit, as set on its entity. */
+export const limits = defineTable({
+  module: OMS_MODULE,
+  name: "limits",
+  keyField: "limitKey",
+  description:
+    "Trading limits, each set on an entity; the nearest one up the tree applies.",
+  columns: [
+    ...limitColumns,
+    { name: "effectiveFrom", dataType: "epochtimestamp" },
+    { name: "effectiveTo", dataType: "epochtimestamp" },
+    { name: "owner", dataType: "string" },
+    { name: "active", dataType: "boolean" },
+  ],
+});
+
+/** Live usage of each limit (one row per limit). */
+export const limitUtilisation = defineTable({
+  module: OMS_MODULE,
+  name: "limitUtilisation",
+  keyField: "limitKey",
+  description:
+    "How much of each limit is used: per order the largest order today, per RIC or underlying the worst one, otherwise the entity's total.",
+  columns: [
+    ...limitColumns,
+    {
+      name: "parentId",
+      dataType: "string",
+      description: "The entity above, for a tree by entity.",
+    },
+    {
+      name: "desk",
+      dataType: "string",
+      description:
+        "The desk of a desk or account limit, FIRM for the Firm's: to group by desk, then entityId.",
+    },
+    {
+      name: "worst",
+      dataType: "string",
+      description: "PER_RIC / UNDERLYING: the RIC or underlying used most.",
+    },
+    { name: "used", dataType: "double" },
+    { name: "headroom", dataType: "double", description: "soft - used" },
+    {
+      name: "utilisation",
+      dataType: "double",
+      description: "used / soft, 1 = at the limit.",
+    },
+    { name: "state", dataType: "string", description: "LimitState" },
+    { name: "lastUpdate", dataType: "epochtimestamp" },
+  ],
+});
+
+/**
+ * Breaches: a limit's usage reaching its warning level or more. One row per
+ * breach, from crossing until it is acknowledged and back under the level it
+ * opened at; a later crossing opens a new one.
+ */
+export const limitBreaches = defineTable({
+  module: OMS_MODULE,
+  name: "limitBreaches",
+  keyField: "breachId",
+  description:
+    "Limit breaches today: opened on reaching warning or more, closed once acknowledged and back under that level.",
+  columns: [
+    { name: "breachId", dataType: "string" },
+    { name: "limitKey", dataType: "string" },
+    { name: "entityId", dataType: "string" },
+    { name: "entityType", dataType: "string", description: "LimitEntityType" },
+    { name: "parentId", dataType: "string" },
+    { name: "metric", dataType: "string", description: "LimitMetric" },
+    {
+      name: "ric",
+      dataType: "string",
+      description: "The limit's RIC, if any.",
+    },
+    {
+      name: "worst",
+      dataType: "string",
+      description: "The RIC, underlying or account used most at the peak.",
+    },
+    {
+      name: "severity",
+      dataType: "string",
+      description: "The highest LimitState reached.",
+    },
+    {
+      name: "state",
+      dataType: "string",
+      description: "LimitState now.",
+    },
+    { name: "status", dataType: "string", description: "BreachStatus" },
+    { name: "openedAt", dataType: "epochtimestamp" },
+    { name: "atBreach", dataType: "double", description: "used when opened" },
+    { name: "peak", dataType: "double" },
+    { name: "peakAt", dataType: "epochtimestamp" },
+    { name: "used", dataType: "double", description: "used now" },
+    { name: "warning", dataType: "double" },
+    { name: "soft", dataType: "double" },
+    { name: "hard", dataType: "double" },
+    { name: "utilisation", dataType: "double", description: "used / soft now" },
+    {
+      name: "peakUtilisation",
+      dataType: "double",
+      description: "peak / soft",
+    },
+    { name: "owner", dataType: "string", description: "Owner of the limit." },
+    { name: "acknowledgedBy", dataType: "string" },
+    { name: "acknowledgedAt", dataType: "epochtimestamp" },
+    { name: "escalatedTo", dataType: "string" },
+    { name: "escalatedAt", dataType: "epochtimestamp" },
+    { name: "closedAt", dataType: "epochtimestamp" },
+    { name: "lastUpdate", dataType: "epochtimestamp" },
+  ],
+});
+
+/** What happened to each breach, in order: the detail pane's timeline. */
+export const limitBreachEvents = defineTable({
+  module: OMS_MODULE,
+  name: "limitBreachEvents",
+  keyField: "eventId",
+  description:
+    "A breach's timeline: levels crossed, acknowledgement, escalation, comments, kill switch, increases.",
+  columns: [
+    { name: "eventId", dataType: "string" },
+    { name: "breachId", dataType: "string" },
+    { name: "entityId", dataType: "string" },
+    { name: "time", dataType: "epochtimestamp" },
+    { name: "kind", dataType: "string", description: "BreachEventKind" },
+    { name: "user", dataType: "string" },
+    { name: "value", dataType: "double", description: "used, when crossed" },
+    { name: "text", dataType: "string" },
+  ],
+});
+
+/** Requests for a temporary limit increase, pending and decided. */
+export const limitRequests = defineTable({
+  module: OMS_MODULE,
+  name: "limitRequests",
+  keyField: "requestId",
+  description:
+    "Requests for a temporary increase of one limit, approved by a supervisor; an approved increase reverts at expiresAt.",
+  columns: [
+    { name: "requestId", dataType: "string" },
+    { name: "limitKey", dataType: "string" },
+    { name: "entityId", dataType: "string" },
+    { name: "metric", dataType: "string", description: "LimitMetric" },
+    { name: "ric", dataType: "string" },
+    { name: "breachId", dataType: "string", description: "blank if none" },
+    { name: "currentSoft", dataType: "double" },
+    { name: "currentHard", dataType: "double" },
+    { name: "soft", dataType: "double", description: "The new limit." },
+    { name: "hard", dataType: "double", description: "The new hard limit." },
+    { name: "expiresAt", dataType: "epochtimestamp" },
+    { name: "reason", dataType: "string" },
+    { name: "detail", dataType: "string" },
+    { name: "requestedBy", dataType: "string" },
+    { name: "requestedAt", dataType: "epochtimestamp" },
+    {
+      name: "approver",
+      dataType: "string",
+      description: "Who is asked; blank = any supervisor.",
+    },
+    { name: "status", dataType: "string", description: "LimitRequestStatus" },
+    { name: "decidedBy", dataType: "string" },
+    { name: "decidedAt", dataType: "epochtimestamp" },
+    { name: "comment", dataType: "string" },
+  ],
+});
+
+/** Kill switches: trading stopped for the firm, a desk or an account. */
+export const killSwitches = defineTable({
+  module: OMS_MODULE,
+  name: "killSwitches",
+  keyField: "entityId",
+  description:
+    "Kill switches, one per entity: while active the OMS rejects new orders and amends below it, and algos stop slicing.",
+  columns: [
+    { name: "entityId", dataType: "string" },
+    { name: "entityType", dataType: "string", description: "LimitEntityType" },
+    { name: "active", dataType: "boolean" },
+    { name: "reason", dataType: "string" },
+    { name: "activatedBy", dataType: "string" },
+    { name: "activatedAt", dataType: "epochtimestamp" },
+    {
+      name: "cancelled",
+      dataType: "int",
+      description: "Working orders cancelled when it was turned on.",
+    },
+    { name: "breachId", dataType: "string", description: "blank if none" },
+    { name: "releasedBy", dataType: "string" },
+    { name: "releasedAt", dataType: "epochtimestamp" },
+  ],
+});
+
+/**
+ * The limit setup grid, and the source of its edit sessions: one row per
+ * limit (as set on its entity), plus limits a change set adds. A row in a
+ * pending change set shows the values it proposes, with the ones in force in
+ * the was* columns; a temporary increase shows the raised limit. Pending and
+ * temporary rows are locked. Saving an edit session makes a change set; the
+ * limits in force only change when it is approved.
+ */
+export const limitSetup = defineTable({
+  module: OMS_MODULE,
+  name: "limitSetup",
+  keyField: "limitKey",
+  description:
+    "Limit setup: each limit with Warn % and Hard %, its status, and the change set it is pending in.",
+  columns: [
+    { name: "limitKey", dataType: "string" },
+    { name: "entityId", dataType: "string" },
+    { name: "entityType", dataType: "string", description: "LimitEntityType" },
+    {
+      name: "parentId",
+      dataType: "string",
+      description: "The entity above, for the setup's entity path.",
+    },
+    { name: "metric", dataType: "string", description: "LimitMetric" },
+    { name: "scope", dataType: "string", description: "LimitScope" },
+    {
+      name: "ric",
+      dataType: "string",
+      description:
+        "PER_RIC / UNDERLYING: one RIC or underlying, blank for each.",
+    },
+    { name: "period", dataType: "string", description: "LimitPeriod" },
+    {
+      name: "warnPct",
+      dataType: "double",
+      description: "Warning as a % of the limit.",
+    },
+    { name: "soft", dataType: "double", description: "The limit." },
+    {
+      name: "hardPct",
+      dataType: "double",
+      description: "Hard as a % of the limit.",
+    },
+    { name: "warning", dataType: "double" },
+    { name: "hard", dataType: "double", description: "Hard at." },
+    { name: "currency", dataType: "string" },
+    { name: "effectiveFrom", dataType: "epochtimestamp" },
+    { name: "effectiveTo", dataType: "epochtimestamp" },
+    { name: "owner", dataType: "string" },
+    { name: "status", dataType: "string", description: "LimitSetupStatus" },
+    {
+      name: "changeSetId",
+      dataType: "string",
+      description:
+        "The pending change set the row is locked in; blank if none.",
+    },
+    {
+      name: "pendingAction",
+      dataType: "string",
+      description: "LimitChangeAction of the pending change; blank if none.",
+    },
+    {
+      name: "wasWarnPct",
+      dataType: "double",
+      description: "Warn % in force, when a pending change alters it; else 0.",
+    },
+    {
+      name: "wasSoft",
+      dataType: "double",
+      description:
+        "The limit in force, when a pending change or a temporary increase alters it; else 0.",
+    },
+    {
+      name: "wasHardPct",
+      dataType: "double",
+      description: "Hard % in force, when a pending change alters it; else 0.",
+    },
+    {
+      name: "temporaryUntil",
+      dataType: "epochtimestamp",
+      description: "A temporary increase is in force until then; 0 = none.",
+    },
+    {
+      name: "note",
+      dataType: "string",
+      description:
+        "Why the row is locked: its change set, or who approved the increase.",
+    },
+  ],
+});
+
+/** Limit change sets: one saved edit session, for maker-checker approval. */
+export const limitChangeSets = defineTable({
+  module: OMS_MODULE,
+  name: "limitChangeSets",
+  keyField: "changeSetId",
+  description:
+    "Limit change sets: the changes of one saved setup session, applied together once a supervisor other than the maker approves them.",
+  columns: [
+    {
+      name: "changeSetId",
+      dataType: "string",
+      description: 'Its number, as text (set #12 is "12").',
+    },
+    { name: "maker", dataType: "string" },
+    { name: "createdAt", dataType: "epochtimestamp" },
+    { name: "reason", dataType: "string" },
+    { name: "status", dataType: "string", description: "ChangeSetStatus" },
+    { name: "changes", dataType: "int", description: "Limits it changes." },
+    {
+      name: "entities",
+      dataType: "string",
+      description: "The entities it changes, comma separated.",
+    },
+    { name: "checker", dataType: "string" },
+    { name: "decidedAt", dataType: "epochtimestamp" },
+    { name: "comment", dataType: "string" },
+  ],
+});
+
+/** What each change set changes: one row per limit and field. */
+export const limitChanges = defineTable({
+  module: OMS_MODULE,
+  name: "limitChanges",
+  keyField: "changeId",
+  description:
+    "The changes in each limit change set: one row per limit and field, with its value before and after.",
+  columns: [
+    {
+      name: "changeId",
+      dataType: "string",
+      description: "<changeSetId>:<limitKey>:<field>",
+    },
+    { name: "changeSetId", dataType: "string" },
+    { name: "limitKey", dataType: "string" },
+    { name: "entityId", dataType: "string" },
+    { name: "metric", dataType: "string", description: "LimitMetric" },
+    { name: "scope", dataType: "string", description: "LimitScope" },
+    { name: "ric", dataType: "string" },
+    { name: "action", dataType: "string", description: "LimitChangeAction" },
+    {
+      name: "field",
+      dataType: "string",
+      description:
+        "The limitSetup column changed (LIMIT_SETUP_EDITABLE_COLUMNS).",
+    },
+    {
+      name: "was",
+      dataType: "string",
+      description: "The value before (numbers as text); blank for a new limit.",
+    },
+    {
+      name: "now",
+      dataType: "string",
+      description: "The value after (numbers as text); blank for a removal.",
+    },
+    { name: "effectiveFrom", dataType: "epochtimestamp" },
+  ],
+});
+
+/** Orders sent over a limit (a soft breach) with a reason: one row per limit. */
+export const limitOverrides = defineTable({
+  module: OMS_MODULE,
+  name: "limitOverrides",
+  keyField: "overrideId",
+  description:
+    "Limits overridden by an order sent over its limit (soft breach) with a reason; one row per order and limit.",
+  columns: [
+    {
+      name: "overrideId",
+      dataType: "string",
+      description: "<orderId>:<limitKey>",
+    },
+    { name: "time", dataType: "epochtimestamp" },
+    { name: "user", dataType: "string" },
+    { name: "account", dataType: "string" },
+    { name: "ric", dataType: "string" },
+    { name: "side", dataType: "string", description: "Side" },
+    { name: "quantity", dataType: "long" },
+    { name: "orderId", dataType: "string" },
+    { name: "clOrdId", dataType: "string" },
+    { name: "limitKey", dataType: "string" },
+    {
+      name: "entityId",
+      dataType: "string",
+      description: "The entity whose limit: the account, its desk or the Firm.",
+    },
+    { name: "metric", dataType: "string", description: "LimitMetric" },
+    {
+      name: "before",
+      dataType: "double",
+      description: "Usage before the order.",
+    },
+    {
+      name: "after",
+      dataType: "double",
+      description: "Usage after the order.",
+    },
+    { name: "soft", dataType: "double" },
+    { name: "hard", dataType: "double" },
+    {
+      name: "utilisation",
+      dataType: "double",
+      description: "after / soft, as a percentage.",
+    },
+    { name: "reason", dataType: "string", description: "LimitOverrideReason" },
+    { name: "note", dataType: "string" },
+  ],
+});
+
 export const orderEntry = defineTable({
   module: OMS_MODULE,
   name: "orderEntry",
@@ -1376,6 +1831,12 @@ export const orderEntry = defineTable({
       name: "vuuMsg",
       dataType: "string",
       description: "Errors and warnings (encodeEntryMessages), '' when none.",
+    },
+    {
+      name: "limitCheck",
+      dataType: "string",
+      description:
+        "The limits the order is checked against, before and after (encodeLimitCheck), '' when none.",
     },
   ],
   links: [{ fromColumn: "account", toTable: "accounts", toColumn: "account" }],
@@ -1638,6 +2099,17 @@ export const omsTables = {
   clientBots,
   clientBotParams,
   orderEntry,
+  limitEntities,
+  limits,
+  limitUtilisation,
+  limitBreaches,
+  limitBreachEvents,
+  limitRequests,
+  killSwitches,
+  limitOverrides,
+  limitSetup,
+  limitChangeSets,
+  limitChanges,
 } as const;
 export const tradingTables = { ...exchangeTables, ...omsTables } as const;
 export const tradingJoins = {
