@@ -252,7 +252,7 @@ describe("approving a change set", () => {
   });
 
   test("only some changes: the rest are dropped", () => {
-    const { setup, edit, book, sets } = fixture();
+    const { setup, edit, book, sets, setupRows } = fixture();
     setup.stageReason("risk-admin", "two");
     setup.save(
       [edit(POS, { soft: 12_000_000 }), edit(QTY, { soft: 60_000 })],
@@ -266,6 +266,12 @@ describe("approving a change set", () => {
     expect(sets.get("1")?.changes).toBe(1);
     expect(String(sets.get("1")?.comment)).toMatch(/not approved/);
     expect(setup.lockOf(QTY)).toBeUndefined();
+    // the dropped limit's row unlocks
+    expect(setupRows.get(QTY)).toMatchObject({
+      status: LimitSetupStatus.Active,
+      changeSetId: "",
+      pendingAction: "",
+    });
   });
 
   test("rejected by a checker, or withdrawn by its maker: rows unlock", () => {

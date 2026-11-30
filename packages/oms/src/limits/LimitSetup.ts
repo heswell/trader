@@ -594,6 +594,10 @@ export class LimitSetup {
       [comment, note].filter(Boolean).join(" · "),
     );
     for (const limitKey of removed) this.publish(limitKey);
+    // a dropped change's limit is no longer locked in the set
+    for (const change of dropped) {
+      if (this.#book.limits.has(change.limitKey)) this.publish(change.limitKey);
+    }
     this.#o.onApplied?.(changed, removed);
     return { ok: true, value: set };
   }
