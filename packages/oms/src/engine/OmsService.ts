@@ -2,6 +2,7 @@ import { Random } from "@heswell/exchange-sim/engine";
 import {
   type CheckLimitsRequest,
   type CheckLimitsResponse,
+  type LimitTemplateTarget,
   limitCheckState,
   RejectReason,
 } from "@heswell/trading-schemas";
@@ -34,9 +35,17 @@ import {
 } from "../limits/LimitBook";
 import { type LimitActor, LimitMonitor } from "../limits/LimitMonitor";
 import { LimitSetup } from "../limits/LimitSetup";
+import {
+  LimitTemplates,
+  type LimitTemplatesState,
+  parseLimitTemplates,
+} from "../limits/LimitTemplates";
 
 /** The name LimitSetup state is kept under in OMS snapshots. */
 export const LIMIT_SETUP_STATE = "limitSetup";
+
+/** The name LimitTemplates state is kept under in OMS snapshots. */
+export const LIMIT_TEMPLATES_STATE = "limitTemplates";
 import { limitUtilisation } from "../limits/utilisation";
 import { TableSink } from "../modules/oms/TableSink";
 import { OrderEntryService } from "../entry/OrderEntryService";
@@ -94,6 +103,8 @@ export class OmsService {
   readonly limitMonitor: LimitMonitor;
   /** Limit setup: edit sessions saved as change sets, approved by a checker. */
   readonly limitSetup: LimitSetup;
+  /** Limit templates, and the entities each was applied to. */
+  readonly limitTemplates: LimitTemplates;
   /** P&L history sampler; undefined when oms.pnlHistoryIntervalMs is 0. */
   readonly pnlHistory: PnlHistory | undefined;
   #timers: ReturnType<typeof setInterval>[] = [];
@@ -160,6 +171,18 @@ export class OmsService {
         this.limitMonitor.temporaryApprover(limitKey),
       onApplied: (changed, removed) => this.#limitsApplied(changed, removed),
       onStateChange: () => this.engine.touchState(LIMIT_SETUP_STATE),
+      onTemplatesApplied: (set, templates) =>
+        this.limitTemplates.applied(set, templates),
+      onPublish: (limitKey) => this.limitTemplates?.limitChanged(limitKey),
+    });
+    this.limitTemplates = new LimitTemplates({
+      book: limits,
+      sink: this.tables,
+      clock: () => this.#clock(),
+      limitOf: (limitKey) =>
+        this.limitSetup.row(limitKey) as LimitTemplateTarget | undefined,
+      templates: parseLimitTemplates(config.limitTemplates),
+      onStateChange: () => this.engine.touchState(LIMIT_TEMPLATES_STATE),
     });
     this.engine.registerState(LIMIT_SETUP_STATE, {
       exportState: () => this.limitSetup.exportState(),
@@ -168,11 +191,17 @@ export class OmsService {
           state as ReturnType<LimitSetup["exportState"]>,
         ),
     });
+    this.engine.registerState(LIMIT_TEMPLATES_STATE, {
+      exportState: () => this.limitTemplates.exportState(),
+      restoreState: (state) =>
+        this.limitTemplates.restoreState(state as LimitTemplatesState),
+    });
     for (const limitKey of limits.limits.keys()) {
       const row = this.limitMonitor.limitRow(limitKey);
       if (row) this.tables.limit(row);
     }
     this.limitSetup.publishAll();
+    this.limitTemplates.publishAll();
     this.updateLimitUtilisation();
     this.orderEntry = new OrderEntryService({
       engine: this.engine,

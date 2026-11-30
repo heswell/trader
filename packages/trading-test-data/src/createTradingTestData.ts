@@ -67,6 +67,7 @@ import {
   MetricsTablePublisher,
 } from "@heswell/trading-metrics/publish";
 import { limitSetupEditHooks } from "./modules/limitSetupEditHooks";
+import { limitTemplateEditHooks } from "./modules/limitTemplateEditHooks";
 import { parentOrdersEditHooks } from "./modules/parentOrdersEditHooks";
 import { TradingLocalModule } from "./modules/TradingLocalModule";
 import { visualLinksFor } from "./modules/visualLinks";
@@ -130,6 +131,9 @@ export const OMS_TABLE_NAMES: readonly OmsLocalTableName[] = [
   "limitSetup",
   "limitChangeSets",
   "limitChanges",
+  "limitTemplates",
+  "limitTemplateLimits",
+  "limitTemplateUses",
   "positionPrices",
   "orderEntryPrices",
 ];
@@ -269,6 +273,7 @@ const LIMIT_TABLE_NAMES = [
   "killSwitches",
   "limitSetup",
   "limitChanges",
+  "limitTemplateUses",
 ] as const;
 
 const forEachTable = <T extends string, V>(
@@ -522,7 +527,8 @@ export const createTradingTestData = ({
       }),
     },
   ];
-  // limitSetup sessions add limits with addRow (as OmsRpcHandler).
+  // limitSetup and limitTemplateLimits sessions add limits with addRow (as
+  // OmsRpcHandler).
   const limitSetupServices = omsServices.filter((s) => s.rpcName !== "addRow");
   // Every OMS table carries an `account` column (as OmsModule on the server).
   const permission: PermissionFunction = (viewport) => {
@@ -576,7 +582,7 @@ export const createTradingTestData = ({
     services: forEachTable(OMS_TABLE_NAMES, (name) =>
       isOrderEntryTable(name)
         ? orderEntryServices
-        : name === "limitSetup"
+        : name === "limitSetup" || name === "limitTemplateLimits"
           ? limitSetupServices
           : omsServices,
     ),
@@ -584,7 +590,9 @@ export const createTradingTestData = ({
     permissionFunctions: forEachTable(OMS_TABLE_NAMES, (name) =>
       name === "clientBots" || name === "clientBotParams"
         ? simAdminOnly
-        : name === "limitChangeSets"
+        : name === "limitChangeSets" ||
+            name === "limitTemplates" ||
+            name === "limitTemplateLimits"
           ? () => AllowAllPermissionFilter
           : isLimitTable(name)
             ? limitRows
@@ -596,6 +604,7 @@ export const createTradingTestData = ({
     editHooks: {
       parentOrders: parentOrdersEditHooks(omsService, rpc),
       limitSetup: limitSetupEditHooks(omsService),
+      limitTemplateLimits: limitTemplateEditHooks(omsService),
     },
   });
 

@@ -48,6 +48,8 @@ import {
   LimitMonitorExample,
   LimitSetupDialogsExample,
   LimitSetupExample,
+  LimitTemplatesExample,
+  LimitTemplatesViewExample,
 } from "./LimitsExamples";
 import {
   OptionChainTicket,
@@ -206,11 +208,27 @@ export const examples: ShowcaseExample[] = [
     Component: LimitSetupExample,
   },
   {
+    id: "limit-templates",
+    group: "Limits",
+    title: "Limit templates",
+    description:
+      "Limit setup's Templates view. Edit template edits the limits in their own session, saved without approval; New template and Duplicate open the new one for editing. Apply to accounts… starts a limits session and previews what it adds (Fill missing) or also changes (Match). Export CSV makes a file that Import CSV… reads: change the template names in it to import it as new templates. Used by fills in once another supervisor approves (see Limit setup to switch user).",
+    Component: LimitTemplatesExample,
+  },
+  {
+    id: "limit-templates-view",
+    group: "Limits",
+    title: "Templates on their own",
+    description:
+      "LimitTemplates without the Limits view: the same list, editor, CSV and Used by. Apply to accounts… only reports the template and accounts it would pass to onApply.",
+    Component: LimitTemplatesViewExample,
+  },
+  {
     id: "limit-setup-dialogs",
     group: "Limits",
     title: "Setup dialogs",
     description:
-      "The limit setup dialogs on their own: Save for approval (a reason is required; Ctrl+Enter saves), Add limit (Warn %, the limit and Hard % with their values), and Approve on a change set risk-admin saved in local mode (untick a limit to approve only some; Space toggles, Ctrl+Enter approves).",
+      "The limit setup dialogs on their own: Save for approval (a reason is required; Ctrl+Enter saves), Add limit (Warn %, the limit and Hard % with their values), Apply template (one limit differs, one is locked and skipped; Enter adds), and Approve on a change set risk-admin saved in local mode (untick a limit to approve only some; Space toggles, Ctrl+Enter approves).",
     Component: LimitSetupDialogsExample,
   },
   {

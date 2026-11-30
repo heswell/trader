@@ -146,6 +146,10 @@ const PENDING_STATUS = new Set(["initialising", "subscribing"]);
  * Resolves once `dataSource` has its viewport (a remote VuuDataSource only
  * accepts RPCs after the server answers the subscribe), at once if it is
  * past subscribing. Rejects with rpcTimeoutError after `timeoutMs`.
+ *
+ * Under StrictMode a vuu Table suspends then resumes a source it hasn't
+ * subscribed yet, and the local engine then goes straight to subscribed with
+ * only a "resumed" event, so that counts too.
  */
 export const whenSubscribed = (
   dataSource: DataSource,
@@ -156,10 +160,13 @@ export const whenSubscribed = (
   return withRpcTimeout(
     new Promise<void>((resolve) => {
       const done = () => {
+        if (PENDING_STATUS.has(dataSource.status)) return;
         dataSource.removeListener("subscribed", done);
+        dataSource.removeListener("resumed", done);
         resolve();
       };
       dataSource.on("subscribed", done);
+      dataSource.on("resumed", done);
     }),
     rpcName,
     timeoutMs,

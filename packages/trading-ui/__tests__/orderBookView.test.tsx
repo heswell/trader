@@ -392,7 +392,9 @@ describe("OrderBookView queue activity (local data, bookEvents on)", () => {
         side: Side.Buy,
         ordType: OrdType.Limit,
         quantity: 100,
-        price: book.topOfBook().bid,
+        // well below the book (inside the 10% collar): at the best bid it
+        // can fill on the first tick, before the hook sees it
+        price: Math.floor(book.topOfBook().bid * 0.95),
         timeInForce: TimeInForce.Day,
       },
       { user: "admin" },

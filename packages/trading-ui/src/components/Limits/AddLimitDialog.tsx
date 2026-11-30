@@ -1,11 +1,9 @@
 import {
   LIMIT_METRIC_INFO,
   LIMIT_METRICS,
-  LIMIT_PERIODS,
   type LimitMetric,
   LimitScope,
   limitKeyOf,
-  validateLimitSetupValue,
 } from "@heswell/trading-schemas";
 import {
   Dropdown,
@@ -20,13 +18,20 @@ import {
 import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { Prompt } from "@vuu-ui/vuu-ui-controls";
 import { type SyntheticEvent, useState } from "react";
-import { formatLimit, periodLabel, SCOPE_LABEL } from "./LimitSetupRenderers";
-import { metricLabel } from "./limitFormat";
+import { confirmOnEnter } from "./LimitSetupParts";
+import { SCOPE_LABEL } from "./LimitSetupRenderers";
+import {
+  LimitMetricFields,
+  LimitValueFields,
+  useLimitValues,
+} from "./LimitValueFields";
 import { useLimitsCss } from "./useLimitsCss";
 
 export interface LimitEntityOption {
   entityId: string;
   entityType: string;
+  /** The entity above it: an account's desk. */
+  parentId?: string;
   /** "Firm › EQ Cash › ACC-US-01" */
   path: string;
 }
@@ -86,9 +91,7 @@ export const AddLimitDialog = ({
   const [period, setPeriod] = useState<string>(
     LIMIT_METRIC_INFO[metric].period,
   );
-  const [warnPct, setWarnPct] = useState("80");
-  const [soft, setSoft] = useState("");
-  const [hardPct, setHardPct] = useState("110");
+  const limitValues = useLimitValues();
   const entity = entities.find((e) => e.entityId === entityId);
   const oneRic = scope === "ONE_RIC" || scope === "ONE_UNDERLYING";
   const rowScope =
@@ -99,18 +102,7 @@ export const AddLimitDialog = ({
         : scope;
   const key = limitKeyOf(entityId, metric, oneRic ? ric.trim() : "");
 
-  const values = { warnPct: +warnPct, soft: +soft, hardPct: +hardPct };
-  const fieldError = (column: keyof typeof values, raw: string) =>
-    raw.trim() === ""
-      ? undefined
-      : validateLimitSetupValue(column, values[column]);
-  const invalid =
-    !entityId ||
-    soft.trim() === "" ||
-    (oneRic && !ric.trim()) ||
-    (["warnPct", "soft", "hardPct"] as const).some(
-      (c) => validateLimitSetupValue(c, values[c]) !== undefined,
-    );
+  const invalid = !entityId || (oneRic && !ric.trim()) || limitValues.invalid;
   const duplicate = existingKeys.has(key);
   const error = duplicate
     ? `${entityId} already has this limit; edit it in the grid`
@@ -132,17 +124,10 @@ export const AddLimitDialog = ({
       ric: oneRic ? ric.trim() : "",
       period,
       currency: LIMIT_METRIC_INFO[metric].unit === "USD" ? "USD" : "",
-      warnPct: values.warnPct,
-      soft: values.soft,
-      hardPct: values.hardPct,
+      ...limitValues.values,
     });
     return false;
   };
-
-  const pctOf = (pct: string) =>
-    soft && Number.isFinite(+pct * +soft)
-      ? `= ${formatLimit((+pct * +soft) / 100)}`
-      : "";
 
   return (
     <Prompt
@@ -153,6 +138,7 @@ export const AddLimitDialog = ({
       }}
       onClose={onClose}
       onConfirm={confirm}
+      onKeyDown={confirmOnEnter(confirm)}
       open
       title="Add limit"
     >
@@ -179,44 +165,13 @@ export const AddLimitDialog = ({
         </Dropdown>
         <FormFieldHelperText>{entity?.path}</FormFieldHelperText>
       </FormField>
-      <div className="tradingLimitsDialog-row">
-        <FormField>
-          <FormFieldLabel>Limit</FormFieldLabel>
-          <Dropdown<LimitMetric>
-            aria-label="Limit"
-            bordered
-            onSelectionChange={(_e: SyntheticEvent, [m]: LimitMetric[]) => {
-              if (m) changeMetric(m);
-            }}
-            selected={[metric]}
-            value={metricLabel(metric)}
-          >
-            {LIMIT_METRICS.map((m) => (
-              <Option key={m} value={m}>
-                {metricLabel(m)}
-              </Option>
-            ))}
-          </Dropdown>
-        </FormField>
-        <FormField>
-          <FormFieldLabel>Period</FormFieldLabel>
-          <Dropdown<string>
-            aria-label="Period"
-            bordered
-            onSelectionChange={(_e: SyntheticEvent, [p]: string[]) => {
-              if (p) setPeriod(p);
-            }}
-            selected={[period]}
-            value={periodLabel(period)}
-          >
-            {LIMIT_PERIODS.map((p) => (
-              <Option key={p} value={p}>
-                {periodLabel(p)}
-              </Option>
-            ))}
-          </Dropdown>
-        </FormField>
-      </div>
+      <LimitMetricFields
+        metric={metric}
+        metrics={LIMIT_METRICS}
+        onMetricChange={changeMetric}
+        onPeriodChange={setPeriod}
+        period={period}
+      />
       <FormField>
         <FormFieldLabel>Scope</FormFieldLabel>
         <ToggleButtonGroup
@@ -248,63 +203,7 @@ export const AddLimitDialog = ({
           />
         </FormField>
       ) : null}
-      <div className="tradingLimitsDialog-row">
-        <FormField
-          validationStatus={
-            fieldError("warnPct", warnPct) ? "error" : undefined
-          }
-        >
-          <FormFieldLabel>Warn at %</FormFieldLabel>
-          <Input
-            bordered
-            inputProps={{
-              "aria-label": "Warn at %",
-              inputMode: "decimal",
-              onChange: (e) => setWarnPct(e.target.value),
-            }}
-            value={warnPct}
-          />
-          <FormFieldHelperText>
-            {fieldError("warnPct", warnPct) ?? pctOf(warnPct)}
-          </FormFieldHelperText>
-        </FormField>
-        <FormField
-          validationStatus={fieldError("soft", soft) ? "error" : undefined}
-        >
-          <FormFieldLabel>
-            Limit ({LIMIT_METRIC_INFO[metric].unit})
-          </FormFieldLabel>
-          <Input
-            bordered
-            inputProps={{
-              "aria-label": "Limit value",
-              inputMode: "decimal",
-              onChange: (e) => setSoft(e.target.value.replace(/,/g, "")),
-            }}
-            value={soft}
-          />
-          <FormFieldHelperText>{fieldError("soft", soft)}</FormFieldHelperText>
-        </FormField>
-        <FormField
-          validationStatus={
-            fieldError("hardPct", hardPct) ? "error" : undefined
-          }
-        >
-          <FormFieldLabel>Hard at %</FormFieldLabel>
-          <Input
-            bordered
-            inputProps={{
-              "aria-label": "Hard at %",
-              inputMode: "decimal",
-              onChange: (e) => setHardPct(e.target.value),
-            }}
-            value={hardPct}
-          />
-          <FormFieldHelperText>
-            {fieldError("hardPct", hardPct) ?? pctOf(hardPct)}
-          </FormFieldHelperText>
-        </FormField>
-      </div>
+      <LimitValueFields metric={metric} state={limitValues} />
       {error ? (
         <p className="tradingLimitsDialog-error" role="alert">
           {error}

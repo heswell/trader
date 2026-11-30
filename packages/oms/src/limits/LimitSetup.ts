@@ -31,6 +31,12 @@ export interface LimitChange {
   after?: LimitDefinition;
 }
 
+/** A template applied to an entity in a session. */
+export interface LimitTemplateRef {
+  templateId: string;
+  entityId: string;
+}
+
 /** A saved edit session: its changes apply together once approved. */
 export interface ChangeSet {
   changeSetId: string;
@@ -39,6 +45,8 @@ export interface ChangeSet {
   reason: string;
   status: ChangeSetStatus;
   changes: LimitChange[];
+  /** The templates the session applied. */
+  templates?: LimitTemplateRef[];
   checker: string;
   decidedAt: number;
   comment: string;
@@ -79,6 +87,13 @@ export interface LimitSetupOptions {
   temporaryApprover?: (limitKey: string) => string | undefined;
   /** Limits changed by an approval: added or edited, and removed. */
   onApplied?: (changed: string[], removed: string[]) => void;
+  /** An approved set had applied templates. */
+  onTemplatesApplied?: (
+    set: ChangeSet,
+    templates: readonly LimitTemplateRef[],
+  ) => void;
+  /** A limit's row was published. */
+  onPublish?: (limitKey: string) => void;
   /** The persisted state changed (journal it). */
   onStateChange?: () => void;
 }
@@ -123,7 +138,10 @@ export class LimitSetup {
   #seq = 0;
   #edited = false;
   /** Reasons given for the next save, by user (setLimitChangeReason). */
-  #reasons = new Map<string, string>();
+  #reasons = new Map<
+    string,
+    { reason: string; templates: readonly LimitTemplateRef[] }
+  >();
   #o: LimitSetupOptions;
 
   constructor(options: LimitSetupOptions) {
@@ -223,6 +241,7 @@ export class LimitSetup {
     const row = this.row(limitKey);
     if (row) this.#o.sink.limitSetup?.(row);
     else this.#o.sink.deleteRow?.("limitSetup", limitKey);
+    this.#o.onPublish?.(limitKey);
   }
 
   /** Every limit's row, every change set and its changes. */
@@ -258,9 +277,16 @@ export class LimitSetup {
 
   // ------------------------------------------------------------ making a set
 
-  /** Keep the reason for `user`'s next save (setLimitChangeReason). */
-  stageReason(user: string, reason: string) {
-    this.#reasons.set(user, reason.trim());
+  /**
+   * Keep the reason for `user`'s next save, and the templates its session
+   * applied (setLimitChangeReason).
+   */
+  stageReason(
+    user: string,
+    reason: string,
+    templates: readonly LimitTemplateRef[] = [],
+  ) {
+    this.#reasons.set(user, { reason: reason.trim(), templates });
   }
 
   /** May `actor` change limits (save a session as a change set)? */
@@ -459,7 +485,7 @@ export class LimitSetup {
     actor: LimitActor,
     canSee: (entityId: string) => boolean,
   ): LimitResult<ChangeSet> {
-    const reason = this.#reasons.get(actor.user) ?? "";
+    const { reason = "", templates = [] } = this.#reasons.get(actor.user) ?? {};
     if (!reason) {
       return fail(
         RejectReason.InvalidRequest,
@@ -476,6 +502,7 @@ export class LimitSetup {
       reason,
       status: ChangeSetStatus.Pending,
       changes: prepared.value,
+      ...(templates.length > 0 ? { templates: [...templates] } : {}),
       checker: "",
       decidedAt: 0,
       comment: "",
@@ -597,8 +624,10 @@ export class LimitSetup {
     // a dropped change's limit is no longer locked in the set
     for (const change of dropped) {
       if (this.#book.limits.has(change.limitKey)) this.publish(change.limitKey);
+      else this.#o.onPublish?.(change.limitKey);
     }
     this.#o.onApplied?.(changed, removed);
+    if (set.templates) this.#o.onTemplatesApplied?.(set, set.templates);
     return { ok: true, value: set };
   }
 

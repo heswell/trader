@@ -10,6 +10,7 @@ import {
 import type { RpcResult } from "@vuu-ui/vuu-protocol-types";
 import type { OmsService } from "../../engine/OmsService";
 import type { LimitActor, LimitResult } from "../../limits/LimitMonitor";
+import type { LimitTemplateRef } from "../../limits/LimitSetup";
 import type { TradingUser } from "../../permissions/access";
 
 export type LimitsRpcName = (typeof LIMITS_RPC_NAMES)[number];
@@ -18,6 +19,21 @@ const result = <T>(
   r: LimitResult<T>,
   ok: (value: T) => RpcResult,
 ): RpcResult => (r.ok ? ok(r.value) : rpcError(r.reason, r.text));
+
+/** `templateId:entityId` pairs, comma separated; undefined if one isn't. */
+const parseTemplateRefs = (text: string): LimitTemplateRef[] | undefined => {
+  const refs = text
+    .split(",")
+    .map((ref) => ref.trim())
+    .filter(Boolean)
+    .map((ref) => {
+      const [templateId = "", entityId = "", ...rest] = ref.split(":");
+      return { templateId, entityId, ok: rest.length === 0 };
+    });
+  return refs.every((r) => r.ok && r.templateId && r.entityId)
+    ? refs.map(({ templateId, entityId }) => ({ templateId, entityId }))
+    : undefined;
+};
 
 const invoke = (
   oms: OmsService,
@@ -87,7 +103,14 @@ const invoke = (
       const p = params as RpcRequestParams<"setLimitChangeReason">;
       const denied = oms.limitSetup.canMake(actor);
       if (denied) return rpcError(RejectReason.PermissionDenied, denied);
-      oms.limitSetup.stageReason(actor.user, p.reason);
+      const templates = parseTemplateRefs(p.templates ?? "");
+      if (!templates) {
+        return rpcError(
+          RejectReason.InvalidRequest,
+          "templates must be templateId:entityId, comma separated",
+        );
+      }
+      oms.limitSetup.stageReason(actor.user, p.reason, templates);
       return rpcSuccess(RpcName.SetLimitChangeReason, { reason: p.reason });
     }
     case RpcName.ApproveLimitChanges: {
@@ -125,6 +148,14 @@ const invoke = (
           actor,
           oms.canSeeLimitEntity(actor),
         ),
+      );
+    }
+    case RpcName.CreateLimitTemplate: {
+      const p = params as RpcRequestParams<"createLimitTemplate">;
+      return result(
+        oms.limitTemplates.create(p.name, actor, p.copyOf),
+        ({ templateId }) =>
+          rpcSuccess(RpcName.CreateLimitTemplate, { templateId }),
       );
     }
     case RpcName.ReleaseKillSwitch: {

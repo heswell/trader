@@ -141,7 +141,7 @@ describe("determinism", () => {
     expect(other.oms.getTable("parentOrders").data.length).toBe(1);
     expect(td.oms.getTable("parentOrders").data.length).toBe(0);
     other.dispose();
-    expect(td.engine.getTableList().length).toBe(50);
+    expect(td.engine.getTableList().length).toBe(53);
   });
 
   test("advance requires a manual clock", () => {
@@ -502,6 +502,38 @@ describe("OMS rpc", () => {
       (book.limits.get(QTY)?.soft ?? 0) * 0.75,
     );
     expect(book.limits.get(BARC)?.soft).toBe(3_500_000);
+    ds.unsubscribe();
+  });
+
+  test("a limitTemplateLimits edit session saves straight to the template", async () => {
+    setCurrentUser({
+      name: "risk-admin",
+      authorizations: ["trading-supervisor"],
+    });
+    expect(td.rpc("createLimitTemplate", { name: "Local desk" })).toMatchObject(
+      { type: "SUCCESS_RESULT" },
+    );
+    const ds = createDs(td.oms, "limitTemplateLimits");
+    await ds.subscribe({ range: RANGE }, () => undefined);
+    const session = await openSession(ds);
+    const KEY = "local-desk:DAILY_LOSS";
+    expect(
+      await session.addRow?.({
+        templateLimitKey: KEY,
+        templateId: "local-desk",
+        template: "Local desk",
+        metric: "DAILY_LOSS",
+        soft: 1_000_000,
+        warnPct: 80,
+        hardPct: 110,
+      }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    const sets = td.omsService.limitSetup.changeSets.size;
+    await session.endEditSession?.(true);
+    const table = td.oms.getTable("limitTemplateLimits");
+    expect(table.findByKey(KEY)?.[table.map.soft]).toBe(1_000_000);
+    expect(table.findByKey(KEY)?.[table.map.period]).toBe("DAY");
+    expect(td.omsService.limitSetup.changeSets.size).toBe(sets);
     ds.unsubscribe();
   });
 

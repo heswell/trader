@@ -59,6 +59,9 @@ export class TableSink implements OmsSink, PnlHistorySink {
     limitSetup: 0,
     limitChangeSets: 0,
     limitChanges: 0,
+    limitTemplates: 0,
+    limitTemplateLimits: 0,
+    limitTemplateUses: 0,
   };
 
   attach(name: OmsTableName, table: OmsTable) {
@@ -128,6 +131,11 @@ export class TableSink implements OmsSink, PnlHistorySink {
   limitSetup = (row: object) => this.#write("limitSetup", { ...row });
   limitChangeSet = (row: object) => this.#write("limitChangeSets", { ...row });
   limitChange = (row: object) => this.#write("limitChanges", { ...row });
+  limitTemplate = (row: object) => this.#write("limitTemplates", { ...row });
+  limitTemplateLimit = (row: object) =>
+    this.#write("limitTemplateLimits", { ...row });
+  limitTemplateUse = (row: object) =>
+    this.#write("limitTemplateUses", { ...row });
   /** An orderEntry row (a full row to insert, or the changed columns). */
   orderEntry = (row: Record<string, unknown>) => this.#write("orderEntry", row);
 

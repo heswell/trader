@@ -10,8 +10,8 @@ const EDITABLE: readonly string[] = LIMIT_SETUP_EDITABLE_COLUMNS;
 
 type Prepared = Parameters<NonNullable<EditHooks["applySessionSave"]>>[1];
 
-/** A limitSetup session's changes, each with its session row's values. */
-const sessionChanges = ({ sourceTable, changes }: Prepared) =>
+/** A limit session's changes, each with its session row's values. */
+export const sessionChanges = ({ sourceTable, changes }: Prepared) =>
   changes.map(({ action, key, row, cellUpdates }) => ({
     action,
     key,
