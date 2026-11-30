@@ -32,7 +32,11 @@ import {
   parseLimits,
   visibleEntities,
 } from "../limits/LimitBook";
-import { LimitMonitor } from "../limits/LimitMonitor";
+import { type LimitActor, LimitMonitor } from "../limits/LimitMonitor";
+import { LimitSetup } from "../limits/LimitSetup";
+
+/** The name LimitSetup state is kept under in OMS snapshots. */
+export const LIMIT_SETUP_STATE = "limitSetup";
 import { limitUtilisation } from "../limits/utilisation";
 import { TableSink } from "../modules/oms/TableSink";
 import { OrderEntryService } from "../entry/OrderEntryService";
@@ -88,6 +92,8 @@ export class OmsService {
   readonly orderEntry: OrderEntryService;
   /** Breaches, temporary increases and kill switches. */
   readonly limitMonitor: LimitMonitor;
+  /** Limit setup: edit sessions saved as change sets, approved by a checker. */
+  readonly limitSetup: LimitSetup;
   /** P&L history sampler; undefined when oms.pnlHistoryIntervalMs is 0. */
   readonly pnlHistory: PnlHistory | undefined;
   #timers: ReturnType<typeof setInterval>[] = [];
@@ -144,11 +150,29 @@ export class OmsService {
           const result = this.engine.cancelAll({ account }, { user });
           return result.ok ? result.value.orderIds : [];
         }),
+      onLimitChange: (limitKey) => this.limitSetup?.publish(limitKey),
+    });
+    this.limitSetup = new LimitSetup({
+      book: limits,
+      sink: this.tables,
+      clock: () => this.#clock(),
+      temporaryApprover: (limitKey) =>
+        this.limitMonitor.temporaryApprover(limitKey),
+      onApplied: (changed, removed) => this.#limitsApplied(changed, removed),
+      onStateChange: () => this.engine.touchState(LIMIT_SETUP_STATE),
+    });
+    this.engine.registerState(LIMIT_SETUP_STATE, {
+      exportState: () => this.limitSetup.exportState(),
+      restoreState: (state) =>
+        this.limitSetup.restoreState(
+          state as ReturnType<LimitSetup["exportState"]>,
+        ),
     });
     for (const limitKey of limits.limits.keys()) {
       const row = this.limitMonitor.limitRow(limitKey);
       if (row) this.tables.limit(row);
     }
+    this.limitSetup.publishAll();
     this.updateLimitUtilisation();
     this.orderEntry = new OrderEntryService({
       engine: this.engine,
@@ -215,7 +239,8 @@ export class OmsService {
   /**
    * Add or replace limits, as `oms.limits` (`ENTITY:METRIC[:RIC]=value`
    * comma separated); entries for an unknown entity are skipped. Returns
-   * the limitKeys set. For demos and tests: limits are not editable yet.
+   * the limitKeys set. For demos and tests; users change limits through
+   * limit setup change sets.
    */
   addLimits(text: string) {
     const book = this.engine.limits;
@@ -225,6 +250,7 @@ export class OmsService {
       book.set(limit);
       const row = this.limitMonitor.limitRow(limit.limitKey);
       if (row) this.tables.limit(row);
+      this.limitSetup.publish(limit.limitKey);
       keys.push(limit.limitKey);
     }
     this.updateLimitUtilisation();
@@ -266,6 +292,28 @@ export class OmsService {
   /** The limit entities (and so limit rows) a user may see. */
   visibleLimitEntities(user: TradingUser) {
     return visibleEntities(this.engine.limits, this.accessFor(user));
+  }
+
+  /** Whether `actor` can see an entity's limits (access undefined = all). */
+  canSeeLimitEntity(actor: LimitActor) {
+    const { access } = actor;
+    if (!access || access.all) return () => true;
+    const visible = visibleEntities(this.engine.limits, access);
+    return (entityId: string) => visible.has(entityId);
+  }
+
+  /** Publish limits an approved change set changed, and drop removed ones. */
+  #limitsApplied(changed: readonly string[], removed: readonly string[]) {
+    for (const limitKey of changed) {
+      const row = this.limitMonitor.limitRow(limitKey);
+      if (row) this.tables.limit(row);
+    }
+    for (const limitKey of removed) {
+      this.tables.deleteRow("limits", limitKey);
+      this.tables.deleteRow("limitUtilisation", limitKey);
+      this.#utilisation.delete(limitKey);
+    }
+    this.updateLimitUtilisation();
   }
 
   /**

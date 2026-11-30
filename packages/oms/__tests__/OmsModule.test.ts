@@ -98,6 +98,7 @@ describe("OmsModule over the Vuu protocol", () => {
     alice: [TradingRole.Execute],
     bob: [TradingRole.Execute],
     sam: [TradingRole.Supervisor],
+    risk: [TradingRole.Supervisor],
   };
   const clients: VuuClient[] = [];
   const login = async (name: string) => {
@@ -197,6 +198,9 @@ describe("OmsModule over the Vuu protocol", () => {
         "limitBreachEvents",
         "limitRequests",
         "killSwitches",
+        "limitSetup",
+        "limitChangeSets",
+        "limitChanges",
         "limitOverrides",
       ].sort(),
     );
@@ -254,6 +258,112 @@ describe("OmsModule over the Vuu protocol", () => {
         .map((r) => r.entityId)
         .sort(),
     ).toEqual(["ACC-US-01", "EQ-US", "FIRM"]);
+  });
+
+  test("limit setup: an edit session saved as a change set, approved by another supervisor", async () => {
+    const risk = await login("risk");
+    const columns = [
+      "limitKey",
+      "entityId",
+      "metric",
+      "ric",
+      "warnPct",
+      "soft",
+      "hardPct",
+      "status",
+      "changeSetId",
+    ];
+    const setupVp = await risk.createViewport(
+      OMS_MODULE,
+      "limitSetup",
+      columns,
+    );
+    const QTY = "ACC-ASIA-03:ORDER_QTY";
+    const BARC = "ACC-ASIA-03:POSITION_NOTIONAL:BARC.L";
+    await risk.row(setupVp, (r) => r.limitKey === QTY && r.warnPct === 80);
+
+    const begun = await risk.rpc(OMS_MODULE, setupVp, "beginEditSession", {});
+    expect(begun.type).toBe("SUCCESS_RESULT");
+    const session = await risk.createViewport(
+      OMS_MODULE,
+      begun.data?.sessionTable as string,
+      columns,
+    );
+    await risk.row(session, (r) => r.limitKey === QTY);
+    const edit = (key: string, column: string, data: unknown) =>
+      risk.rpc(OMS_MODULE, session, "editCell", { key, column, data });
+    expect(await edit(QTY, "metric", "X")).toMatchObject({
+      errorMessage: expect.stringMatching(/not editable/),
+    });
+    expect(await edit(QTY, "warnPct", 120)).toMatchObject({
+      errorMessage: expect.stringMatching(/Warn %/),
+    });
+    expect(await edit(QTY, "warnPct", 75)).toMatchObject({
+      type: "SUCCESS_RESULT",
+    });
+    expect(
+      await risk.rpc(OMS_MODULE, session, "addRow", {
+        key: BARC,
+        data: {
+          limitKey: BARC,
+          entityId: "ACC-ASIA-03",
+          metric: "POSITION_NOTIONAL",
+          scope: "PER_RIC",
+          ric: "BARC.L",
+          soft: 3_500_000,
+          warnPct: 80,
+          hardPct: 110,
+        },
+      }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+
+    // no reason given: the session stays open
+    expect(
+      await risk.rpc(OMS_MODULE, session, "endEditSession", { save: true }),
+    ).toMatchObject({
+      type: "ERROR_RESULT",
+      errorMessage: expect.stringMatching(/reason/),
+    });
+    expect(
+      await risk.rpc(OMS_MODULE, setupVp, "setLimitChangeReason", {
+        reason: "ASIA rebalance",
+      }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    const saved = await risk.rpc(OMS_MODULE, session, "endEditSession", {
+      save: true,
+    });
+    expect(saved).toMatchObject({ type: "SUCCESS_RESULT" });
+    const changeSetId = saved.data?.changeSetId as string;
+    await risk.row(
+      setupVp,
+      (r) => r.limitKey === BARC && r.status === "PENDING",
+    );
+    expect(oms.engine.limits.limits.get(QTY)?.warning).toBe(
+      (oms.engine.limits.limits.get(QTY)?.soft ?? 0) * 0.8,
+    );
+
+    // the maker can't approve their own set; another supervisor can
+    expect(
+      await risk.rpc(OMS_MODULE, setupVp, "approveLimitChanges", {
+        changeSetId,
+      }),
+    ).toMatchObject({ type: "ERROR_RESULT" });
+    const samSetup = await sam.createViewport(
+      OMS_MODULE,
+      "limitSetup",
+      columns,
+    );
+    expect(
+      await sam.rpc(OMS_MODULE, samSetup, "approveLimitChanges", {
+        changeSetId,
+        comment: "ok",
+      }),
+    ).toMatchObject({
+      type: "SUCCESS_RESULT",
+      data: { changeSetId, status: "APPROVED" },
+    });
+    await risk.row(setupVp, (r) => r.limitKey === QTY && r.warnPct === 75);
+    expect(oms.engine.limits.limits.get(BARC)?.soft).toBe(3_500_000);
   });
 
   test("createOrder RPC -> exchange fill -> parentOrders, fills, positions rows", async () => {
@@ -886,7 +996,7 @@ describe("OmsModule over the Vuu protocol", () => {
       await alice.rpc(OMS_MODULE, fills, "beginEditSession", {}),
     ).toMatchObject({
       errorMessage:
-        "beginEditSession: only parentOrders supports edit sessions",
+        "beginEditSession: only parentOrders and limitSetup support edit sessions",
     });
 
     expect(

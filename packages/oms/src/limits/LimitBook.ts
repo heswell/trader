@@ -7,6 +7,7 @@ import {
   LimitMetric,
   LimitRule,
   LimitScope,
+  limitKeyOf,
 } from "@heswell/trading-schemas";
 import type { Account } from "../reference/accounts";
 
@@ -47,7 +48,7 @@ export const limitEntities = (accounts: readonly Account[]): LimitEntity[] => {
 
 /** The key of a limit: entity, metric and RIC (or underlying). */
 export const limitKey = (entityId: string, metric: LimitMetric, ric = "") =>
-  ric ? `${entityId}:${metric}:${ric}` : `${entityId}:${metric}`;
+  limitKeyOf(entityId, metric, ric);
 
 /** Warning at 80% of the limit; hard at 100% per order, 110% otherwise. */
 export const limitDefinition = (

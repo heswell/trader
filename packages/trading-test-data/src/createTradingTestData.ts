@@ -66,6 +66,7 @@ import {
   type MetricsTableName,
   MetricsTablePublisher,
 } from "@heswell/trading-metrics/publish";
+import { limitSetupEditHooks } from "./modules/limitSetupEditHooks";
 import { parentOrdersEditHooks } from "./modules/parentOrdersEditHooks";
 import { TradingLocalModule } from "./modules/TradingLocalModule";
 import { visualLinksFor } from "./modules/visualLinks";
@@ -126,6 +127,9 @@ export const OMS_TABLE_NAMES: readonly OmsLocalTableName[] = [
   "limitRequests",
   "killSwitches",
   "limitOverrides",
+  "limitSetup",
+  "limitChangeSets",
+  "limitChanges",
   "positionPrices",
   "orderEntryPrices",
 ];
@@ -263,6 +267,8 @@ const LIMIT_TABLE_NAMES = [
   "limitBreachEvents",
   "limitRequests",
   "killSwitches",
+  "limitSetup",
+  "limitChanges",
 ] as const;
 
 const forEachTable = <T extends string, V>(
@@ -516,6 +522,8 @@ export const createTradingTestData = ({
       }),
     },
   ];
+  // limitSetup sessions add limits with addRow (as OmsRpcHandler).
+  const limitSetupServices = omsServices.filter((s) => s.rpcName !== "addRow");
   // Every OMS table carries an `account` column (as OmsModule on the server).
   const permission: PermissionFunction = (viewport) => {
     const access = omsService.accessFor(viewport.user);
@@ -566,21 +574,28 @@ export const createTradingTestData = ({
     schemas: omsSchemas,
     tables: omsTablesByName,
     services: forEachTable(OMS_TABLE_NAMES, (name) =>
-      isOrderEntryTable(name) ? orderEntryServices : omsServices,
+      isOrderEntryTable(name)
+        ? orderEntryServices
+        : name === "limitSetup"
+          ? limitSetupServices
+          : omsServices,
     ),
     visualLinks: visualLinksFor<OmsLocalTableName>(omsTables, OMS_TABLE_NAMES),
     permissionFunctions: forEachTable(OMS_TABLE_NAMES, (name) =>
       name === "clientBots" || name === "clientBotParams"
         ? simAdminOnly
-        : isLimitTable(name)
-          ? limitRows
-          : isOrderEntryTable(name)
-            ? ownRows
-            : permission,
+        : name === "limitChangeSets"
+          ? () => AllowAllPermissionFilter
+          : isLimitTable(name)
+            ? limitRows
+            : isOrderEntryTable(name)
+              ? ownRows
+              : permission,
     ),
     onCreateDataSource,
     editHooks: {
       parentOrders: parentOrdersEditHooks(omsService, rpc),
+      limitSetup: limitSetupEditHooks(omsService),
     },
   });
 

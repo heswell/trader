@@ -38,7 +38,9 @@ flowchart LR
   any client, so a process crash loses at most work that was never acknowledged.
 - **Snapshots.** A snapshot holds:
   - `exchange`: books, trade seq, phase, gateway state;
-  - `oms`: all rows and the order seq;
+  - `oms`: all rows and the order seq, plus registered state (`OmsEngine.registerState`): limit change sets and,
+    once one has been approved, every limit (see the oms README, Limits). A journal batch carries the whole of
+    each registered state that changed; the latest wins on recovery;
   - the last 2000 gateway `reports`.
 
   Both sides are snapshotted synchronously in one go, so they are mutually consistent. A snapshot covers every

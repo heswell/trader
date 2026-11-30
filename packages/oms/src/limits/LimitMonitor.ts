@@ -119,6 +119,8 @@ export interface LimitMonitorOptions {
   escalateTo: string;
   /** Cancel the working orders of these accounts; returns the orderIds. */
   cancelWorking: (accounts: readonly string[], user: string) => string[];
+  /** A limit's row changed (a temporary increase started or ended). */
+  onLimitChange?: (limitKey: string) => void;
 }
 
 const LEVEL_TEXT: Record<LimitState, string> = {
@@ -642,6 +644,20 @@ export class LimitMonitor {
   #publishLimit(limitKey: string) {
     const row = this.limitRow(limitKey);
     if (row) this.#o.sink.limit?.(row);
+    this.#o.onLimitChange?.(limitKey);
+  }
+
+  /** Who approved the temporary increase in force on a limit. */
+  temporaryApprover(limitKey: string) {
+    for (const request of this.requests.values()) {
+      if (
+        request.limitKey === limitKey &&
+        request.status === LimitRequestStatus.Approved
+      ) {
+        return request.decidedBy;
+      }
+    }
+    return undefined;
   }
 
   // ------------------------------------------------------------ kill switch

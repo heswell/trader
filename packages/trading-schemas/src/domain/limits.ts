@@ -359,3 +359,140 @@ export const decodeLimitCheck = (
     return [];
   }
 };
+
+// ------------------------------------------------------------------ setup
+
+/** The key of a limit: entity, metric and RIC (or underlying). */
+export const limitKeyOf = (entityId: string, metric: string, ric = "") =>
+  ric ? `${entityId}:${metric}:${ric}` : `${entityId}:${metric}`;
+
+/** Where a limit is in the setup (limitSetup.status). */
+export const LimitSetupStatus = Object.freeze({
+  Active: "ACTIVE",
+  /** In a change set waiting for approval: locked until it is decided. */
+  Pending: "PENDING",
+  /** An approved temporary increase is in force: locked until it ends. */
+  Temporary: "TEMPORARY",
+} as const);
+export type LimitSetupStatus = ValueOf<typeof LimitSetupStatus>;
+
+/** What a change set does to a limit. */
+export const LimitChangeAction = Object.freeze({
+  Edit: "EDIT",
+  New: "NEW",
+  Remove: "REMOVE",
+} as const);
+export type LimitChangeAction = ValueOf<typeof LimitChangeAction>;
+
+/** Where a change set is in its life (limitChangeSets.status). */
+export const ChangeSetStatus = Object.freeze({
+  Pending: "PENDING",
+  Approved: "APPROVED",
+  Rejected: "REJECTED",
+  /** Withdrawn by its maker. */
+  Withdrawn: "WITHDRAWN",
+} as const);
+export type ChangeSetStatus = ValueOf<typeof ChangeSetStatus>;
+
+/**
+ * The limitSetup columns an edit session can change on a limit. Warn % and
+ * Hard % are percentages of the limit (soft); the limit stores absolute
+ * values.
+ */
+export const LIMIT_SETUP_EDITABLE_COLUMNS = Object.freeze([
+  "warnPct",
+  "soft",
+  "hardPct",
+  "period",
+  "owner",
+  "effectiveFrom",
+  "effectiveTo",
+] as const);
+export type LimitSetupField = (typeof LIMIT_SETUP_EDITABLE_COLUMNS)[number];
+
+/** Columns a new limit also sets: what it is a limit on. */
+export const LIMIT_SETUP_NEW_COLUMNS = Object.freeze([
+  "limitKey",
+  "entityId",
+  "metric",
+  "scope",
+  "ric",
+  "currency",
+] as const);
+
+export const LIMIT_SETUP_FIELD_LABEL: Readonly<
+  Record<LimitSetupField, string>
+> = Object.freeze({
+  warnPct: "Warn %",
+  soft: "Limit",
+  hardPct: "Hard %",
+  period: "Period",
+  owner: "Owner",
+  effectiveFrom: "Effective from",
+  effectiveTo: "Until",
+});
+
+const pct = (value: number, soft: number) =>
+  soft > 0 ? Math.round((value / soft) * 10_000) / 100 : 0;
+
+/** Warn % and Hard % of a limit: its warning and hard as % of soft. */
+export const limitPercentages = (
+  limit: Pick<LimitDefinition, "warning" | "soft" | "hard">,
+) => ({
+  warnPct: pct(limit.warning, limit.soft),
+  hardPct: pct(limit.hard, limit.soft),
+});
+
+/** Warning and hard from Warn % and Hard % of soft. */
+export const limitLevelsOf = (
+  soft: number,
+  warnPct: number,
+  hardPct: number,
+) => ({
+  warning: (soft * warnPct) / 100,
+  soft,
+  hard: (soft * hardPct) / 100,
+});
+
+/**
+ * Why a setup value is not valid, or undefined: Warn % above 0 and under
+ * 100, the limit above 0, Hard % at least 100 (a per-order limit's hard is
+ * its limit), a known period.
+ */
+export const validateLimitSetupValue = (
+  column: string,
+  value: unknown,
+): string | undefined => {
+  const n = typeof value === "number" ? value : Number(value);
+  switch (column) {
+    case "warnPct":
+      return Number.isFinite(n) && n > 0 && n < 100
+        ? undefined
+        : "Warn % must be over 0 and under 100";
+    case "soft":
+      return Number.isFinite(n) && n > 0
+        ? undefined
+        : "The limit must be over 0";
+    case "hardPct":
+      return Number.isFinite(n) && n >= 100 && n <= 1000
+        ? undefined
+        : "Hard % must be from 100 to 1000";
+    case "period":
+      return (LIMIT_PERIODS as readonly unknown[]).includes(value)
+        ? undefined
+        : `Unknown period ${String(value)}`;
+    case "effectiveFrom":
+    case "effectiveTo":
+      return Number.isFinite(n) && n >= 0 ? undefined : "Not a date";
+    case "metric":
+      return (LIMIT_METRICS as readonly unknown[]).includes(value)
+        ? undefined
+        : `Unknown limit ${String(value)}`;
+    case "scope":
+      return (LIMIT_SCOPES as readonly unknown[]).includes(value)
+        ? undefined
+        : `Unknown scope ${String(value)}`;
+    default:
+      return undefined;
+  }
+};

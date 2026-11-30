@@ -53,6 +53,9 @@ const TABLES: readonly OmsTableName[] = [
   "limitRequests",
   "killSwitches",
   "limitOverrides",
+  "limitSetup",
+  "limitChangeSets",
+  "limitChanges",
 ];
 
 /** Limit tables: rows by entityId, not account. */
@@ -64,7 +67,15 @@ const LIMIT_TABLES: readonly OmsTableName[] = [
   "limitBreachEvents",
   "limitRequests",
   "killSwitches",
+  "limitSetup",
+  "limitChanges",
 ];
+
+/**
+ * Tables every user sees whole: limitChangeSets (a set can span entities;
+ * its changes, in limitChanges, are filtered by entity).
+ */
+const OPEN_TABLES: readonly OmsTableName[] = ["limitChangeSets"];
 
 /** Simulator tables: rows for sim-admin users only (as the EXCHANGE bots). */
 const SIM_ADMIN_TABLES: readonly OmsTableName[] = [
@@ -173,11 +184,13 @@ export const OmsModule = (
   for (const name of TABLES) {
     defs[name].permissionFunction = SIM_ADMIN_TABLES.includes(name)
       ? simAdminPermission
-      : LIMIT_TABLES.includes(name)
-        ? limitsPermission
-        : name === "orderEntry"
-          ? orderEntryPermissionFunction
-          : permissionFunction;
+      : OPEN_TABLES.includes(name)
+        ? () => PermissionFilter(() => true)
+        : LIMIT_TABLES.includes(name)
+          ? limitsPermission
+          : name === "orderEntry"
+            ? orderEntryPermissionFunction
+            : permissionFunction;
     factory = factory.addTable(defs[name], provider(name), serviceFactory);
   }
   if (withJoin) {

@@ -13,7 +13,9 @@ import {
 } from "@heswell/vuu-server";
 import {
   CLIENT_ADMIN_RPC_NAMES,
+  LIMIT_SETUP_EDITABLE_COLUMNS,
   LIMITS_RPC_NAMES,
+  limitSetup,
   OMS_RPC_NAMES,
   ORDER_ENTRY_EDITABLE_COLUMNS,
   ORDER_ENTRY_RPC_NAMES,
@@ -24,9 +26,11 @@ import {
   RejectReason,
   RpcName,
   validateAmend,
+  validateLimitSetupValue,
 } from "@heswell/trading-schemas";
 import type { RpcResult } from "@vuu-ui/vuu-protocol-types";
 import type { OmsService } from "../../engine/OmsService";
+import type { SessionChange } from "../../limits/LimitSetup";
 import type { TradingUser } from "../../permissions/access";
 import { handleClientAdminRpc } from "./clientAdminRpc";
 import { handleLimitsRpc } from "./limitsRpc";
@@ -45,6 +49,15 @@ const error = (errorMessage: string): RpcResult => ({
 
 const isParentOrders = (table: DataTable) =>
   table.tableDef.name === parentOrders.name;
+
+const isLimitSetup = (table: DataTable) =>
+  table.tableDef.name === limitSetup.name;
+
+/** A table row (an array by columnMap) as column -> value. */
+const rowValues = (table: DataTable, row: readonly unknown[]) =>
+  Object.fromEntries(
+    Object.entries(table.columnMap).map(([column, i]) => [column, row[i]]),
+  );
 
 /** orderEntry, or the orderEntryPrices join the ticket edits through. */
 const isOrderEntry = (table: DataTable) =>
@@ -111,13 +124,17 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     rpcName: string,
     params: RpcParams,
   ): RpcResult | Promise<RpcResult> {
+    const table = params.viewport.dataTable;
     if (
       SESSION_RPCS.has(rpcName) &&
-      !isParentOrders(params.viewport.dataTable)
+      !isParentOrders(table) &&
+      !isLimitSetup(table)
     ) {
-      return error(`${rpcName}: only parentOrders supports edit sessions`);
+      return error(
+        `${rpcName}: only parentOrders and limitSetup support edit sessions`,
+      );
     }
-    if (rpcName === "addRow") {
+    if (rpcName === "addRow" && !isLimitSetup(table)) {
       return error("addRow: use createOrder to enter orders");
     }
     return super.processRpcRequest(rpcName, params);
@@ -139,8 +156,13 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
         column,
       );
     }
+    if (!(table instanceof InMemSessionDataTable)) return false;
+    if (isLimitSetup(table)) {
+      return (LIMIT_SETUP_EDITABLE_COLUMNS as readonly string[]).includes(
+        column,
+      );
+    }
     return (
-      table instanceof InMemSessionDataTable &&
       isParentOrders(table) &&
       (EDITABLE_COLUMNS as readonly string[]).includes(column)
     );
@@ -167,6 +189,12 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
         value,
       );
     }
+    if (isLimitSetup(table)) {
+      return (
+        this.oms.limitSetup.lockOf(key) ??
+        validateLimitSetupValue(column, value)
+      );
+    }
     const order = this.oms.engine.getOrder(key);
     const instrument = order && this.oms.gateway.getInstrument(order.ric);
     if (!order || !instrument) return undefined;
@@ -186,8 +214,17 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     ctx: RequestContext,
   ): CanSaveSessionResult {
     const user = ctx.user as TradingUser;
+    if (isLimitSetup(prepared.sourceTable)) {
+      const actor = { user: user.name, access: this.oms.accessFor(user) };
+      const checked = this.oms.limitSetup.prepare(
+        sessionChanges(prepared),
+        actor,
+        this.oms.canSeeLimitEntity(actor),
+      );
+      return checked.ok ? true : `${checked.reason}: ${checked.text}`;
+    }
     if (!isParentOrders(prepared.sourceTable)) {
-      return "endEditSession: only parentOrders supports edit sessions";
+      return "endEditSession: only parentOrders and limitSetup support edit sessions";
     }
     if (!this.oms.accessFor(user).canExecute) {
       return `${RejectReason.PermissionDenied}: ${user.name} may not trade`;
@@ -207,6 +244,20 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
   ): SessionSaveResult {
     const user = ctx?.user as TradingUser | undefined;
     if (!user) return error("endEditSession: save not authorised");
+    if (isLimitSetup(prepared.sourceTable)) {
+      const actor = { user: user.name, access: this.oms.accessFor(user) };
+      const saved = this.oms.limitSetup.save(
+        sessionChanges(prepared),
+        actor,
+        this.oms.canSeeLimitEntity(actor),
+      );
+      if (!saved.ok) return error(`${saved.reason}: ${saved.text}`);
+      this.tableContainer.removeSessionTable(sessionTable.name);
+      return {
+        type: "SUCCESS_RESULT",
+        data: { changeSetId: saved.value.changeSetId },
+      };
+    }
     const errors: string[] = [];
     const results: { orderId: string; action: string; status?: string }[] = [];
     for (const { action, key, cellUpdates } of prepared.changes) {
@@ -232,3 +283,22 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     return { type: "SUCCESS_RESULT", data: { results } };
   }
 }
+
+/**
+ * A limitSetup session's changes, each with its session row's values. An
+ * edited row comes with a blank action and its edits in cellUpdates.
+ */
+const sessionChanges = (prepared: PreparedSessionSave): SessionChange[] =>
+  prepared.changes.flatMap(({ action: a, key, row, cellUpdates }) => {
+    const action =
+      a || (Object.keys(cellUpdates).length > 0 ? "editCell" : undefined);
+    return action
+      ? [
+          {
+            action,
+            key,
+            values: { ...rowValues(prepared.sourceTable, row), ...cellUpdates },
+          },
+        ]
+      : [];
+  });

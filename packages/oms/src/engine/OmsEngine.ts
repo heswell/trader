@@ -275,6 +275,14 @@ export interface OmsState {
   children: ChildOrder[];
   fills: Fill[];
   positions: Position[];
+  /** Registered state (see `OmsEngine.registerState`), by name. */
+  extensions?: Record<string, unknown>;
+}
+
+/** State kept beside the orders: exported, journaled and restored with them. */
+export interface OmsStateExtension {
+  exportState(): unknown;
+  restoreState(state: unknown): void;
 }
 
 /**
@@ -287,6 +295,8 @@ export interface OmsJournalBatch {
   children?: ChildOrder[];
   fills?: Fill[];
   positions?: Position[];
+  /** The whole of each registered state that changed (latest wins). */
+  extensions?: Record<string, unknown>;
 }
 
 export type OmsJournal = (batch: OmsJournalBatch) => void;
@@ -395,6 +405,8 @@ export class OmsEngine {
   #fillListeners = new Set<(fill: Fill) => void>();
   #observers = new Set<OmsSink>();
   #journal: OmsJournal | undefined;
+  #extensions = new Map<string, OmsStateExtension>();
+  #dirtyExtensions = new Set<string>();
   #dirtyParents = new Set<ParentOrder>();
   #dirtyChildren = new Set<ChildOrder>();
   #dirtyPositions = new Set<Position>();
@@ -797,6 +809,20 @@ export class OmsEngine {
     this.#journal = journal;
   }
 
+  /**
+   * Keep `extension`'s state with the orders: in every export, in a journal
+   * batch after each `touchState(name)`, and restored by `restoreState`.
+   */
+  registerState(name: string, extension: OmsStateExtension) {
+    this.#extensions.set(name, extension);
+  }
+
+  /** A registered state changed: journal it with the next batch. */
+  touchState(name: string) {
+    this.#dirtyExtensions.add(name);
+    this.#markDirty();
+  }
+
   #markDirty() {
     if (!this.#journal || this.#flushScheduled) return;
     this.#flushScheduled = true;
@@ -812,11 +838,21 @@ export class OmsEngine {
       this.#dirtyParents.size === 0 &&
       this.#dirtyChildren.size === 0 &&
       this.#dirtyPositions.size === 0 &&
-      this.#newFills.length === 0
+      this.#newFills.length === 0 &&
+      this.#dirtyExtensions.size === 0
     ) {
       return;
     }
     const batch: OmsJournalBatch = { orderSeq: this.#orderSeq };
+    if (this.#dirtyExtensions.size) {
+      batch.extensions = Object.fromEntries(
+        [...this.#dirtyExtensions].flatMap((name) => {
+          const extension = this.#extensions.get(name);
+          return extension ? [[name, extension.exportState()]] : [];
+        }),
+      );
+      this.#dirtyExtensions = new Set();
+    }
     if (this.#dirtyParents.size) batch.parents = [...this.#dirtyParents];
     if (this.#dirtyChildren.size)
       batch.children = [...this.#dirtyChildren].map(childRecord);
@@ -837,6 +873,9 @@ export class OmsEngine {
       children: [...this.children.values()].map(childRecord),
       fills: this.fills,
       positions: [...this.positions.values()],
+      extensions: Object.fromEntries(
+        [...this.#extensions].map(([name, e]) => [name, e.exportState()]),
+      ),
     };
   }
 
@@ -905,6 +944,10 @@ export class OmsEngine {
     for (const parent of this.parents.values()) {
       if (isWaitingStop(parent)) this.#stops.set(parent.orderId, parent);
     }
+    for (const [name, value] of Object.entries(state.extensions ?? {})) {
+      this.#extensions.get(name)?.restoreState(value);
+    }
+    this.#dirtyExtensions.clear();
   }
 
   /**

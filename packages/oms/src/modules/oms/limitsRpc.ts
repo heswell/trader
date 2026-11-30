@@ -34,6 +34,10 @@ const invoke = (
     result(r, ({ requestId, status }) =>
       rpcSuccess(rpcName as "approveLimitRequest", { requestId, status }),
     );
+  const changeSet = (r: LimitResult<{ changeSetId: string; status: string }>) =>
+    result(r, ({ changeSetId, status }) =>
+      rpcSuccess(rpcName as "approveLimitChanges", { changeSetId, status }),
+    );
   switch (rpcName) {
     case RpcName.AcknowledgeBreach: {
       const p = params as RpcRequestParams<"acknowledgeBreach">;
@@ -78,6 +82,50 @@ const invoke = (
         actor.access,
       );
       return result(r, (value) => rpcSuccess(RpcName.CheckLimits, value));
+    }
+    case RpcName.SetLimitChangeReason: {
+      const p = params as RpcRequestParams<"setLimitChangeReason">;
+      const denied = oms.limitSetup.canMake(actor);
+      if (denied) return rpcError(RejectReason.PermissionDenied, denied);
+      oms.limitSetup.stageReason(actor.user, p.reason);
+      return rpcSuccess(RpcName.SetLimitChangeReason, { reason: p.reason });
+    }
+    case RpcName.ApproveLimitChanges: {
+      const p = params as RpcRequestParams<"approveLimitChanges">;
+      const keys = p.limitKeys
+        ?.split(",")
+        .map((k) => k.trim())
+        .filter(Boolean);
+      return changeSet(
+        oms.limitSetup.approve(
+          p.changeSetId,
+          actor,
+          oms.canSeeLimitEntity(actor),
+          p.comment,
+          keys && keys.length > 0 ? keys : undefined,
+        ),
+      );
+    }
+    case RpcName.RejectLimitChanges: {
+      const p = params as RpcRequestParams<"rejectLimitChanges">;
+      return changeSet(
+        oms.limitSetup.reject(
+          p.changeSetId,
+          actor,
+          oms.canSeeLimitEntity(actor),
+          p.comment,
+        ),
+      );
+    }
+    case RpcName.WithdrawLimitChanges: {
+      const p = params as RpcRequestParams<"withdrawLimitChanges">;
+      return changeSet(
+        oms.limitSetup.withdraw(
+          p.changeSetId,
+          actor,
+          oms.canSeeLimitEntity(actor),
+        ),
+      );
     }
     case RpcName.ReleaseKillSwitch: {
       const p = params as RpcRequestParams<"releaseKillSwitch">;

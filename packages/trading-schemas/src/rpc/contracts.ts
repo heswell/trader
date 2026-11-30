@@ -87,6 +87,10 @@ export const RpcName = Object.freeze({
   KillSwitch: "killSwitch",
   ReleaseKillSwitch: "releaseKillSwitch",
   CheckLimits: "checkLimits",
+  SetLimitChangeReason: "setLimitChangeReason",
+  ApproveLimitChanges: "approveLimitChanges",
+  RejectLimitChanges: "rejectLimitChanges",
+  WithdrawLimitChanges: "withdrawLimitChanges",
 } as const);
 export type RpcName = (typeof RpcName)[keyof typeof RpcName];
 
@@ -158,6 +162,10 @@ export const LIMITS_RPC_NAMES = Object.freeze([
   RpcName.KillSwitch,
   RpcName.ReleaseKillSwitch,
   RpcName.CheckLimits,
+  RpcName.SetLimitChangeReason,
+  RpcName.ApproveLimitChanges,
+  RpcName.RejectLimitChanges,
+  RpcName.WithdrawLimitChanges,
 ] as const);
 
 const id = string({ maxLength: 64 });
@@ -631,6 +639,43 @@ export interface CheckLimitsResponse {
   lines: LimitCheckLine[];
 }
 
+/**
+ * The reason for the caller's next limit setup save: sent just before
+ * endEditSession saves a session on limitSetup, which becomes a change set
+ * with this reason.
+ */
+export const setLimitChangeReasonParams = object({
+  reason: string({ minLength: 1, maxLength: 500 }),
+});
+export type SetLimitChangeReasonRequest = Infer<
+  typeof setLimitChangeReasonParams
+>;
+
+/**
+ * Approve a change set (a supervisor other than its maker). `limitKeys`
+ * (comma separated) approves only those changes; the rest are dropped.
+ */
+export const approveLimitChangesParams = object({
+  changeSetId: id,
+  comment: optional(comment),
+  limitKeys: optional(string({ minLength: 0, maxLength: 8000 })),
+});
+export type ApproveLimitChangesRequest = Infer<
+  typeof approveLimitChangesParams
+>;
+
+/** Reject (a checker) or withdraw (its maker) a change set. */
+export const limitChangesActionParams = object({
+  changeSetId: id,
+  comment: optional(comment),
+});
+export type LimitChangesActionRequest = Infer<typeof limitChangesActionParams>;
+
+export interface LimitChangesResponse {
+  changeSetId: string;
+  status: string;
+}
+
 export interface KillSwitchResponse {
   entityId: string;
   active: boolean;
@@ -843,6 +888,10 @@ export interface RpcContracts {
   killSwitch: [KillSwitchRequest, KillSwitchResponse];
   releaseKillSwitch: [ReleaseKillSwitchRequest, KillSwitchResponse];
   checkLimits: [CheckLimitsRequest, CheckLimitsResponse];
+  setLimitChangeReason: [SetLimitChangeReasonRequest, { reason: string }];
+  approveLimitChanges: [ApproveLimitChangesRequest, LimitChangesResponse];
+  rejectLimitChanges: [LimitChangesActionRequest, LimitChangesResponse];
+  withdrawLimitChanges: [LimitChangesActionRequest, LimitChangesResponse];
 }
 export type RpcRequestParams<N extends RpcName> = RpcContracts[N][0];
 export type RpcResponseData<N extends RpcName> = RpcContracts[N][1];
@@ -957,6 +1006,10 @@ const validators = {
   killSwitch: killSwitchParams,
   releaseKillSwitch: releaseKillSwitchParams,
   checkLimits: checkLimitsParams,
+  setLimitChangeReason: setLimitChangeReasonParams,
+  approveLimitChanges: approveLimitChangesParams,
+  rejectLimitChanges: limitChangesActionParams,
+  withdrawLimitChanges: limitChangesActionParams,
 } as const;
 
 /**

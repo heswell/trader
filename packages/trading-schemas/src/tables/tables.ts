@@ -1554,6 +1554,166 @@ export const killSwitches = defineTable({
   ],
 });
 
+/**
+ * The limit setup grid, and the source of its edit sessions: one row per
+ * limit (as set on its entity), plus limits a change set adds. A row in a
+ * pending change set shows the values it proposes, with the ones in force in
+ * the was* columns; a temporary increase shows the raised limit. Pending and
+ * temporary rows are locked. Saving an edit session makes a change set; the
+ * limits in force only change when it is approved.
+ */
+export const limitSetup = defineTable({
+  module: OMS_MODULE,
+  name: "limitSetup",
+  keyField: "limitKey",
+  description:
+    "Limit setup: each limit with Warn % and Hard %, its status, and the change set it is pending in.",
+  columns: [
+    { name: "limitKey", dataType: "string" },
+    { name: "entityId", dataType: "string" },
+    { name: "entityType", dataType: "string", description: "LimitEntityType" },
+    {
+      name: "parentId",
+      dataType: "string",
+      description: "The entity above, for the setup's entity path.",
+    },
+    { name: "metric", dataType: "string", description: "LimitMetric" },
+    { name: "scope", dataType: "string", description: "LimitScope" },
+    {
+      name: "ric",
+      dataType: "string",
+      description:
+        "PER_RIC / UNDERLYING: one RIC or underlying, blank for each.",
+    },
+    { name: "period", dataType: "string", description: "LimitPeriod" },
+    {
+      name: "warnPct",
+      dataType: "double",
+      description: "Warning as a % of the limit.",
+    },
+    { name: "soft", dataType: "double", description: "The limit." },
+    {
+      name: "hardPct",
+      dataType: "double",
+      description: "Hard as a % of the limit.",
+    },
+    { name: "warning", dataType: "double" },
+    { name: "hard", dataType: "double", description: "Hard at." },
+    { name: "currency", dataType: "string" },
+    { name: "effectiveFrom", dataType: "epochtimestamp" },
+    { name: "effectiveTo", dataType: "epochtimestamp" },
+    { name: "owner", dataType: "string" },
+    { name: "status", dataType: "string", description: "LimitSetupStatus" },
+    {
+      name: "changeSetId",
+      dataType: "string",
+      description:
+        "The pending change set the row is locked in; blank if none.",
+    },
+    {
+      name: "pendingAction",
+      dataType: "string",
+      description: "LimitChangeAction of the pending change; blank if none.",
+    },
+    {
+      name: "wasWarnPct",
+      dataType: "double",
+      description: "Warn % in force, when a pending change alters it; else 0.",
+    },
+    {
+      name: "wasSoft",
+      dataType: "double",
+      description:
+        "The limit in force, when a pending change or a temporary increase alters it; else 0.",
+    },
+    {
+      name: "wasHardPct",
+      dataType: "double",
+      description: "Hard % in force, when a pending change alters it; else 0.",
+    },
+    {
+      name: "temporaryUntil",
+      dataType: "epochtimestamp",
+      description: "A temporary increase is in force until then; 0 = none.",
+    },
+    {
+      name: "note",
+      dataType: "string",
+      description:
+        "Why the row is locked: its change set, or who approved the increase.",
+    },
+  ],
+});
+
+/** Limit change sets: one saved edit session, for maker-checker approval. */
+export const limitChangeSets = defineTable({
+  module: OMS_MODULE,
+  name: "limitChangeSets",
+  keyField: "changeSetId",
+  description:
+    "Limit change sets: the changes of one saved setup session, applied together once a supervisor other than the maker approves them.",
+  columns: [
+    {
+      name: "changeSetId",
+      dataType: "string",
+      description: 'Its number, as text (set #12 is "12").',
+    },
+    { name: "maker", dataType: "string" },
+    { name: "createdAt", dataType: "epochtimestamp" },
+    { name: "reason", dataType: "string" },
+    { name: "status", dataType: "string", description: "ChangeSetStatus" },
+    { name: "changes", dataType: "int", description: "Limits it changes." },
+    {
+      name: "entities",
+      dataType: "string",
+      description: "The entities it changes, comma separated.",
+    },
+    { name: "checker", dataType: "string" },
+    { name: "decidedAt", dataType: "epochtimestamp" },
+    { name: "comment", dataType: "string" },
+  ],
+});
+
+/** What each change set changes: one row per limit and field. */
+export const limitChanges = defineTable({
+  module: OMS_MODULE,
+  name: "limitChanges",
+  keyField: "changeId",
+  description:
+    "The changes in each limit change set: one row per limit and field, with its value before and after.",
+  columns: [
+    {
+      name: "changeId",
+      dataType: "string",
+      description: "<changeSetId>:<limitKey>:<field>",
+    },
+    { name: "changeSetId", dataType: "string" },
+    { name: "limitKey", dataType: "string" },
+    { name: "entityId", dataType: "string" },
+    { name: "metric", dataType: "string", description: "LimitMetric" },
+    { name: "scope", dataType: "string", description: "LimitScope" },
+    { name: "ric", dataType: "string" },
+    { name: "action", dataType: "string", description: "LimitChangeAction" },
+    {
+      name: "field",
+      dataType: "string",
+      description:
+        "The limitSetup column changed (LIMIT_SETUP_EDITABLE_COLUMNS).",
+    },
+    {
+      name: "was",
+      dataType: "string",
+      description: "The value before (numbers as text); blank for a new limit.",
+    },
+    {
+      name: "now",
+      dataType: "string",
+      description: "The value after (numbers as text); blank for a removal.",
+    },
+    { name: "effectiveFrom", dataType: "epochtimestamp" },
+  ],
+});
+
 /** Orders sent over a limit (a soft breach) with a reason: one row per limit. */
 export const limitOverrides = defineTable({
   module: OMS_MODULE,
@@ -1947,6 +2107,9 @@ export const omsTables = {
   limitRequests,
   killSwitches,
   limitOverrides,
+  limitSetup,
+  limitChangeSets,
+  limitChanges,
 } as const;
 export const tradingTables = { ...exchangeTables, ...omsTables } as const;
 export const tradingJoins = {

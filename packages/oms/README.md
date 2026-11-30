@@ -38,7 +38,8 @@ const oms = createOms(sim.gateway, {
 
 These are the `trading-schemas` OMS tables: `accounts`, `parentOrders`, `childOrders`, `fills`, `positions`, `pnlHistory`,
 `accountPnlHistory`, `clientBots`, `clientBotParams`, `limitEntities`, `limits`, `limitUtilisation`, `limitBreaches`,
-`limitBreachEvents`, `limitRequests`, `killSwitches`, plus the
+`limitBreachEvents`, `limitRequests`, `killSwitches`, `limitOverrides`, `limitSetup`, `limitChangeSets`,
+`limitChanges`, plus the
 `positionPrices` join (positions ⟕ EXCHANGE prices).
 EXCHANGE must be registered first.
 
@@ -79,7 +80,8 @@ EXCHANGE must be registered first.
 - `limitEntities` (`entityId`), `limits` (`limitKey`), `limitUtilisation` (`limitKey`), `limitBreaches` (`breachId`),
   `limitBreachEvents` (`eventId`), `limitRequests` (`requestId`) and `killSwitches` (`entityId`) are the trading limits. See
   [Limits](#limits). Rows are filtered by `entityId`: a user sees the entities of the accounts they can see and every
-  entity above them (their desk and the Firm).
+  entity above them (their desk and the Firm). `limitSetup` (`limitKey`) and `limitChanges` (`changeId`) are filtered
+  the same way; `limitChangeSets` (`changeSetId`) is open to every user, since a set can span entities.
 
 ## Limits
 
@@ -102,12 +104,30 @@ accounts (`src/limits/LimitBook.ts`). Metrics, scopes, periods and states are in
 - **Totals** for gross position notional, order rate and daily loss: each of the account, its desk and the Firm that
   sets one is checked against the total of the accounts below it.
 - Gross position notional, net delta and daily loss are **cap** metrics: an entity's value should not be above its
-  parent's (`LimitBook.capViolations`). Nothing enforces it until limits can be edited.
+  parent's (`LimitBook.capViolations`). Limit setup does not enforce it yet (the Tree view, phase 5, will).
 - `limitUtilisation` is recomputed on every mark: per order the largest order today, per RIC or underlying the worst
   one (named in `worst`), otherwise the entity's total; with `headroom`, `utilisation` (1 = at the limit) and `state`
   (`OK`, `WARNING`, `SOFT_BREACH`, `HARD_BREACH`). Daily loss is minus the positions' total P&L since the OMS started:
   there is no daily reset yet. Daily loss is not checked pre-trade.
-- Limits are not persisted: they come back from the accounts and `oms.limits` on a restart.
+- Limits come from the accounts and `oms.limits` until a change set is approved. From then on every limit is
+  persisted with the OMS state (see below) and restored from it, so later changes to `oms.limits` no longer apply.
+
+**Limit setup** (`src/limits/LimitSetup.ts`) changes limits with maker-checker approval:
+
+- `limitSetup` has one row per limit, with Warn % and Hard % (warning and hard as a % of the limit), its `status`
+  (`ACTIVE`, `PENDING` in a change set, `TEMPORARY` while an increase is in force) and a `note`. A pending row shows
+  the values its change set proposes, and the ones in force in `wasWarnPct` / `wasSoft` / `wasHardPct`.
+- An edit session on `limitSetup` (`beginEditSession`) edits `warnPct`, `soft`, `hardPct`, `period`, `owner`,
+  `effectiveFrom` and `effectiveTo`; `addRow` adds a limit (key `<entityId>:<metric>[:<ric>]`); `deleteRow` removes one.
+  Pending and temporary rows refuse edits.
+- Saving (`endEditSession` with `save`) needs a `trading-supervisor` and a reason, sent first with
+  `setLimitChangeReason`. It does not change the limits: it makes a change set in `limitChangeSets` (its changes, one
+  row per limit and field, in `limitChanges`) and locks its rows.
+- A supervisor other than the maker approves it (`approveLimitChanges`, optionally only some `limitKeys`; the others
+  are dropped) and it applies at once, or rejects it (`rejectLimitChanges`). The maker can withdraw it
+  (`withdrawLimitChanges`). Either way its rows unlock.
+- Change sets and, once one has been approved, every limit are kept with the OMS state
+  (`OmsEngine.registerState`): in snapshots and journal batches, restored on a restart.
 
 `LimitMonitor` (`src/limits/LimitMonitor.ts`) follows each utilisation update:
 
@@ -131,6 +151,9 @@ accounts (`src/limits/LimitBook.ts`). Metrics, scopes, periods and states are in
 | `killSwitch` | An account: `trading-execute` on it or a supervisor. A desk or the Firm: a supervisor |
 | `releaseKillSwitch` | A `trading-supervisor` |
 | `checkLimits` | Anyone who can see the account |
+| `setLimitChangeReason` | A `trading-supervisor` (the maker) |
+| `approveLimitChanges`, `rejectLimitChanges` | A `trading-supervisor`, not the maker, who can see every entity in the set |
+| `withdrawLimitChanges` | The maker |
 
 In `auto` mode the unrestricted dev user (no roles, owns no accounts) counts as a supervisor.
 
@@ -500,7 +523,8 @@ periodically and on shutdown. `createTradingPersistence` (`@heswell/oms/persiste
 | flow | 3 | Deterministic background flow |
 | notifications | 5 | `OmsNotifier`: one reject row, one stop-triggered toast, risk warn / breach / hysteresis, unknown accounts, `engine.observe`. |
 | stops | 9 | Stop orders against a real exchange-sim: wait and trigger (STOP → MARKET, STOP_LIMIT → LIMIT), entry rejects, amend / cancel while waiting, a rejected child, DAY expiry at end of day / close, restart, cascades. |
-| OmsModule | 16 | Over WebSocket against a real `VuuServer` with EXCHANGE + OMS: RPC → fill → rows, the join, amend/cancel, rejects, permission filtering, the edit session (amend / cancel, stale rows, edit validation, hidden rows and other sessions, strict mode), a reject reaching the owner's `notifications` with `topic=orders`. |
+| OmsModule | 17 | Over WebSocket against a real `VuuServer` with EXCHANGE + OMS: RPC → fill → rows, the join, amend/cancel, rejects, permission filtering, the edit session (amend / cancel, stale rows, edit validation, hidden rows and other sessions, strict mode), a limit setup session saved as a change set and approved, a reject reaching the owner's `notifications` with `topic=orders`. |
+| limitSetup | 12 | Limit setup rows, saving a session as a change set (reason, supervisor, locks, validation), approval by another supervisor (edits, new and removed limits, some changes only), reject and withdraw, persisted with the OMS state. |
 | session | 3 | Exchange trading session: DAY expiry at the close, `MARKET_CLOSED`, `endOfDay`. |
 | persistence | 16 | Restart from memory / file stores (graceful and crash), fill replay from exec reports, idempotence, reconcile (lost requests, orphans), DAY expiry while down, session / admin state, compaction, `kill -9` of a child process, config, reset. See [docs/persistence.md](../../docs/persistence.md#tests). |
 | persistenceServer | 1 | A real `VuuServer` on a file store: order and partial fill over WebSocket, stop, a new server recovers the rows, and the order then fills. |
