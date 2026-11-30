@@ -3,6 +3,7 @@ import {
   getCurrentUser,
   type PermissionFunction,
   type RpcService,
+  type SessionTableDef,
   type Table,
   VuuModule,
   type VuuModuleUser,
@@ -24,6 +25,10 @@ export interface TradingLocalModuleConfig<T extends string> {
    * server): no direct source edits and no editable session columns.
    */
   editHooks?: Partial<Record<T, EditHooks>>;
+  /** Tables that createSessionTable can make edit and import sessions for. */
+  editableTables?: readonly T[];
+  /** Blueprints for createSessionTable, by name (`<type>-<source table>`). */
+  sessionTableDefs?: Record<string, SessionTableDef>;
 }
 
 /**
@@ -38,6 +43,8 @@ export class TradingLocalModule<T extends string> extends VuuModule<T> {
   protected services: Record<T, RpcService[] | undefined>;
   protected visualLinks: Record<T, VuuLink[] | undefined>;
   protected editHooks: Partial<Record<T, EditHooks>>;
+  protected editableTables?: readonly T[];
+  protected sessionTableDefs?: Record<string, SessionTableDef>;
   #config: TradingLocalModuleConfig<T>;
 
   constructor(config: TradingLocalModuleConfig<T>) {
@@ -49,6 +56,8 @@ export class TradingLocalModule<T extends string> extends VuuModule<T> {
     this.visualLinks = config.visualLinks;
     this.permissionFunctions = config.permissionFunctions;
     this.editHooks = config.editHooks ?? {};
+    this.editableTables = config.editableTables;
+    this.sessionTableDefs = config.sessionTableDefs;
   }
 
   protected beforeCreateDataSource(tableName: T) {

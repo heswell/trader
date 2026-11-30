@@ -14,6 +14,7 @@ import {
   positionPrices,
 } from "@heswell/trading-schemas";
 import {
+  createOmsSessionTableDefs,
   createOmsTableDefs,
   toServerJoinFactory,
 } from "@heswell/trading-schemas/server";
@@ -201,6 +202,11 @@ export const OmsModule = (
             ? orderEntryPermissionFunction
             : permissionFunction;
     factory = factory.addTable(defs[name], provider(name), serviceFactory);
+  }
+  // Copied rows have already been through the source viewport's permission
+  // filter, so the session tables need none.
+  for (const def of createOmsSessionTableDefs()) {
+    factory = factory.addSessionTable(def, undefined, serviceFactory);
   }
   if (withJoin) {
     factory = factory

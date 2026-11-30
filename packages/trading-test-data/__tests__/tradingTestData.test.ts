@@ -42,6 +42,15 @@ const openSession = async (ds: ModuleDataSource) => {
   await session.subscribe({ range: RANGE }, () => undefined);
   return session;
 };
+/** An edit session on a createSessionTable table, as vuu-ui opens them. */
+const openTableSession = async (ds: ModuleDataSource) => {
+  const session = (await ds.createSessionDataSource?.("All", "edit")) as
+    | ModuleDataSource
+    | undefined;
+  if (!session) throw Error("no edit session");
+  await session.subscribe({ range: RANGE }, () => undefined);
+  return session;
+};
 /** A resting ACC-US-01 limit buy, 5% below the bid. */
 const restingOrder = () => {
   td.advance(500);
@@ -462,7 +471,7 @@ describe("OMS rpc", () => {
     });
     const ds = createDs(td.oms, "limitSetup");
     await ds.subscribe({ range: RANGE }, () => undefined);
-    const session = await openSession(ds);
+    const session = await openTableSession(ds);
     expect(await session.editCell?.(QTY, "metric", "X")).toMatchObject({
       type: "ERROR_RESULT",
     });
@@ -515,7 +524,7 @@ describe("OMS rpc", () => {
     );
     const ds = createDs(td.oms, "limitTemplateLimits");
     await ds.subscribe({ range: RANGE }, () => undefined);
-    const session = await openSession(ds);
+    const session = await openTableSession(ds);
     const KEY = "local-desk:DAILY_LOSS";
     expect(
       await session.addRow?.({

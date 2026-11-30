@@ -64,7 +64,7 @@ the same user.
   Ctrl+Enter approves. The maker can only withdraw.
 
 `withSessionAddRowKey(dataSource)` makes the session data sources of `dataSource` answer the key of a row they add.
-vuu's `EditSession` needs that key to track a new row, and vuu-data-engine-local 4.3.0 leaves it out. The setup
+vuu's `EditSession` needs that key to track a new row, and vuu-data-engine-local 5.0.0 leaves it out. The setup
 renderers (`registerLimitSetupRenderers()`) are `trading.limit-setup-value`, `-status`, `-unit`, `-effective`,
 `-scope` and `-period`, plus the `trading.limit-setup-locked` row class generator.
 

@@ -383,7 +383,7 @@ withRpcTimeout<T>(promise: Promise<T>, rpcName: RpcName, timeoutMs = DEFAULT_RPC
 
 vuu's EditSession only tracks an added row (New tag, Undo, the change
 count) when addRow answers with its key. vuu-server does
-(`{ key }`); vuu-data-engine-local 4.3.0 answers `data: undefined`. Makes
+(`{ key }`); vuu-data-engine-local 5.0.0 answers `data: undefined`. Makes
 the session data sources of `dataSource` answer the key of the row they
 added, taken from its key column, when the engine leaves it out. Remove
 once engine-local returns the key.

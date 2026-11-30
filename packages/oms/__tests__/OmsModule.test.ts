@@ -285,7 +285,11 @@ describe("OmsModule over the Vuu protocol", () => {
     const BARC = "ACC-ASIA-03:POSITION_NOTIONAL:BARC.L";
     await risk.row(setupVp, (r) => r.limitKey === QTY && r.warnPct === 80);
 
-    const begun = await risk.rpc(OMS_MODULE, setupVp, "beginEditSession", {});
+    // as vuu-ui's createSessionDataSource
+    const begun = await risk.rpc(OMS_MODULE, setupVp, "createSessionTable", {
+      copyOption: "All",
+      sessionType: "edit",
+    });
     expect(begun.type).toBe("SUCCESS_RESULT");
     const session = await risk.createViewport(
       OMS_MODULE,
@@ -398,12 +402,17 @@ describe("OmsModule over the Vuu protocol", () => {
     ) => {
       const begun = await client.rpc(OMS_MODULE, vp, "createSessionTable", {
         copyOption,
+        sessionType: copyOption === "Empty" ? "import" : "edit",
       });
       expect(begun.type).toBe("SUCCESS_RESULT");
       return client.createViewport(
         OMS_MODULE,
         begun.data?.sessionTable as string,
-        [...columns, "vuuRowNum", "vuuMsg"],
+        [
+          ...columns,
+          ...(copyOption === "Empty" ? ["vuuRowNum"] : []),
+          "vuuMsg",
+        ],
       );
     };
     const KEY = "server-desk:ORDER_QTY";

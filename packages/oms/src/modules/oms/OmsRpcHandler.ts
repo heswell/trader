@@ -1,7 +1,6 @@
 import {
   type CanSaveSessionResult,
   type CellEdit,
-  type Column,
   CreateSessionTableRpcHandler,
   type DataTable,
   InMemSessionDataTable,
@@ -50,14 +49,23 @@ const error = (errorMessage: string): RpcResult => ({
   errorMessage,
 });
 
+/**
+ * The table's name, or its source table's for a session table. A
+ * createSessionTable session has its blueprint's name (`edit-limitSetup`),
+ * a beginEditSession one its source table's.
+ */
+const sourceName = (table: DataTable) =>
+  (table instanceof InMemSessionDataTable ? table.sourceTable : table).tableDef
+    .name;
+
 const isParentOrders = (table: DataTable) =>
-  table.tableDef.name === parentOrders.name;
+  sourceName(table) === parentOrders.name;
 
 const isLimitSetup = (table: DataTable) =>
-  table.tableDef.name === limitSetup.name;
+  sourceName(table) === limitSetup.name;
 
 const isTemplateLimits = (table: DataTable) =>
-  table.tableDef.name === limitTemplateLimits.name;
+  sourceName(table) === limitTemplateLimits.name;
 
 const SESSION_TABLES =
   "only parentOrders, limitSetup and limitTemplateLimits support edit sessions";
@@ -119,13 +127,6 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
         handleClientAdminRpc(oms, rpcName, namedParams, ctx.user),
       );
     }
-  }
-
-  /** vuu's CSV upload numbers the rows it adds to an import session. */
-  protected getSessionTableCustomColumns(sourceTable: DataTable): Column[] {
-    if (!isTemplateLimits(sourceTable)) return [];
-    const index = sourceTable.tableDef.columns.length;
-    return [{ name: "vuuRowNum", dataType: "int", index }];
   }
 
   protected getStaleColumns(

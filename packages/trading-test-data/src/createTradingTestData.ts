@@ -34,11 +34,13 @@ import {
   EXCHANGE_QUERY_RPC_NAMES,
   EXCHANGE_MODULE,
   exchangeTables,
+  hasSessionTable,
   instrumentPrices,
   METRICS_MODULE,
   metricsModuleTables,
   OMS_MODULE,
   OMS_RPC_NAMES,
+  omsSessionTables,
   omsTables,
   ORDER_ENTRY_RPC_NAMES,
   orderEntryPrices,
@@ -52,6 +54,7 @@ import {
   AllowAllPermissionFilter,
   createJoinTable,
   createLocalEngine,
+  type EditHooks,
   getCurrentUser,
   type LocalEngine,
   PermissionFilter,
@@ -575,6 +578,11 @@ export const createTradingTestData = ({
     );
   const isLimitTable = (name: OmsLocalTableName) =>
     (LIMIT_TABLE_NAMES as readonly string[]).includes(name);
+  const omsEditHooks: Partial<Record<OmsLocalTableName, EditHooks>> = {
+    parentOrders: parentOrdersEditHooks(omsService, rpc),
+    limitSetup: limitSetupEditHooks(omsService),
+    limitTemplateLimits: limitTemplateEditHooks(omsService),
+  };
   const oms: TradingLocalModule<OmsLocalTableName> = new TradingLocalModule({
     name: OMS_MODULE,
     schemas: omsSchemas,
@@ -601,11 +609,24 @@ export const createTradingTestData = ({
               : permission,
     ),
     onCreateDataSource,
-    editHooks: {
-      parentOrders: parentOrdersEditHooks(omsService, rpc),
-      limitSetup: limitSetupEditHooks(omsService),
-      limitTemplateLimits: limitTemplateEditHooks(omsService),
-    },
+    // beginEditSession uses the source table's hooks and services,
+    // createSessionTable its blueprint's
+    editHooks: omsEditHooks,
+    editableTables: OMS_TABLE_NAMES.filter(hasSessionTable),
+    sessionTableDefs: Object.fromEntries(
+      omsSessionTables.map(({ name, keyField, columns, sourceTable }) => [
+        name,
+        {
+          key: keyField,
+          columns: columns.map((c) => ({
+            name: c.name,
+            serverDataType: c.dataType,
+          })),
+          services: limitSetupServices,
+          editHooks: omsEditHooks[sourceTable.name as OmsLocalTableName],
+        },
+      ]),
+    ),
   });
 
   // ------------------------------------------------------------ METRICS

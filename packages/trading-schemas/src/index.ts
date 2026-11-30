@@ -10,6 +10,7 @@ export * from "./domain/orderEntryRules";
 export * from "./domain/limits";
 export * from "./tables/tableDefinition";
 export * from "./tables/tables";
+export * from "./tables/sessionTables";
 export * from "./tables/metrics";
 export * from "./tables/keys";
 export * from "./tables/schemaAdapter";
