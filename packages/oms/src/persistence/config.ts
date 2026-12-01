@@ -1,5 +1,6 @@
 import type { StoreKind } from "@heswell/trading-persistence";
 import type { ConfigSource } from "../config";
+import type { RetentionPolicy } from "./retention";
 
 /**
  * Persistence configuration: `persistence.<key>` in application.conf or a
@@ -23,6 +24,12 @@ export interface PersistenceConfig {
   reset: number;
   /** 1 = expire live exchange orders that no OMS order owns after a restore. */
   cancelOrphans: number;
+  /** Keep users' finished orders this many days, then archive them; 0 = always. */
+  keepUserOrdersDays: number;
+  /** Keep the simulated clients' finished orders this many minutes; 0 = always. */
+  keepSimOrdersMinutes: number;
+  /** Keep at most this many finished orders (simulated go first); 0 = no limit. */
+  keepFinishedOrders: number;
 }
 
 export const DEFAULT_PERSISTENCE_CONFIG: Readonly<PersistenceConfig> =
@@ -34,6 +41,9 @@ export const DEFAULT_PERSISTENCE_CONFIG: Readonly<PersistenceConfig> =
     snapshotEveryEntries: 50_000,
     reset: 0,
     cancelOrphans: 1,
+    keepUserOrdersDays: 0,
+    keepSimOrdersMinutes: 0,
+    keepFinishedOrders: 0,
   });
 
 const STORES: readonly StoreKind[] = ["memory", "file", "sqlite"];
@@ -50,7 +60,13 @@ export const validatePersistenceConfig = (config: PersistenceConfig) => {
   if (config.store !== "memory" && config.dir.trim() === "") {
     throw Error("persistence.dir is required for a file / sqlite store");
   }
-  for (const key of ["snapshotIntervalMs", "snapshotEveryEntries"] as const) {
+  for (const key of [
+    "snapshotIntervalMs",
+    "snapshotEveryEntries",
+    "keepUserOrdersDays",
+    "keepSimOrdersMinutes",
+    "keepFinishedOrders",
+  ] as const) {
     if (!(config[key] >= 0)) throw Error(`persistence.${key} must be >= 0`);
   }
   return config;
@@ -97,3 +113,17 @@ export const loadPersistenceConfig = (
     ...overrides,
   });
 };
+
+/** The configured retention policy; undefined = keep everything. */
+export const retentionPolicy = ({
+  keepFinishedOrders,
+  keepSimOrdersMinutes,
+  keepUserOrdersDays,
+}: PersistenceConfig): RetentionPolicy | undefined =>
+  keepFinishedOrders > 0 || keepSimOrdersMinutes > 0 || keepUserOrdersDays > 0
+    ? {
+        userOrdersMs: keepUserOrdersDays * 86_400_000,
+        simOrdersMs: keepSimOrdersMinutes * 60_000,
+        maxFinishedOrders: keepFinishedOrders,
+      }
+    : undefined;

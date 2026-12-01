@@ -226,6 +226,15 @@ export interface OmsSink {
   fill?(row: Fill): void;
   position?(row: Position): void;
   limitOverride?(row: LimitOverrideRow): void;
+  /** Finished orders and fills are no longer kept (see removeFinished). */
+  removed?(keys: RemovedKeys): void;
+}
+
+/** Keys of rows removed from the engine. */
+export interface RemovedKeys {
+  parentOrders: string[];
+  childOrders: string[];
+  fills: string[];
 }
 
 /** A row of the limitOverrides table: one limit an order was sent over. */
@@ -466,6 +475,10 @@ export class OmsEngine {
       fill: (row) => {
         sink.fill?.(row);
         for (const o of observers) o.fill?.(row);
+      },
+      removed: (keys) => {
+        sink.removed?.(keys);
+        for (const o of observers) o.removed?.(keys);
       },
       limitOverride: (row) => sink.limitOverride?.(row),
       position: (row) => {
@@ -877,6 +890,53 @@ export class OmsEngine {
         [...this.#extensions].map(([name, e]) => [name, e.exportState()]),
       ),
     };
+  }
+
+  /**
+   * Drop finished orders (with all their children) and fills, chosen by
+   * `selectExpired`. Positions stay as they are: they don't depend on fills.
+   * A dropped order's clOrdId can be used again. Not journaled: until the
+   * next snapshot a restart brings the rows back, to be removed again.
+   */
+  removeFinished(rows: {
+    parents: readonly ParentOrder[];
+    children: readonly ChildOrder[];
+    fills: readonly Fill[];
+  }) {
+    for (const { orderId, trader, clOrdId, state } of rows.parents) {
+      if (!isTerminalStatus(state.status))
+        throw Error(`${orderId} is ${state.status}: not finished`);
+      this.parents.delete(orderId);
+      this.#childrenByParent.delete(orderId);
+      if (clOrdId) {
+        const used = this.#clOrdIdsByTrader.get(trader);
+        used?.delete(clOrdId);
+        if (used?.size === 0) this.#clOrdIdsByTrader.delete(trader);
+      }
+    }
+    for (const child of rows.children) {
+      this.children.delete(child.orderId);
+      this.#byClOrdId.delete(child.orderId);
+      for (let k = 1; k <= child.requestSeq; k++) {
+        this.#byClOrdId.delete(`${child.orderId}.r${k}`);
+        this.#byClOrdId.delete(`${child.orderId}.c${k}`);
+      }
+      if (child.exchangeOrderId)
+        this.#byExchangeId.delete(child.exchangeOrderId);
+    }
+    const fills = new Set(rows.fills);
+    if (fills.size) {
+      let n = 0;
+      for (const fill of this.fills) {
+        if (!fills.has(fill)) this.fills[n++] = fill;
+      }
+      this.fills.length = n;
+    }
+    this.#sink.removed?.({
+      parentOrders: rows.parents.map((p) => p.orderId),
+      childOrders: rows.children.map((c) => c.orderId),
+      fills: rows.fills.map((f) => f.execId),
+    });
   }
 
   /**

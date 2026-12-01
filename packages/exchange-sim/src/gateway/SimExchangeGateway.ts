@@ -121,6 +121,27 @@ export class SimExchangeGateway implements ExchangeGateway, FillSink {
     }
   }
 
+  /**
+   * Forget finished orders whose owner no longer keeps them, so neither the
+   * orders nor the duplicate check grow for ever. The owner must not reuse
+   * their clOrdIds. Live orders stay.
+   */
+  forget(
+    orders: Iterable<{
+      account: string;
+      clOrdId: string;
+      exchangeOrderId?: string;
+    }>,
+  ) {
+    for (const { account, clOrdId, exchangeOrderId } of orders) {
+      if (exchangeOrderId) {
+        if (this.#orders.get(exchangeOrderId)?.live) continue;
+        this.#orders.delete(exchangeOrderId);
+      }
+      this.#clOrdIds.delete(`${account}\u0000${clOrdId}`);
+    }
+  }
+
   exportState(): GatewayState {
     const orders: GatewayState["orders"] = [];
     for (const state of this.#orders.values()) {

@@ -8,7 +8,7 @@ import {
   type TableDefinition,
   toRowArray,
 } from "@heswell/trading-schemas";
-import type { OmsSink } from "../../engine/OmsEngine";
+import type { OmsSink, RemovedKeys } from "../../engine/OmsEngine";
 import type {
   AccountPnlHistoryRow,
   PnlHistoryRow,
@@ -140,6 +140,12 @@ export class TableSink implements OmsSink, PnlHistorySink {
   limitTree = (row: object) => this.#write("limitTree", { ...row });
   /** An orderEntry row (a full row to insert, or the changed columns). */
   orderEntry = (row: Record<string, unknown>) => this.#write("orderEntry", row);
+
+  removed = (keys: RemovedKeys) => {
+    for (const key of keys.fills) this.deleteRow("fills", key);
+    for (const key of keys.childOrders) this.deleteRow("childOrders", key);
+    for (const key of keys.parentOrders) this.deleteRow("parentOrders", key);
+  };
 
   /** Delete a row (or drop it from the pre-attach buffer). */
   deleteRow = (name: OmsTableName, key: string) => {
