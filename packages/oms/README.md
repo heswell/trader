@@ -106,7 +106,7 @@ accounts (`src/limits/LimitBook.ts`). Metrics, scopes, periods and states are in
 - **Totals** for gross position notional, order rate and daily loss: each of the account, its desk and the Firm that
   sets one is checked against the total of the accounts below it.
 - Gross position notional, net delta and daily loss are **cap** metrics: an entity's value should not be above its
-  parent's (`LimitBook.capViolations`). Limit setup does not enforce it yet (the Tree view, phase 5, will).
+  parent's (`LimitBook.capViolations`). Limit setup enforces this on save and on approval (see below).
 - `limitUtilisation` is recomputed on every mark: per order the largest order today, per RIC or underlying the worst
   one (named in `worst`), otherwise the entity's total; with `headroom`, `utilisation` (1 = at the limit) and `state`
   (`OK`, `WARNING`, `SOFT_BREACH`, `HARD_BREACH`). Daily loss is minus the positions' total P&L since the OMS started:

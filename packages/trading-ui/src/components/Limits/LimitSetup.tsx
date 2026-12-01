@@ -90,6 +90,7 @@ import {
 } from "./limitSessionSync";
 import type { LimitTreeState } from "./limitTreeText";
 import { applyTemplatePlan, sessionLimitOf } from "./limitTemplateSession";
+import { NEEDS_SUPERVISOR, roleProps } from "./limitRoles";
 import { useLimitsCss } from "./useLimitsCss";
 
 registerLimitRenderers();
@@ -348,6 +349,8 @@ export const sessionChangeRows = (
 };
 
 export interface LimitSetupProps extends HTMLAttributes<HTMLDivElement> {
+  /** Whether the user is a supervisor. False disables changing limits and templates. Default true. */
+  canSupervise?: boolean;
   /** Start with the limits as a list (default) or a tree of entities. */
   defaultLayout?: LimitSetupLayout;
   defaultShow?: LimitSetupShow;
@@ -377,6 +380,7 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
   function LimitSetupContent(
     {
       applyTarget: initialApplyTarget,
+      canSupervise = true,
       className,
       defaultLayout = "list",
       defaultShow = "all",
@@ -393,6 +397,7 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
   ) {
     const authenticated = useOptionalAuthenticatedUser();
     const user = userProp ?? authenticated?.userName;
+    const supervisorOnly = canSupervise ? undefined : NEEDS_SUPERVISOR;
     const { connectionState, staleProps } = useStaleData();
     const { cancel, isEditing, save, startEdit } = useTableEditor();
     const editSession = useEditSession(true);
@@ -863,21 +868,23 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
               </ToggleButton>
             </ToggleButtonGroup>
             <span className="tradingLimits-muted">
-              {isTree
-                ? "Read-only. A value set on a desk applies to the accounts below it that set none."
-                : "Read-only. Edit limits starts a session; its changes go for approval together."}
+              {!canSupervise
+                ? "Read-only. Changing limits needs the trading-supervisor role."
+                : isTree
+                  ? "Read-only. A value set on a desk applies to the accounts below it that set none."
+                  : "Read-only. Edit limits starts a session; its changes go for approval together."}
             </span>
             <span className={"tradingLimits-spacer"} />
             <Button
+              {...roleProps(supervisorOnly, pendingSets.length === 0)}
               appearance="bordered"
-              disabled={pendingSets.length === 0}
               onClick={() => setDialog("approve")}
               sentiment="neutral"
             >
               Review changes ({pendingSets.length})
             </Button>
             <Button
-              disabled={isEditing}
+              {...roleProps(supervisorOnly, isEditing)}
               onClick={() => {
                 setError("");
                 startEdit();

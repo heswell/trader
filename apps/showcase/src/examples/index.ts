@@ -49,6 +49,7 @@ import {
   LimitMonitorExample,
   LimitSetupDialogsExample,
   LimitSetupExample,
+  LimitRolesExample,
   LimitSetupTreeExample,
   LimitTemplatesExample,
   LimitTemplatesViewExample,
@@ -216,6 +217,14 @@ export const examples: ShowcaseExample[] = [
     description:
       "Limit setup starting with its Tree view: Firm, desks, accounts and RIC carve-outs, with a column per limit and inherited values in italics. Edit limits, then: set EQ-US's order quantity to be asked whether ACC-US-01 and ACC-US-02 keep theirs; Delete clears a value so it inherits; drag or Shift+click edits a block; Ctrl+Z undoes; Space shows a limit's details. Set EQ-US's gross position above Firm's 6,000,000 and Save turns off. Tree | List switches view in the same session, with its changes.",
     Component: LimitSetupTreeExample,
+  },
+  {
+    id: "limit-roles",
+    group: "Limits",
+    title: "Limits by role",
+    description:
+      "Oversight › Limits as a viewer, a trader or a supervisor (local mode). Each signs in as a demo user, so the rows and the OMS's checks are theirs too. Actions the role can't use are disabled: hover over one, or Tab to it, to see why. A trader can stop their account, but not its desk or the Firm.",
+    Component: LimitRolesExample,
   },
   {
     id: "limit-templates",

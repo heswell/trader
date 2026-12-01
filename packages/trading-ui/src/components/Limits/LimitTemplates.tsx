@@ -69,6 +69,7 @@ import {
 } from "./LimitTemplateDialogs";
 import { limitErrorText } from "./limitErrors";
 import { metricLabel } from "./limitFormat";
+import { NEEDS_SUPERVISOR, roleProps } from "./limitRoles";
 import { limitTemplatesToCsv } from "./limitTemplateCsv";
 import { useLimitsCss } from "./useLimitsCss";
 
@@ -220,10 +221,13 @@ const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
 /** The accounts a template was applied to, compared with it now. */
 const UsedBy = ({
+  denied,
   disabled,
   onApply,
   templateId,
 }: {
+  /** Why the user's role can't apply it, if it can't. */
+  denied?: string;
   disabled: boolean;
   onApply?: (entityId: string) => void;
   templateId: string;
@@ -292,9 +296,9 @@ const UsedBy = ({
                   <td>
                     {onApply ? (
                       <Button
+                        {...roleProps(denied, disabled)}
                         appearance="transparent"
                         aria-label={`Apply to ${entityId}…`}
-                        disabled={disabled}
                         onClick={() => onApply(entityId)}
                       >
                         Apply…
@@ -312,6 +316,8 @@ const UsedBy = ({
 };
 
 interface TemplateEditorProps {
+  /** Why the user's role can't change or apply it, if it can't. */
+  denied?: string;
   name: string;
   /** Start editing once the template has loaded (a new one). */
   editOnOpen: boolean;
@@ -328,6 +334,7 @@ interface TemplateEditorContentProps extends TemplateEditorProps {
 }
 
 const TemplateEditorContent = ({
+  denied,
   editOnOpen,
   error,
   name,
@@ -475,8 +482,8 @@ const TemplateEditorContent = ({
           <>
             <span className="tradingLimits-spacer" />
             <Button
+              {...roleProps(denied, isEditing)}
               appearance="bordered"
-              disabled={isEditing}
               onClick={() => {
                 setError("");
                 startEdit();
@@ -489,12 +496,12 @@ const TemplateEditorContent = ({
         )}
         {onApply ? (
           <Button
-            disabled={isEditing || savedLimits.size === 0}
             onClick={() => onApply({ templateId, entityIds: [] })}
             sentiment="accented"
             title={
               isEditing ? "Save or discard the template's changes first" : ""
             }
+            {...roleProps(denied, isEditing || savedLimits.size === 0)}
           >
             Apply to accounts…
           </Button>
@@ -516,6 +523,7 @@ const TemplateEditorContent = ({
         />
       </div>
       <UsedBy
+        denied={denied}
         disabled={isEditing}
         onApply={
           onApply
@@ -567,6 +575,8 @@ const TemplateEditor = (props: TemplateEditorProps) => {
 
 export interface LimitTemplatesProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  /** Whether the user is a supervisor. False disables changing and applying templates. Default true. */
+  canSupervise?: boolean;
   defaultTemplateId?: string;
   /** Apply a template; without it there are no Apply buttons. */
   onApply?: (target: ApplyTemplateTarget) => void;
@@ -582,7 +592,14 @@ export interface LimitTemplatesProps
  */
 export const LimitTemplates = forwardRef<HTMLDivElement, LimitTemplatesProps>(
   function LimitTemplates(
-    { className, defaultTemplateId, onApply, onViewChange, ...htmlAttributes },
+    {
+      canSupervise = true,
+      className,
+      defaultTemplateId,
+      onApply,
+      onViewChange,
+      ...htmlAttributes
+    },
     ref,
   ) {
     useLimitsCss();
@@ -593,6 +610,7 @@ export const LimitTemplates = forwardRef<HTMLDivElement, LimitTemplatesProps>(
     const [editing, setEditing] = useState(false);
     const [dialog, setDialog] = useState<"new" | "duplicate" | "import">();
     const [error, setError] = useState("");
+    const denied = canSupervise ? undefined : NEEDS_SUPERVISOR;
 
     const templates = useTradingRows("limitTemplates", {
       rowCount: 1_000,
@@ -669,26 +687,32 @@ export const LimitTemplates = forwardRef<HTMLDivElement, LimitTemplatesProps>(
               value="templates"
             />
           ) : null}
+          {denied ? (
+            <span className="tradingLimits-muted">
+              Read-only. Changing or applying templates needs the
+              trading-supervisor role.
+            </span>
+          ) : null}
           <span className="tradingLimits-spacer" />
           <Button
+            {...roleProps(denied, editing)}
             appearance="bordered"
-            disabled={editing}
             onClick={() => open("new")}
             sentiment="neutral"
           >
             New template
           </Button>
           <Button
+            {...roleProps(denied, editing || !selected)}
             appearance="bordered"
-            disabled={editing || !selected}
             onClick={() => open("duplicate")}
             sentiment="neutral"
           >
             Duplicate
           </Button>
           <Button
+            {...roleProps(denied, editing || connectionState !== "connected")}
             appearance="bordered"
-            disabled={editing || connectionState !== "connected"}
             onClick={() => open("import")}
             sentiment="neutral"
           >
@@ -736,6 +760,7 @@ export const LimitTemplates = forwardRef<HTMLDivElement, LimitTemplatesProps>(
           </nav>
           {selected ? (
             <TemplateEditor
+              denied={denied}
               editOnOpen={templateId === newId}
               key={templateId}
               name={String(selected.name)}
