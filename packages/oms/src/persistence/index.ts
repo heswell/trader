@@ -9,10 +9,11 @@ import {
   type StoreKind,
 } from "@heswell/trading-persistence/server";
 import type { OmsEngine } from "../engine/OmsEngine";
-import type { PersistenceConfig } from "./config";
+import { type PersistenceConfig, retentionPolicy } from "./config";
 import { TradingPersistence } from "./TradingPersistence";
 
 export * from "./config";
+export * from "./retention";
 export * from "./TradingPersistence";
 
 export interface CreateTradingPersistenceOptions {
@@ -48,6 +49,7 @@ export const createTradingPersistence = ({
     snapshotIntervalMs: config.snapshotIntervalMs,
     snapshotEveryEntries: config.snapshotEveryEntries,
     cancelOrphans: config.cancelOrphans === 1,
+    retention: retentionPolicy(config),
     log,
   });
 };

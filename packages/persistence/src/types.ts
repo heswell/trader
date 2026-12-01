@@ -39,7 +39,10 @@ export interface PersistenceStore {
   readonly kind: StoreKind;
   /** Human-readable location, for logs. */
   readonly location: string;
-  /** Read the latest snapshot and the journal after it. Call once, before append. */
+  /**
+   * Read the latest snapshot and the journal after it. Call once, before
+   * append. Throws, changing nothing, if the snapshot can't be read.
+   */
   load(): LoadResult;
   /** Append one journal entry; returns its seq. */
   append(stream: string, data: unknown, ts: number): number;
@@ -48,6 +51,18 @@ export interface PersistenceStore {
    * drop the entries it covers (compaction).
    */
   snapshot(data: Record<string, unknown>, ts: number): void;
+  /**
+   * Durably append records removed from the live state to the archive of
+   * `day` (YYYY-MM-DD). Never read back or deleted by the store, `clear`
+   * included. Absent when the store has nowhere to keep them.
+   */
+  archive?(day: string, records: Iterable<unknown>): void;
+  /**
+   * Keep a copy of the snapshot and journal under `name`; returns where.
+   * Call after `load`, before append. Never deleted by the store, `clear`
+   * included.
+   */
+  backup?(name: string): string;
   /** Entries appended since the last snapshot (drives size-based compaction). */
   readonly entriesSinceSnapshot: number;
   /** Delete every snapshot and journal entry. */

@@ -12,15 +12,26 @@ import type {
   ReconcileResult,
 } from "../engine/OmsEngine";
 
+import {
+  archiveRecords,
+  type OrderRows,
+  type RetentionPolicy,
+  selectExpired,
+} from "./retention";
+
 export const EXCHANGE_STREAM = "exchange";
 export const OMS_STREAM = "oms";
 /** Recent gateway reports kept in each snapshot (see `recover`). */
 export const RECENT_REPORTS = 2_000;
+/** Wait after a failed snapshot before the journal's size triggers another. */
+const SNAPSHOT_RETRY_MS = 60_000;
 
 interface Meta {
   version: 1;
   /** Clock time of the snapshot. */
   savedAt: number;
+  /** Saved with a retention policy, so already backed up before trimming. */
+  retention?: true;
 }
 
 /** What a snapshot holds, per stream. */
@@ -67,6 +78,8 @@ export interface TradingPersistenceOptions {
   snapshotEveryEntries?: number;
   /** Expire live exchange orders with no OMS owner after a restore (default true). */
   cancelOrphans?: boolean;
+  /** Which finished orders to keep (default: all of them). */
+  retention?: RetentionPolicy;
   log?: (message: string) => void;
 }
 
@@ -133,6 +146,8 @@ export class TradingPersistence {
   #pendingSnapshot: ReturnType<typeof setTimeout> | undefined;
   #attached = false;
   #closed = false;
+  /** After a failed snapshot, none by entry count until this clock time. */
+  #retryAt = 0;
   /** Snapshots written (for tests / logs). */
   snapshots = 0;
 
@@ -145,7 +160,9 @@ export class TradingPersistence {
   }
 
   /**
-   * Load the store and rebuild both sides, then:
+   * Load the store (backing it up first if a retention policy is about to
+   * trim it for the first time), remove the orders the policy no longer
+   * keeps and rebuild both sides, then:
    * 1. replay gateway reports (snapshot `reports` + journal) into the OMS;
    *    each child skips reports it already applied (`lastExecSeq`), so a
    *    crash between the exchange journaling a report and the OMS journaling
@@ -197,14 +214,25 @@ export class TradingPersistence {
       return report;
     }
 
+    if (this.#options.retention && !data?.meta?.retention && store.backup) {
+      const seq = loaded.entries.at(-1)?.seq ?? loaded.snapshot?.seq ?? 0;
+      // If this throws, the server doesn't start and nothing is trimmed.
+      const backup = store.backup(`before-retention-${seq}-${Date.now()}`);
+      this.#log(
+        `retention is new to this data: kept a copy from before it in ${backup} (delete it once you no longer need it)`,
+      );
+    }
     const exchange = sim.restoreState(data?.exchange, exchangeEntries);
-    engine.restoreState(
-      applyOmsBatches(data?.oms ?? emptyOmsState(), omsBatches),
-    );
     const reports = [
       ...(data?.reports ?? []),
       ...exchangeEntries.flatMap((e) => (e.k === "report" ? [e.r] : [])),
     ];
+    engine.restoreState(
+      this.#trimState(
+        applyOmsBatches(data?.oms ?? emptyOmsState(), omsBatches),
+        reports,
+      ),
+    );
     for (const r of reports) engine.applyExecutionReport(r);
     this.#recent = reports.slice(-RECENT_REPORTS);
 
@@ -275,32 +303,149 @@ export class TradingPersistence {
   #scheduleSnapshot() {
     // Never mid-operation: wait for the current tick to finish.
     if (this.#pendingSnapshot || this.#closed) return;
+    if (this.sim.clock() < this.#retryAt) return;
     this.#pendingSnapshot = setTimeout(() => {
       this.#pendingSnapshot = undefined;
-      this.snapshot();
+      this.#trySnapshot();
     }, 0);
+  }
+
+  /**
+   * A snapshot that fails leaves the last one and the journal in place, so
+   * nothing is lost: log it and try again later, rather than stop the server.
+   */
+  #trySnapshot() {
+    try {
+      this.snapshot();
+      this.#retryAt = 0;
+    } catch (err) {
+      this.#retryAt = this.sim.clock() + SNAPSHOT_RETRY_MS;
+      this.#log(
+        `error: snapshot failed, will try again (the last one and the journal are kept): ${err}`,
+      );
+    }
+  }
+
+  /** Remove what the policy no longer keeps from a state being restored. */
+  #trimState(state: OmsState, reports: readonly ExecutionReport[]): OmsState {
+    const policy = this.#options.retention;
+    if (!policy) return state;
+    // Reports about to be replayed need their orders.
+    const exchangeIds = new Set<string>();
+    const clOrdIds = new Set<string>();
+    for (const report of reports) {
+      exchangeIds.add(report.exchangeOrderId);
+      clOrdIds.add(report.clOrdId.replace(/\.[rc]\d+$/, ""));
+    }
+    const expired = selectExpired(
+      state,
+      policy,
+      this.sim.clock(),
+      (child) =>
+        clOrdIds.has(child.orderId) ||
+        (child.exchangeOrderId !== undefined &&
+          exchangeIds.has(child.exchangeOrderId)),
+    );
+    if (!this.#archive(expired, true)) return state;
+    this.#forget(expired);
+    const removed = new Set<unknown>([
+      ...expired.parents,
+      ...expired.children,
+      ...expired.fills,
+    ]);
+    const kept = <T>(rows: T[]) => rows.filter((row) => !removed.has(row));
+    return {
+      ...state,
+      parents: kept(state.parents),
+      children: kept(state.children),
+      fills: kept(state.fills),
+    };
+  }
+
+  /** Remove what the policy no longer keeps from the running engine. */
+  #trim() {
+    const policy = this.#options.retention;
+    if (!policy) return;
+    const { engine } = this;
+    const expired = selectExpired(
+      {
+        parents: engine.parents.values(),
+        children: engine.children.values(),
+        fills: engine.fills,
+      },
+      policy,
+      this.sim.clock(),
+    );
+    if (!this.#archive(expired)) return;
+    engine.removeFinished(expired);
+    this.#forget(expired);
+  }
+
+  /**
+   * Archive users' orders before they are removed. False if there is nothing
+   * to remove, or if archiving failed, when everything has to stay.
+   */
+  #archive(expired: OrderRows, log = false) {
+    const { parents, children, fills } = expired;
+    if (parents.length + fills.length === 0) return false;
+    let archived = 0;
+    try {
+      if (this.store.archive) {
+        for (const [day, records] of archiveRecords(expired)) {
+          this.store.archive(day, records);
+          archived += records.length;
+        }
+      }
+    } catch (err) {
+      this.#log(
+        `error: could not archive old orders, so none were removed: ${err}`,
+      );
+      return false;
+    }
+    // Simulated orders go every minute: only worth a line at startup.
+    if (!log && archived === 0) return true;
+    this.#log(
+      `retention: removing ${parents.length} orders, ${children.length} child orders and ${fills.length} fills (${archived} records archived)`,
+    );
+    return true;
+  }
+
+  #forget({ children }: OrderRows) {
+    this.sim.gateway.forget(
+      children.map(({ account, orderId, exchangeOrderId }) => ({
+        account,
+        clOrdId: orderId,
+        exchangeOrderId,
+      })),
+    );
   }
 
   /** Start periodic snapshots. */
   start() {
     const interval = this.#options.snapshotIntervalMs ?? 0;
     if (this.#timer || interval <= 0) return;
-    this.#timer = setInterval(() => this.snapshot(), interval);
+    this.#timer = setInterval(() => this.#trySnapshot(), interval);
     this.#timer.unref?.();
   }
 
   /**
    * Snapshot both sides now (synchronously, so they are mutually
-   * consistent) and compact the journal. Must not be called from inside an
+   * consistent) and compact the journal, after removing the orders the
+   * retention policy no longer keeps. Must not be called from inside an
    * exchange / OMS operation.
    */
   snapshot() {
     if (this.#closed) return;
     const { store, sim, engine } = this;
     engine.flushJournal();
+    this.#trim();
     const now = sim.clock();
     const snapshot: TradingSnapshot = {
-      meta: { version: 1, savedAt: now },
+      meta: {
+        version: 1,
+        savedAt: now,
+        ...(this.#options.retention ? { retention: true as const } : undefined),
+      },
       exchange: sim.exportState(),
       oms: engine.exportState(),
       reports: this.#recent.slice(-RECENT_REPORTS),
