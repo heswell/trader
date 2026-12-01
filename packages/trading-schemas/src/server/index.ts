@@ -9,6 +9,7 @@ import {
   JoinTableDef,
   Link,
   type PermissionFunction,
+  SessionTableDef,
   TableDef,
   VisualLinks,
 } from "@heswell/vuu-server";
@@ -18,6 +19,11 @@ import {
   joinTableColumns,
 } from "../tables/tableDefinition";
 import { metricsModuleTables } from "../tables/metrics";
+import {
+  hasSessionTable,
+  omsSessionTables,
+  type SessionTableDefinition,
+} from "../tables/sessionTables";
 import { exchangeTables, omsTables } from "../tables/tables";
 
 /** Structural type of vuu-server TableDefContainer (not exported by vuu-server). */
@@ -43,12 +49,25 @@ export const toServerTableDef = (def: TableDefinition): TableDef =>
     name: def.name,
     keyField: def.keyField,
     columns: toColumns(def),
+    editable: hasSessionTable(def.name),
     joinFields: def.joinFields ? [...def.joinFields] : undefined,
     links: VisualLinks(
       ...(def.links ?? []).map(({ fromColumn, toTable, toColumn }) =>
         Link(fromColumn, toTable, toColumn),
       ),
     ),
+  });
+
+/** Create a new session table blueprint, for `ModuleFactory.addSessionTable`. */
+export const toServerSessionTableDef = ({
+  name,
+  keyField,
+  columns,
+}: SessionTableDefinition): SessionTableDef =>
+  SessionTableDef({
+    name,
+    keyField,
+    columns: columns.map((c) => ({ name: c.name, dataType: c.dataType })),
   });
 
 export interface ServerJoinOptions {
@@ -87,6 +106,9 @@ const toServerTableDefs = <T extends Record<string, TableDefinition>>(
 export const createExchangeTableDefs = () => toServerTableDefs(exchangeTables);
 /** Fresh server TableDefs for the OMS module tables. */
 export const createOmsTableDefs = () => toServerTableDefs(omsTables);
+/** Fresh session table blueprints for the OMS module. */
+export const createOmsSessionTableDefs = () =>
+  omsSessionTables.map(toServerSessionTableDef);
 /** Fresh server TableDefs for the METRICS module tables. */
 export const createMetricsTableDefs = () =>
   toServerTableDefs(metricsModuleTables);

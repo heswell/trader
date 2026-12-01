@@ -2,15 +2,23 @@ import {
   ChangeSetStatus,
   LIMIT_METRIC_INFO,
   LIMIT_SETUP_EDITABLE_COLUMNS,
+  inEffectiveDates,
+  type LimitCapBreach,
   LimitChangeAction,
   type LimitDefinition,
   type LimitMetric,
   LimitScope,
   type LimitSetupField,
   LimitSetupStatus,
+  type LimitSetupValueRow,
+  type LimitValue,
+  LimitValues,
+  limitCapBreachText,
   limitKeyOf,
   limitLevelsOf,
   limitPercentages,
+  limitSetupValue,
+  newCapBreaches,
   RejectReason,
   validateLimitSetupValue,
 } from "@heswell/trading-schemas";
@@ -124,6 +132,9 @@ export const setupValues = (
   effectiveTo: limit.effectiveTo,
 });
 
+const breachText = (breaches: readonly LimitCapBreach[]) =>
+  breaches.map((b) => `${b.limitKey}: ${limitCapBreachText(b)}`).join("; ");
+
 const isBlank = (v: unknown) => v === undefined || v === null || v === "";
 
 /**
@@ -235,6 +246,19 @@ export class LimitSetup {
       temporaryUntil: temporary?.effectiveTo ?? 0,
       note,
     };
+  }
+
+  /** Every limitSetup row: the limits, and those change sets add. */
+  *rows(): Iterable<Record<string, unknown>> {
+    const keys = new Set(this.#book.limits.keys());
+    for (const set of this.changeSets.values()) {
+      if (set.status !== ChangeSetStatus.Pending) continue;
+      for (const { limitKey } of set.changes) keys.add(limitKey);
+    }
+    for (const limitKey of keys) {
+      const row = this.row(limitKey);
+      if (row) yield row;
+    }
   }
 
   publish(limitKey: string) {
@@ -450,6 +474,30 @@ export class LimitSetup {
   }
 
   /**
+   * The caps that changes would newly break, against the limits in force
+   * (other change sets aren't). Limits already over a cap don't count.
+   */
+  #capBreaches(changes: readonly LimitChange[]): LimitCapBreach[] {
+    const now = this.#o.clock();
+    const book = this.#book;
+    const current = new LimitValues(
+      new Map([...book.entities.values()].map((e) => [e.entityId, e.parentId])),
+      [...this.rows()].map((row) =>
+        limitSetupValue(row as unknown as LimitSetupValueRow, now),
+      ),
+    );
+    const changed = changes.flatMap(({ before, after }): LimitValue[] => {
+      const limit = after ?? before;
+      if (!limit) return [];
+      const { entityId, metric, ric } = limit;
+      const value = after?.soft ?? null;
+      const inForce = after && inEffectiveDates(after, now) ? after.soft : null;
+      return [{ entityId, metric, ric, value, inForce }];
+    });
+    return newCapBreaches(current, current.with(changed));
+  }
+
+  /**
    * Check a saved session: the change set it would make, or why it can't be
    * saved. Nothing is changed.
    */
@@ -472,6 +520,10 @@ export class LimitSetup {
     }
     if (changes.length === 0) {
       return fail(RejectReason.InvalidRequest, "nothing to save");
+    }
+    const breaches = this.#capBreaches(changes);
+    if (breaches.length > 0) {
+      return fail(RejectReason.InvalidRequest, breachText(breaches));
     }
     return { ok: true, value: changes };
   }
@@ -584,6 +636,13 @@ export class LimitSetup {
         RejectReason.InvalidRequest,
         "approve at least one change, or reject the set",
       );
+    }
+    // other sets approved since it was saved can have changed the caps
+    const breaches = this.#capBreaches(
+      keep ? set.changes.filter((c) => keep.has(c.limitKey)) : set.changes,
+    );
+    if (breaches.length > 0) {
+      return fail(RejectReason.InvalidRequest, breachText(breaches));
     }
     const dropped = keep
       ? set.changes.filter((c) => !keep.has(c.limitKey))

@@ -8,7 +8,7 @@ export * from "./limitFormat";
 export * from "./LimitMonitor";
 export * from "./LimitRenderers";
 export * from "./LimitSetup";
-export type { LimitSetupView } from "./LimitSetupParts";
+export type { LimitSetupLayout, LimitSetupView } from "./LimitSetupParts";
 export * from "./LimitSetupRenderers";
 export * from "./LimitStateBadge";
 export * from "./LimitTemplates";

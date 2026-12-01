@@ -1,4 +1,10 @@
-import { defineJoin, defineTable, type RowOf } from "./tableDefinition";
+import { LIMIT_TREE_METRICS } from "../domain/limitTree";
+import {
+  type ColumnDefinition,
+  defineJoin,
+  defineTable,
+  type RowOf,
+} from "./tableDefinition";
 
 /** Vuu module (namespace) of the exchange simulator: reference + market data. */
 export const EXCHANGE_MODULE = "EXCHANGE";
@@ -2186,6 +2192,69 @@ export const exchangeTables = {
   timeSeriesBuckets,
   optionAnalytics,
 } as const;
+/**
+ * Limits by entity, for the setup's Tree view: one row per entity, and one
+ * per RIC with limits of its own, below its entity. Each metric has four
+ * columns (see LIMIT_TREE_METRICS): the row's own value, null when it sets
+ * none; the value it has, own or inherited; its state (LimitCellState); and
+ * the value in force that a pending change or a temporary increase replaces.
+ * Edit sessions here keep the inherited values up to date. They are never
+ * saved: the setup makes their changes in its limitSetup session.
+ */
+export const limitTree = defineTable({
+  module: OMS_MODULE,
+  name: "limitTree",
+  keyField: "nodeId",
+  description:
+    "Limits by entity, as a tree: Firm, desks, accounts and RIC carve-outs, with a column per limit.",
+  columns: [
+    {
+      name: "nodeId",
+      dataType: "string",
+      description: "entityId, or entityId:ric for one RIC.",
+    },
+    {
+      name: "parentId",
+      dataType: "string",
+      description: "The row above (nodeId); blank for the Firm.",
+    },
+    { name: "entityId", dataType: "string" },
+    {
+      name: "ric",
+      dataType: "string",
+      description: "One RIC or underlying; blank for an entity.",
+    },
+    { name: "label", dataType: "string", description: "Id and name." },
+    {
+      name: "entityType",
+      dataType: "string",
+      description: "LimitEntityType, or RIC.",
+    },
+    {
+      name: "enabled",
+      dataType: "boolean",
+      description: "false for a disabled account.",
+    },
+    {
+      name: "pending",
+      dataType: "int",
+      description: "Limits in a change set, on this row and those below it.",
+    },
+    {
+      name: "temporary",
+      dataType: "int",
+      description:
+        "Temporary increases in force, on this row and those below it.",
+    },
+    ...LIMIT_TREE_METRICS.flatMap((m): ColumnDefinition[] => [
+      { name: m.column, dataType: "double", optional: true },
+      { name: m.effectiveColumn, dataType: "double", optional: true },
+      { name: m.stateColumn, dataType: "string" },
+      { name: m.wasColumn, dataType: "double", optional: true },
+    ]),
+  ],
+});
+
 export const omsTables = {
   accounts,
   parentOrders,
@@ -2211,6 +2280,7 @@ export const omsTables = {
   limitTemplates,
   limitTemplateLimits,
   limitTemplateUses,
+  limitTree,
 } as const;
 export const tradingTables = { ...exchangeTables, ...omsTables } as const;
 export const tradingJoins = {

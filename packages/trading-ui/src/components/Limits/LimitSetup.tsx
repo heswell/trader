@@ -7,6 +7,8 @@ import {
   LimitSetupStatus,
   type LimitTemplateComparison,
   type LimitTemplateLimit,
+  limitCapBreachText,
+  newCapBreaches,
 } from "@heswell/trading-schemas";
 import { Button, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
 import { useOptionalAuthenticatedUser } from "@vuu-ui/core";
@@ -17,7 +19,6 @@ import {
   useEditSessionState,
 } from "@vuu-ui/vuu-data-editing";
 import type { DataSource } from "@vuu-ui/vuu-data-types";
-import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import {
   EditableTable,
   EditableTableContainer,
@@ -59,6 +60,8 @@ import {
 } from "./LimitRenderers";
 import {
   isDeleteRowsKey,
+  type LimitSetupLayout,
+  LimitSetupLayoutToggle,
   type LimitSetupView,
   LimitSetupViewToggle,
   useHasSelection,
@@ -70,6 +73,7 @@ import {
   LimitSetupRenderer,
   registerLimitSetupRenderers,
 } from "./LimitSetupRenderers";
+import { LimitSetupTree, type LimitTreeEditing } from "./LimitSetupTree";
 import {
   type LimitChangeRow,
   SaveLimitChangesDialog,
@@ -77,6 +81,14 @@ import {
 import { type ApplyTemplateTarget, LimitTemplates } from "./LimitTemplates";
 import { limitErrorText } from "./limitErrors";
 import { limitLabel } from "./limitFormat";
+import {
+  changedLimitValues,
+  keyParts,
+  listValueChanges,
+  type SetupRow,
+  setupLimitValues,
+} from "./limitSessionSync";
+import type { LimitTreeState } from "./limitTreeText";
 import { applyTemplatePlan, sessionLimitOf } from "./limitTemplateSession";
 import { useLimitsCss } from "./useLimitsCss";
 
@@ -91,6 +103,12 @@ const SHOW_FILTER: Record<LimitSetupShow, string> = {
   all: "",
   pending: `status = "${LimitSetupStatus.Pending}"`,
   temporary: `status = "${LimitSetupStatus.Temporary}"`,
+};
+
+const TREE_FILTER: Record<LimitSetupShow, string> = {
+  all: "",
+  pending: "pending > 0",
+  temporary: "temporary > 0",
 };
 
 const COLUMNS = [
@@ -269,13 +287,6 @@ export const removeSelectedLimits = async (
   return locked;
 };
 
-type SetupRow = Record<string, VuuRowDataItemType>;
-
-const keyParts = (limitKey: string) => {
-  const [entityId = "", metric = "", ric = ""] = limitKey.split(":");
-  return { entityId, metric, ric };
-};
-
 /**
  * The session's changes, as listed in the Save for approval dialog. `rows`
  * has the limits and the rows added in the session, by key.
@@ -337,6 +348,8 @@ export const sessionChangeRows = (
 };
 
 export interface LimitSetupProps extends HTMLAttributes<HTMLDivElement> {
+  /** Start with the limits as a list (default) or a tree of entities. */
+  defaultLayout?: LimitSetupLayout;
   defaultShow?: LimitSetupShow;
   /** Start on the limits (default) or the templates. */
   defaultView?: LimitSetupView;
@@ -365,6 +378,7 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
     {
       applyTarget: initialApplyTarget,
       className,
+      defaultLayout = "list",
       defaultShow = "all",
       error,
       onViewChange,
@@ -388,7 +402,30 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
     const hasSelection = useHasSelection(editSession.sessionDataSource);
     const inSession = isEditing && (inEditMode || canCancel);
     const [show, setShow] = useState<LimitSetupShow>(defaultShow);
-    const [dialog, setDialog] = useState<"add" | "apply" | "approve">();
+    const [layout, setLayout] = useState<LimitSetupLayout>(defaultLayout);
+    const isTree = layout === "tree";
+    // opened when first shown, then kept (hidden), so a session keeps its
+    // Ctrl+Z history
+    const [treeOpened, setTreeOpened] = useState(isTree);
+    const [treeEditing, setTreeEditing] = useState<LimitTreeEditing>();
+    const treeSession = useSessionCounts(treeEditing?.session);
+    const [, setSynced] = useState(0);
+    const handleSync = useCallback(() => setSynced((n) => n + 1), []);
+    const handleTreeError = useCallback(
+      (err: unknown) => setError(limitErrorText(err)),
+      [setError],
+    );
+    const focusedEntity = useRef<string>(undefined);
+    const handleFocusEntity = useCallback((entityId: string) => {
+      focusedEntity.current = entityId;
+    }, []);
+    const changeLayout = (next: LimitSetupLayout) => {
+      if (next === "tree") setTreeOpened(true);
+      setLayout(next);
+    };
+    const [dialog, setDialog] = useState<
+      "add" | "apply" | "approve" | "carve-out"
+    >();
     const [applyTarget, setApplyTarget] = useState(initialApplyTarget);
     const [applying, setApplying] = useState(false);
     /** The rows added in this session: EditSession keeps only their keys. */
@@ -467,6 +504,78 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
         }))
         .sort((a, b) => a.path.localeCompare(b.path));
     }, [entities.rows]);
+
+    const kills = useTradingRows("killSwitches", {
+      columns: ["entityId", "active", "activatedBy", "activatedAt"],
+      rowCount: 2_000,
+    });
+
+    // dates are checked again when a session starts
+    // biome-ignore lint/correctness/useExhaustiveDependencies: inSession, for now
+    const base = useMemo(() => {
+      const now = Date.now();
+      const parents = entities.rows.map(({ entityId, parentId }) => ({
+        entityId,
+        parentId,
+      }));
+      return {
+        now,
+        values: setupLimitValues(all.rows as SetupRow[], parents, now),
+      };
+    }, [all.rows, entities.rows, inSession]);
+
+    // the limits as the session leaves them: not memoized, as the session
+    // changes in place (useSessionCounts re-renders)
+    const checkCaps = () => {
+      const changes = inSession
+        ? listValueChanges(editSession, added.current)
+        : new Map<string, number | null>();
+      if (changes.size === 0) return { ...base, breaches: [], changes };
+      const values = base.values.with(
+        changedLimitValues(changes, rowsByKey, base.now),
+      );
+      return {
+        breaches: newCapBreaches(base.values, values),
+        changes,
+        now: base.now,
+        values,
+      };
+    };
+    const { breaches, changes, now, values } = checkCaps();
+    const treeState: LimitTreeState = {
+      inSession,
+      rows: rowsByKey,
+      added: added.current,
+      editedValues: (limitKey) => {
+        if (!inSession) return {};
+        return Object.fromEntries(
+          Object.entries(editSession.getEditedValues(limitKey)).filter(
+            ([column]) => editSession.isCellEdited(limitKey, column),
+          ),
+        );
+      },
+      changes,
+      values,
+      breaches: new Map(breaches.map((b) => [b.limitKey, b])),
+      stopped: new Map(
+        kills.rows
+          .filter((k) => k.active === true)
+          .map((k) => [
+            String(k.entityId),
+            {
+              activatedBy: String(k.activatedBy),
+              activatedAt: Number(k.activatedAt),
+            },
+          ]),
+      ),
+      parents: new Map(
+        entities.rows.map((e) => [
+          String(e.entityId),
+          String(e.parentId ?? ""),
+        ]),
+      ),
+      now,
+    };
 
     const templates = useTradingRows("limitTemplates", {
       columns: ["templateId", "name"],
@@ -568,6 +677,7 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
           } else {
             added.current.set(String(row.limitKey), row);
             setDialog(undefined);
+            if (isTree) void treeEditing?.sync.toTree();
           }
         })
         .catch((err: unknown) => setError(limitErrorText(err)));
@@ -590,17 +700,52 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
       })
         .then(closeApply)
         .catch((err: unknown) => setError(limitErrorText(err)))
+        // also those before one the server refused
+        .then(() => (isTree ? treeEditing?.sync.toTree() : undefined))
         .finally(() => setApplying(false));
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-      if (!inSession || !hasSelection || !isDeleteRowsKey(e)) return;
+      if (!inSession || isTree || !hasSelection || !isDeleteRowsKey(e)) return;
       e.preventDefault();
       remove();
     };
 
     const changed = session.changed.length;
-    const invalid = session.invalid;
+    const notCopied = treeEditing?.sync.failedKeys.length ?? 0;
+    const invalid =
+      session.invalid + treeSession.invalid + breaches.length + notCopied;
+    const breachText = breaches.map((b) =>
+      [b.entityId, b.ric, limitCapBreachText(b)].filter(Boolean).join(" · "),
+    );
+    // a value that isn't a number, or that was refused, only shows where it
+    // was typed; a breach's row says so in the Tree
+    const otherInvalid = isTree ? session.invalid : treeSession.invalid;
+    const fixText =
+      otherInvalid > 0
+        ? `Fix or revert the invalid cell in ${isTree ? "List" : "Tree"} to save`
+        : !isTree && breachText.length > 0
+          ? `${breachText[0]}${breachText.length > 1 ? `, and ${breachText.length - 1} more` : ""}`
+          : "Fix or revert the invalid cell to save";
+    const latest = useRef({ checkCaps, treeEditing });
+    latest.current = { checkCaps, treeEditing };
+
+    // the Tree's last edits first: what is saved is the List's session
+    const startSave = async () => {
+      setError("");
+      await latest.current.treeEditing?.sync.idle();
+      const { checkCaps: check, treeEditing: tree } = latest.current;
+      if (
+        check().breaches.length > 0 ||
+        editSession.invalidCount > 0 ||
+        (tree?.session.invalidCount ?? 0) > 0 ||
+        (tree?.sync.failedKeys.length ?? 0) > 0
+      ) {
+        handleSync();
+        return;
+      }
+      await save();
+    };
 
     return (
       // biome-ignore lint/a11y/noStaticElementInteractions: Delete from the grid's rows (keyboard-first), bubbled up
@@ -623,35 +768,61 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
               {invalid > 0 ? ` · ${invalid} not valid` : ""}
             </span>
             <span className={"tradingLimits-spacer"} />
-            <Button
-              appearance="bordered"
-              disabled={!hasSelection}
-              onClick={remove}
-              sentiment="neutral"
-            >
-              Remove
-            </Button>
-            <Button
-              appearance="bordered"
-              onClick={() => {
-                setError("");
-                setDialog("add");
-              }}
-              sentiment="neutral"
-            >
-              Add limit
-            </Button>
-            <Button
-              appearance="bordered"
-              disabled={templateOptions.length === 0}
-              onClick={() => {
-                setError("");
-                setDialog("apply");
-              }}
-              sentiment="neutral"
-            >
-              Apply template…
-            </Button>
+            {invalid > 0 ? (
+              <span
+                className={`${classBase}-fix`}
+                role="alert"
+                title={breachText.join("\n")}
+              >
+                {fixText}
+              </span>
+            ) : null}
+            <LimitSetupLayoutToggle onChange={changeLayout} value={layout} />
+            {isTree ? (
+              <Button
+                appearance="bordered"
+                disabled={!treeEditing}
+                onClick={() => {
+                  setError("");
+                  setDialog("carve-out");
+                }}
+                sentiment="neutral"
+              >
+                Add RIC carve-out
+              </Button>
+            ) : (
+              <>
+                <Button
+                  appearance="bordered"
+                  disabled={!hasSelection}
+                  onClick={remove}
+                  sentiment="neutral"
+                >
+                  Remove
+                </Button>
+                <Button
+                  appearance="bordered"
+                  onClick={() => {
+                    setError("");
+                    setDialog("add");
+                  }}
+                  sentiment="neutral"
+                >
+                  Add limit
+                </Button>
+                <Button
+                  appearance="bordered"
+                  disabled={templateOptions.length === 0}
+                  onClick={() => {
+                    setError("");
+                    setDialog("apply");
+                  }}
+                  sentiment="neutral"
+                >
+                  Apply template…
+                </Button>
+              </>
+            )}
             <Button
               appearance="bordered"
               onClick={() => void cancel()}
@@ -660,11 +831,8 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
               Discard
             </Button>
             <Button
-              disabled={!canSave}
-              onClick={() => {
-                setError("");
-                void save();
-              }}
+              disabled={!canSave || invalid > 0}
+              onClick={() => void startSave()}
               sentiment="accented"
             >
               Save for approval{editState === "stale" ? " (force)" : ""} (
@@ -678,6 +846,7 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
               onChange={onViewChange}
               value="limits"
             />
+            <LimitSetupLayoutToggle onChange={changeLayout} value={layout} />
             <ToggleButtonGroup
               aria-label="Show"
               onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
@@ -694,8 +863,9 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
               </ToggleButton>
             </ToggleButtonGroup>
             <span className="tradingLimits-muted">
-              Read-only. Edit limits starts a session; its changes go for
-              approval together.
+              {isTree
+                ? "Read-only. A value set on a desk applies to the accounts below it that set none."
+                : "Read-only. Edit limits starts a session; its changes go for approval together."}
             </span>
             <span className={"tradingLimits-spacer"} />
             <Button
@@ -725,18 +895,43 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
         ) : null}
         <div
           {...staleProps}
-          className={cx("tradingLimits-table", staleProps.className)}
+          className={cx(
+            "tradingLimits-table",
+            `${classBase}-layouts`,
+            staleProps.className,
+          )}
         >
-          <EditableTable
-            allowSelectAll={false}
-            config={TABLE_CONFIG}
-            renderBufferSize={20}
-            undoColumn={UNDO_COLUMN}
-          />
+          {/* both stay rendered: hidden, not removed, as a table needs its
+              size and its data source's subscription */}
+          <div className={`${classBase}-layout`} inert={isTree}>
+            <EditableTable
+              allowSelectAll={false}
+              config={TABLE_CONFIG}
+              renderBufferSize={20}
+              undoColumn={UNDO_COLUMN}
+            />
+          </div>
+          {treeOpened ? (
+            <div className={`${classBase}-layout`} inert={!isTree}>
+              <LimitSetupTree
+                active={isTree}
+                added={added}
+                filter={TREE_FILTER[show]}
+                listSession={editSession}
+                onEditing={setTreeEditing}
+                onError={handleTreeError}
+                onFocusEntity={handleFocusEntity}
+                onSync={handleSync}
+                state={treeState}
+              />
+            </div>
+          ) : null}
         </div>
         <div className="tradingLimits-footer">
           {inSession
-            ? "Enter or typing edits · Enter keeps · Esc reverts · Delete on a row marks it for removal · Pending and temporary limits are locked"
+            ? isTree
+              ? "Enter or typing edits · Enter keeps · Esc reverts · Delete clears a value so it inherits · Drag or Shift+click selects a block, type and Enter sets them all · Ctrl+Z undoes · Space shows details · Shift+←/→ collapses and expands"
+              : "Enter or typing edits · Enter keeps · Esc reverts · Delete on a row marks it for removal · Pending and temporary limits are locked"
             : pendingSets.length > 0
               ? `${pendingChanges} change${pendingChanges === 1 ? "" : "s"} waiting for approval in ${pendingSets.length} change set${pendingSets.length === 1 ? "" : "s"}${user ? ` · Signed in as ${user}` : ""}`
               : `${all.rows.length} limits${user ? ` · Signed in as ${user}` : ""}`}
@@ -756,8 +951,12 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
             saving={saving}
           />
         ) : null}
-        {dialog === "add" ? (
+        {dialog === "add" || dialog === "carve-out" ? (
           <AddLimitDialog
+            carveOut={dialog === "carve-out"}
+            defaultEntityId={
+              dialog === "carve-out" ? focusedEntity.current : undefined
+            }
             entities={entityOptions}
             error={error}
             existingKeys={
@@ -801,7 +1000,7 @@ const LimitSetupContent = forwardRef<HTMLDivElement, LimitSetupContentProps>(
   },
 );
 
-/** The limits, with their own data source and edit session. */
+/** The limits, with the data source and edit session of their list. */
 const LimitSetupList = forwardRef<HTMLDivElement, LimitSetupListProps>(
   function LimitSetupList({ defaultShow = "all", ...props }, ref) {
     const [error, setError] = useState("");
@@ -843,8 +1042,10 @@ const LimitSetupList = forwardRef<HTMLDivElement, LimitSetupListProps>(
 );
 
 /**
- * Limit setup: the limits (the Setup and SetupSession boards, List view) or
- * the templates (LimitTemplates). Limits are read-only until Edit limits
+ * Limit setup: the limits, as a list (the Setup and SetupSession boards) or
+ * a tree of entities (SetupTree and SetupTreeSession), or the templates
+ * (LimitTemplates). List and Tree share one edit session, so its changes are
+ * saved together; a value over a cap above it stops Save. Limits are read-only until Edit limits
  * starts an edit session: Warn %, Limit, Hard %, Period and Owner are edited
  * in the grid, Delete marks a limit for removal, Add limit adds one and
  * Apply template adds a template's. Save for approval asks for a reason and

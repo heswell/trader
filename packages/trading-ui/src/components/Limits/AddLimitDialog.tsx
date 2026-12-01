@@ -4,6 +4,7 @@ import {
   type LimitMetric,
   LimitScope,
   limitKeyOf,
+  limitMetricApplies,
 } from "@heswell/trading-schemas";
 import {
   Dropdown,
@@ -41,6 +42,8 @@ export interface AddLimitDialogProps {
   entities: readonly LimitEntityOption[];
   /** Keys of the limits that exist, so a duplicate is refused here. */
   existingKeys: ReadonlySet<string>;
+  /** Only add a limit for one RIC or underlying. */
+  carveOut?: boolean;
   defaultEntityId?: string;
   error?: string;
   onClose: () => void;
@@ -54,7 +57,13 @@ const TYPE_LABEL: Record<string, string> = {
   ACCOUNT: "Account",
 };
 
-const scopesOf = (metric: LimitMetric) => {
+const CARVE_OUT_METRICS = LIMIT_METRICS.filter((metric) =>
+  limitMetricApplies(metric, "RIC"),
+);
+
+const scopesOf = (metric: LimitMetric, carveOut: boolean) =>
+  carveOut ? allScopesOf(metric).slice(-1) : allScopesOf(metric);
+const allScopesOf = (metric: LimitMetric) => {
   const scope = LIMIT_METRIC_INFO[metric].scope;
   return scope === LimitScope.PerRic
     ? [LimitScope.PerRic, "ONE_RIC"]
@@ -74,6 +83,7 @@ const SCOPE_CHOICE_LABEL: Record<string, string> = {
  * edit session; it goes for approval with the session's other changes.
  */
 export const AddLimitDialog = ({
+  carveOut = false,
   defaultEntityId,
   entities,
   error: errorProp,
@@ -85,8 +95,9 @@ export const AddLimitDialog = ({
   const [entityId, setEntityId] = useState(
     defaultEntityId ?? entities[0]?.entityId ?? "",
   );
-  const [metric, setMetric] = useState<LimitMetric>(LIMIT_METRICS[0]);
-  const [scope, setScope] = useState<string>(LIMIT_METRIC_INFO[metric].scope);
+  const metrics = carveOut ? CARVE_OUT_METRICS : LIMIT_METRICS;
+  const [metric, setMetric] = useState<LimitMetric>(metrics[0]);
+  const [scope, setScope] = useState<string>(scopesOf(metric, carveOut)[0]);
   const [ric, setRic] = useState("");
   const [period, setPeriod] = useState<string>(
     LIMIT_METRIC_INFO[metric].period,
@@ -102,15 +113,16 @@ export const AddLimitDialog = ({
         : scope;
   const key = limitKeyOf(entityId, metric, oneRic ? ric.trim() : "");
 
-  const invalid = !entityId || (oneRic && !ric.trim()) || limitValues.invalid;
-  const duplicate = existingKeys.has(key);
+  const needsRic = oneRic && !ric.trim();
+  const invalid = !entityId || needsRic || limitValues.invalid;
+  const duplicate = !needsRic && existingKeys.has(key);
   const error = duplicate
     ? `${entityId} already has this limit; edit it in the grid`
     : errorProp;
 
   const changeMetric = (next: LimitMetric) => {
     setMetric(next);
-    setScope(LIMIT_METRIC_INFO[next].scope);
+    setScope(scopesOf(next, carveOut)[0]);
     setPeriod(LIMIT_METRIC_INFO[next].period);
   };
 
@@ -140,7 +152,7 @@ export const AddLimitDialog = ({
       onConfirm={confirm}
       onKeyDown={confirmOnEnter(confirm)}
       open
-      title="Add limit"
+      title={carveOut ? "Add RIC carve-out" : "Add limit"}
     >
       <FormField>
         <FormFieldLabel>Applies to</FormFieldLabel>
@@ -167,7 +179,7 @@ export const AddLimitDialog = ({
       </FormField>
       <LimitMetricFields
         metric={metric}
-        metrics={LIMIT_METRICS}
+        metrics={metrics}
         onMetricChange={changeMetric}
         onPeriodChange={setPeriod}
         period={period}
@@ -181,7 +193,7 @@ export const AddLimitDialog = ({
           }
           value={scope}
         >
-          {scopesOf(metric).map((s) => (
+          {scopesOf(metric, carveOut).map((s) => (
             <ToggleButton key={s} value={s}>
               {SCOPE_CHOICE_LABEL[s] ?? s}
             </ToggleButton>

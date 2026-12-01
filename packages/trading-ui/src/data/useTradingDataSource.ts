@@ -13,6 +13,21 @@ export type TradingDataSourceOptions = Omit<
 >;
 
 /**
+ * engine-local 5.0.0's VuuDataSource ignores the `tree` option, so its rows
+ * would be flat: set it on the config instead. Remove once engine-local
+ * passes it on.
+ */
+const withTree = (
+  dataSource: DataSource,
+  tree: TradingDataSourceOptions["tree"],
+) => {
+  if (tree && !dataSource.config.tree) {
+    dataSource.config = { ...dataSource.config, tree };
+  }
+  return dataSource;
+};
+
+/**
  * A DataSource for a trading table from the nearest data provider (local
  * test data, remote server or portal host - see TradingDataProvider).
  *
@@ -30,11 +45,14 @@ export const useTradingDataSource = (
   // biome-ignore lint/correctness/useExhaustiveDependencies: options are initial config only
   const dataSource = useMemo(
     () =>
-      new VuuDataSource({
-        columns: tradingColumnNames(table),
-        ...options,
-        table: tradingVuuTable(table),
-      }),
+      withTree(
+        new VuuDataSource({
+          columns: tradingColumnNames(table),
+          ...options,
+          table: tradingVuuTable(table),
+        }),
+        options.tree,
+      ),
     [VuuDataSource, table],
   );
   // Unsubscribe a tick after unmount, so StrictMode's simulated unmount and

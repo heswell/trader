@@ -1,7 +1,6 @@
 import {
   type CanSaveSessionResult,
   type CellEdit,
-  type Column,
   CreateSessionTableRpcHandler,
   type DataTable,
   InMemSessionDataTable,
@@ -16,9 +15,15 @@ import {
   CLIENT_ADMIN_RPC_NAMES,
   LIMIT_SETUP_EDITABLE_COLUMNS,
   LIMIT_TEMPLATE_EDITABLE_COLUMNS,
+  LIMIT_TREE_NOT_SAVED,
   LIMITS_RPC_NAMES,
   limitSetup,
+  limitOwnValuesBelow,
+  limitKeyOf,
   limitTemplateLimits,
+  limitTree,
+  type LimitTreeRow,
+  limitTreeMetricOf,
   OMS_RPC_NAMES,
   ORDER_ENTRY_EDITABLE_COLUMNS,
   ORDER_ENTRY_RPC_NAMES,
@@ -27,9 +32,11 @@ import {
   PARENT_ORDER_PROGRESS_COLUMNS,
   parentOrders,
   RejectReason,
+  resolveLimitTree,
   RpcName,
   validateAmend,
   validateLimitSetupValue,
+  validateLimitTreeValue,
 } from "@heswell/trading-schemas";
 import type { RpcResult } from "@vuu-ui/vuu-protocol-types";
 import type { OmsService } from "../../engine/OmsService";
@@ -50,17 +57,33 @@ const error = (errorMessage: string): RpcResult => ({
   errorMessage,
 });
 
+/**
+ * The table's name, or its source table's for a session table. A
+ * createSessionTable session has its blueprint's name (`edit-limitSetup`),
+ * a beginEditSession one its source table's.
+ */
+const sourceName = (table: DataTable) =>
+  (table instanceof InMemSessionDataTable ? table.sourceTable : table).tableDef
+    .name;
+
 const isParentOrders = (table: DataTable) =>
-  table.tableDef.name === parentOrders.name;
+  sourceName(table) === parentOrders.name;
 
 const isLimitSetup = (table: DataTable) =>
-  table.tableDef.name === limitSetup.name;
+  sourceName(table) === limitSetup.name;
 
 const isTemplateLimits = (table: DataTable) =>
-  table.tableDef.name === limitTemplateLimits.name;
+  sourceName(table) === limitTemplateLimits.name;
+
+const isLimitTree = (table: DataTable) => sourceName(table) === limitTree.name;
 
 const SESSION_TABLES =
-  "only parentOrders, limitSetup and limitTemplateLimits support edit sessions";
+  "only parentOrders, limitSetup, limitTree and limitTemplateLimits support edit sessions";
+
+/** vuu's inherited-value-cell: the rows below that set their own value. */
+const OWN_VALUES_BELOW = "getOwnValuesBelow";
+/** Requests that can change the values a limitTree session inherits. */
+const TREE_CHANGES = new Set(["addRow", "editCell", "undoRowChange"]);
 
 /** A table row (an array by columnMap) as column -> value. */
 const rowValues = (table: DataTable, row: readonly unknown[]) =>
@@ -121,13 +144,6 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     }
   }
 
-  /** vuu's CSV upload numbers the rows it adds to an import session. */
-  protected getSessionTableCustomColumns(sourceTable: DataTable): Column[] {
-    if (!isTemplateLimits(sourceTable)) return [];
-    const index = sourceTable.tableDef.columns.length;
-    return [{ name: "vuuRowNum", dataType: "int", index }];
-  }
-
   protected getStaleColumns(
     ...args: Parameters<CreateSessionTableRpcHandler["getStaleColumns"]>
   ) {
@@ -145,6 +161,7 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
       SESSION_RPCS.has(rpcName) &&
       !isParentOrders(table) &&
       !isLimitSetup(table) &&
+      !isLimitTree(table) &&
       !isTemplateLimits(table)
     ) {
       return error(`${rpcName}: ${SESSION_TABLES}`);
@@ -152,11 +169,37 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     if (
       rpcName === "addRow" &&
       !isLimitSetup(table) &&
+      !isLimitTree(table) &&
       !isTemplateLimits(table)
     ) {
       return error("addRow: use createOrder to enter orders");
     }
-    return super.processRpcRequest(rpcName, params);
+    if (rpcName === OWN_VALUES_BELOW && isLimitTree(table)) {
+      // a session has only the rows its user can see
+      if (!(table instanceof InMemSessionDataTable)) {
+        return error(`${rpcName}: needs an edit session`);
+      }
+      const { key, column } = params.namedParams;
+      const data = limitOwnValuesBelow(
+        tableRows(table),
+        String(key),
+        String(column),
+      );
+      return { type: "SUCCESS_RESULT", data };
+    }
+    const result = super.processRpcRequest(rpcName, params);
+    if (
+      !TREE_CHANGES.has(rpcName) ||
+      !isLimitTree(table) ||
+      !(table instanceof InMemSessionDataTable)
+    ) {
+      return result;
+    }
+    if (result instanceof Promise) {
+      return result.finally(() => resolveTreeSession(table));
+    }
+    resolveTreeSession(table);
+    return result;
   }
 
   /**
@@ -181,6 +224,7 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
         column,
       );
     }
+    if (isLimitTree(table)) return limitTreeMetricOf(column) !== undefined;
     if (isTemplateLimits(table)) {
       return (LIMIT_TEMPLATE_EDITABLE_COLUMNS as readonly string[]).includes(
         column,
@@ -219,6 +263,19 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
         validateLimitSetupValue(column, value)
       );
     }
+    if (isLimitTree(table)) {
+      const row = treeRow(table, key);
+      const metric = limitTreeMetricOf(column)?.metric ?? "";
+      const limitKey = limitKeyOf(
+        String(row.entityId),
+        metric,
+        String(row.ric),
+      );
+      return (
+        this.oms.limitSetup.lockOf(limitKey) ??
+        validateLimitTreeValue(row, column, value)
+      );
+    }
     if (isTemplateLimits(table)) {
       return validateLimitSetupValue(column, value);
     }
@@ -241,6 +298,7 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     ctx: RequestContext,
   ): CanSaveSessionResult {
     const user = ctx.user as TradingUser;
+    if (isLimitTree(prepared.sourceTable)) return LIMIT_TREE_NOT_SAVED;
     if (isLimitSetup(prepared.sourceTable)) {
       const actor = { user: user.name, access: this.oms.accessFor(user) };
       const checked = this.oms.limitSetup.prepare(
@@ -329,6 +387,27 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     return { type: "SUCCESS_RESULT", data: { results } };
   }
 }
+
+const treeRow = (table: DataTable, key: string): LimitTreeRow =>
+  rowValues(table, table.getRowAtKey(key));
+
+const tableRows = (table: DataTable): LimitTreeRow[] =>
+  table.rows.map((row) => rowValues(table, row));
+
+/**
+ * Bring the inherited values of a limitTree session up to date. Rows are
+ * updated without naming a column, so they don't count as edited.
+ */
+const resolveTreeSession = (table: InMemSessionDataTable) => {
+  for (const [nodeId, values] of resolveLimitTree(tableRows(table))) {
+    const index = table.rowIndexAtKey(nodeId);
+    const row = table.rows[index].slice();
+    for (const [column, value] of Object.entries(values)) {
+      row[table.columnMap[column]] = value as (typeof row)[number];
+    }
+    table.update(index, row);
+  }
+};
 
 /**
  * A limit session's changes, each with its session row's values. An
