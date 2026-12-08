@@ -6,7 +6,7 @@ These are the source files of the design canvas, kept with the code as the spec.
 
 ## Chosen: option B (minimal)
 
-Approved 2026-12-08. This canvas now holds only option B, and is kept up to date as the UI is revised.
+Approved 2026-12-08, built in #166 (merged 2026-12-08). This canvas now holds only option B, and is kept up to date as the UI is revised.
 
 | | Light | Dark |
 | --- | --- | --- |
