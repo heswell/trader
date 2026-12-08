@@ -14,19 +14,19 @@
       "x": 0,
       "y": 0,
       "w": 1720,
-      "h": 1100,
+      "h": 1240,
       "title": "Ladder today, and following / paused as proposed"
     },
     "Behaviour.dc.html": {
       "x": 0,
-      "y": 1220,
+      "y": 1360,
       "w": 1720,
       "h": 1320,
       "title": "How centring follows the market: pinned, today, proposed"
     },
     "Queue.dc.html": {
       "x": 0,
-      "y": 2660,
+      "y": 2800,
       "w": 1720,
       "h": 1000,
       "title": "Queue view and the Q queue panel"
