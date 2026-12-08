@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trader workspace, option B (playground)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@font-face{font-family:"Nunito Sans";font-style:normal;font-weight:300 800;font-display:swap;src:url(/_blob/4732bf879bc1f8f686d3846839ec0b31) format("woff2")}
+a{color:inherit}a:hover{color:inherit}
+button,input{font:inherit;color:inherit}
+.t-light{--handle:#B4BAC1;--bg:#FFFFFF;--fg:#1F2329;--mut:#5B6168;--th:#4C5157;--fld:#C9CDD2;--chip:#E6E8EB;--chipfg:#3B4047;--stripe:#F5F7F8;--rowline:rgba(0,0,0,.1);--ladline:rgba(0,0,0,.2);--sel:#F0E8F8;--up:#14804A;--dn:#C4302B;--upbg:#BFE3CC;--dnbg:#F3C4C2;--bidbg:#D3EBDC;--askbg:#F8DAD8;--wsline:#CCCCCC;--navline:#E6E8EB;--chart:#2F4C7A;--soft:#EEF0F2;--ghline:#E1E4E8;--grip:#9AA1A9;--bar:#E2E5E8;--sline:#ACAEB0;--tgon:#3B4047;--tgonfg:#FFFFFF;--avatar:#3B4047;--shadow:rgba(20,28,40,.07);--pick:rgba(0,0,0,.18);--fbline:rgba(0,0,0,.3);--qfl:#D6DBE2;--ftline:rgba(0,0,0,.4);--selfg:#4E0F8A;--pfg:#000000;--pchg:#BA1729;--focus:#00457E;--shover:rgba(0,0,0,.4);--tipbg:#1F2329;--tipfg:#FFFFFF}
+.t-dark{--handle:#56606A;--bg:#101820;--fg:#FFFFFF;--mut:#B1B5B9;--th:#B1B5B9;--fld:#4A5259;--chip:#2A333B;--chipfg:#D5D8DB;--stripe:#1A2229;--rowline:rgba(255,255,255,.1);--ladline:rgba(255,255,255,.2);--sel:#3B2A55;--up:#4FC27A;--dn:#F0705F;--upbg:#1E4D33;--dnbg:#5A2523;--bidbg:#1B3D2A;--askbg:#4A2120;--wsline:rgba(255,255,255,.2);--navline:rgba(255,255,255,.12);--chart:#8FB4EA;--soft:#232B33;--ghline:rgba(255,255,255,.15);--grip:#6B737B;--bar:#2A333B;--sline:#5F6469;--tgon:#E6E8EB;--tgonfg:#101820;--avatar:#4A5259;--shadow:rgba(0,0,0,.45);--pick:rgba(255,255,255,.18);--fbline:rgba(255,255,255,.3);--qfl:#36404A;--ftline:rgba(255,255,255,.4);--selfg:#E3D0F7;--pfg:#FFFFFF;--pchg:#FF5D57;--focus:#8CC6FF;--shover:rgba(255,255,255,.4);--tipbg:#E6E8EB;--tipfg:#101820}
+.ws .pn{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1 1 0;box-sizing:border-box;overflow:hidden}
+.ws .hd{height:27px;flex:0 0 27px;display:flex;align-items:center;gap:6px;padding:0 4px 0 8px;background:var(--chrome);box-sizing:border-box}
+.ws .hd.tabs{padding-left:0;align-items:stretch}
+.ws .bd{flex:1;min-height:0;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}
+.m-current .pn{border:1px solid var(--line)}.m-current .hd{border-bottom:1px solid var(--line)}
+.m-body .hd{border-bottom:1px solid var(--div)}.m-body .bd{border:1px solid var(--line);border-top:0}
+.m-panel .pn{border:1px solid var(--line)}.m-panel .hd{border-bottom:1px solid var(--div)}
+.m-flat .hd{border-bottom:1px solid var(--div)}
+.m-flat .gf,.m-flat .fb{background:var(--bg)}
+.m-shadow .pn{border-radius:4px;box-shadow:0 0 0 1px var(--line),0 1px 3px var(--shadow)}.m-shadow .hd{border-bottom:1px solid var(--div)}
+.ws .tab{position:relative}
+.ws .tab.lk{--ch:#D6493D}
+.lt-none .tdot{display:none}
+.lsel{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;margin-left:-4px;border:0;border-radius:3px;background:transparent;cursor:pointer;flex:none}
+.lsel:hover{background:var(--stripe)}
+.ws .sv,.ws .sx{flex:0 0 var(--gut);position:relative}
+.s-line .sv{background:var(--bg) linear-gradient(var(--sline),var(--sline)) center/1px 100% no-repeat}
+.s-line .sx{background:var(--bg) linear-gradient(var(--sline),var(--sline)) center/100% 1px no-repeat}
+.s-bar .sv,.s-bar .sx{background:var(--bar)}
+.s-hair .sv{background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.s-hair .sx{background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.s-grip .sv::after,.s-grip .sx::after{content:"";position:absolute;left:50%;top:50%;box-sizing:border-box;border:1px solid var(--grip);border-width:0 1px}
+.s-grip .sv::after{width:4px;height:28px;margin:-14px 0 0 -2px}
+.s-grip .sx::after{width:28px;height:4px;margin:-2px 0 0 -14px;border-width:1px 0}
+.s-handle .sv::after,.s-handle .sx::after{content:"";position:absolute;left:50%;top:50%;border-radius:1px;background:var(--handle)}
+.s-handle .sv::after{width:2px;height:24px;margin:-12px 0 0 -1px}
+.s-handle .sx::after{width:24px;height:2px;margin:-1px 0 0 -12px}
+.ws .sv.x-hover,.ws .sx.x-hover,.ws .sv.x-focus,.ws .sx.x-focus{z-index:2}
+.ws .sv.x-hover::before,.ws .sv.x-focus::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;border-radius:1px;background:var(--shover)}
+.ws .sx.x-hover::before,.ws .sx.x-focus::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;border-radius:1px;background:var(--shover)}
+.ws .sv.x-focus,.ws .sx.x-focus{outline:2px dotted var(--focus);outline-offset:-1px}
+.ws .sv.x-focus::before,.ws .sx.x-focus::before{background:var(--focus)}
+.ws .x-focus::after,.ws .x-hover::after{display:none}
+.sx.x-hover,.sv.x-hover{cursor:ew-resize}
+.stip{position:absolute;z-index:3;white-space:nowrap;padding:3px 8px;border-radius:4px;background:var(--tipbg);color:var(--tipfg);font-size:11px;font-weight:600;pointer-events:none}
+.tab{display:flex;align-items:center;gap:5px;padding:0 10px;border:0;background:transparent;color:var(--fg);cursor:pointer}
+.tab.on{box-shadow:inset 0 -2px 0 #6D18BD;font-weight:600}
+.tl{display:inline-flex;flex-direction:column}
+.tl::after{content:attr(data-text);font-weight:600;height:0;overflow:hidden;visibility:hidden;user-select:none}
+
+.ib{width:22px;height:22px;border:0;border-radius:3px;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);cursor:pointer;flex:none}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none;background:#D6493D}
+.tb{height:32px;flex:0 0 32px;display:flex;align-items:center;gap:8px;padding:0 6px;border-bottom:1px solid var(--soft)}
+.fld{height:22px;border:1px solid var(--fld);border-radius:2px;display:flex;align-items:center;padding:0 6px;color:var(--mut);box-sizing:border-box;background:var(--bg)}
+.chip{height:20px;padding:0 8px;display:inline-flex;align-items:center;background:var(--chip);color:var(--chipfg)}
+.tg{display:inline-flex;border:1px solid var(--fld);border-radius:2px;overflow:hidden}
+.tg span{height:20px;line-height:20px;padding:0 8px;font-weight:700;text-transform:uppercase;border-right:1px solid var(--fld);color:var(--mut)}
+.tg span:last-child{border-right:0}
+.g-strong .tg span.on{background:var(--tgon);color:var(--tgonfg)}
+.g-soft .tg span.on{background:var(--sel);color:var(--selfg)}
+.g-raised .tg{gap:1px;padding:1px;background:var(--stripe);border-color:var(--pick);border-radius:4px}
+.g-raised .tg span{height:20px;line-height:18px;box-sizing:border-box;border:1px solid transparent;border-radius:3px;color:var(--th)}
+.g-raised .tg span:last-child{border-right:1px solid transparent}
+.g-raised .tg span.on{background:var(--bg);border-color:var(--pick);color:var(--fg)}
+.gh,.gr{display:grid;align-items:center}
+.gh{height:24px;flex:0 0 24px;color:var(--th);border-bottom:1px solid var(--ghline)}
+.gr{height:20px;flex:0 0 20px;box-sizing:border-box;border-bottom:1px solid var(--rowline)}
+.z-on .gr.ev{background:var(--stripe)}
+.gr.lad{border-bottom-color:var(--ladline)}
+.gr.sel{background:var(--sel)}
+.gh>span,.gr>span{padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.r{text-align:right}.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}
+.num{font-variant-numeric:tabular-nums}
+.ci{grid-template-columns:70px minmax(0,1fr) 54px 40px 72px 72px}
+.co{grid-template-columns:64px 70px 44px 60px 64px minmax(0,1fr) 72px}
+.cl{grid-template-columns:1fr 1fr 76px 1fr 1fr}
+.ct{grid-template-columns:96px 1fr 70px 56px}
+.nv{display:flex;align-items:center;gap:10px;height:26px;padding:0 10px;border-radius:4px;color:var(--fg);text-decoration:none;position:relative}
+.nv svg{flex:none;color:var(--mut)}
+.nv i{position:absolute;left:24px;top:3px;width:6px;height:6px;border-radius:50%;background:#D6493D}
+.pstrip{display:flex;align-items:stretch;gap:1px;height:28px;padding:1px;box-sizing:border-box;background:var(--stripe);border:1px solid var(--pick);border-radius:6px;line-height:14px}
+.seg{height:24px;display:flex;align-items:center;gap:6px;padding:0 8px;border:1px solid transparent;border-radius:4px;box-sizing:border-box;background:transparent;font-size:11px;font-weight:600;color:var(--pfg);cursor:pointer}
+.seg.on{background:var(--bg);border-color:var(--pick)}
+.psearch{position:relative}
+.psearch::before{content:"";position:absolute;left:-2px;top:4px;bottom:4px;width:1px;background:var(--pick)}
+.sdot{width:8px;height:8px;border-radius:50%;border:2px solid;box-sizing:border-box;flex:none}
+.sric{font-size:12px;font-weight:700;letter-spacing:.12px}
+.fb{height:30px;flex:0 0 30px;display:flex;align-items:center;gap:4px;padding:0 4px;background:var(--stripe);border-bottom:1px solid var(--fbline);box-sizing:border-box}
+.qs{width:150px;height:24px;display:flex;align-items:center;gap:4px;padding:0 4px;border:1px solid var(--qfl);border-radius:3px;background:var(--bg);box-sizing:border-box}
+.qs input,.qf input{border:0;outline:0;background:transparent;min-width:0;width:100%;flex:1;padding:0;height:20px;font:inherit;color:var(--fg)}
+.qs input::placeholder{color:var(--mut)}
+.qf{height:24px;display:flex;align-items:stretch;border:1px solid var(--qfl);border-radius:3px;background:var(--bg);box-sizing:border-box;overflow:hidden;flex:none}
+.qf span{display:flex;align-items:center;padding:0 6px;background:var(--qfl);color:var(--th);font-weight:600}
+.qf input{padding:0 6px}
+.gf{height:22px;flex:0 0 22px;display:flex;align-items:stretch;gap:2px;padding:0 4px 0 2px;background:var(--stripe);box-shadow:inset 0 1px 0 var(--ftline);box-sizing:border-box}
+.gf>span{align-self:center}
+.ft{display:flex;align-items:center;padding:0 4px;border:1px solid transparent;border-top:0;background:transparent;color:var(--th);cursor:pointer}
+.ft.on{background:var(--bg);border-color:var(--ftline);color:var(--fg);font-weight:600}
+.nh{padding:14px 10px 4px;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--mut)}
+</style>
+</helmet>
+<div class="ws t-{{theme}} m-{{mode}} s-{{splitter}} g-{{toggle}} z-{{zebra}} lt-{{linkTab}}" style="--chrome:{{chromeBg}};--line:{{line}};--div:{{divider}};--gut:{{gutPx}};width:1680px;height:1050px;display:flex;background:var(--bg);font-family:'Nunito Sans',system-ui,sans-serif;font-size:11px;color:var(--fg);-webkit-font-smoothing:antialiased;overflow:hidden">
+  <nav aria-label="Portal" style="width:248px;flex:none;display:flex;flex-direction:column;padding:8px;box-sizing:border-box;border-right:1px solid var(--navline)">
+    <div style="display:flex;align-items:center;gap:8px;height:32px;padding:0 6px"><b style="font-size:14px">Trader</b><span style="flex:1"></span><button class="ib" type="button" aria-label="Notifications"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.004 6V3q0-.62.234-1.16.235-.55.633-.95.41-.41.961-.656A3 3 0 0 1 5.004 0h1.992q.621 0 1.172.234.55.246.95.657.409.398.644.949.234.54.234 1.16v3q.152.855.399 1.36.257.503.609.644H12V9H0v-.996h.996q.351-.141.598-.645.258-.504.41-1.359m7.605 2.004a3.7 3.7 0 0 1-.351-.809 9 9 0 0 1-.246-1.02L9 6V3q0-.82-.586-1.406a1.930 1.930 0 0 0-1.418-.586H5.004q-.832 0-1.418.586T3 3v3l-.012.176q-.105.563-.246 1.020-.14.456-.351.808zM6 12a1.52 1.52 0 0 1-1.066-.41 1.27 1.27 0 0 1-.434-.973v-.609h3v.609q0 .574-.445.973Q6.62 12 6 12"/></svg></button><button class="ib" type="button" aria-label="Collapse navigation"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M11.5 10.401 7.192 6 11.5 1.599 10.508.5 5 6l5.508 5.5z"/><path d="M7 10.401 2.692 6 7 1.599 6.008.5.5 6l5.508 5.5z"/></svg></button></div>
+    <div class="nh" style="display:flex;align-items:center;gap:8px">WORKSPACES<span style="flex:1"></span><span style="font-weight:400">1</span><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6.5 5.5H11v1H6.5V11h-1V6.5H1v-1h4.5V1h1z"/></svg></div>
+    <a href="#" class="nv" style="background:{{navSel}};font-weight:700"><svg width="14" height="14" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 8a1.5 1.5 0 0 0 1.404-2.03l1.59-1.59-.708-.707-1.53 1.53A1.5 1.5 0 1 0 6 8m.75-1.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0"/><path d="M11.197 10A6 6 0 1 0 .802 10zM11 7c0 .711-.149 1.387-.416 2H1.416A5 5 0 0 1 1 7h1.5q.001-.523.145-1H1.1a5 5 0 0 1 1.262-2.43l1.061 1.06c.228-.246.49-.46.78-.634L3.119 2.913c.686-.485 1.5-.8 2.38-.888v1.51a3.6 3.6 0 0 1 1 0v-1.51A5 5 0 0 1 10.9 6H9.354q.144.477.146 1z"/></svg>Trader<span style="flex:1"></span><span style="font-weight:400;font-size:10px;padding:0 5px;border-radius:3px;background:var(--bg)">default</span></a>
+    <a href="#" class="nv"><svg width="14" height="14" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6.5 5.5H11v1H6.5V11h-1V6.5H1v-1h4.5V1h1z"/></svg>New workspace</a>
+    <sc-for list="{{navSections}}" as="sec" hint-placeholder-count="4">
+      <div class="nh">{{sec.title}}</div>
+      <sc-for list="{{sec.items}}" as="n" hint-placeholder-count="4">
+        <span class="nv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"/></svg><sc-if value="{{n.dot}}" hint-placeholder-val="{{false}}"><i></i></sc-if>{{n.label}}<span style="flex:1"></span><span class="{{n.xc}}">{{n.x}}</span></span>
+      </sc-for>
+    </sc-for>
+    <span style="flex:1"></span>
+    <div style="display:flex;align-items:center;gap:6px;padding:4px 6px" class="mut"><span class="dot" style="width:7px;height:7px;background:#2E9E5B"></span>Connected</div>
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 6px;border-top:1px solid var(--navline)"><span style="width:24px;height:24px;border-radius:50%;background:var(--avatar);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:10px">AT</span><span style="display:flex;flex-direction:column"><b>Alice Trader</b><span class="mut">ACC-US-01</span></span></div>
+  </nav>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <div style="height:52px;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--wsline);box-sizing:border-box">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="mut">Workspaces /</span><b style="font-size:13px">Trader</b><span class="mut">Default</span></div>
+      <div class="pstrip"><div role="radiogroup" aria-label="Workspace channel" style="display:flex;gap:1px"><button class="seg on" type="button" role="radio" aria-checked="true" aria-label="Red channel, AAPL.OQ"><span class="sdot" style="background:#D6493D;border-color:#D6493D"></span><span class="sric">AAPL.OQ</span><span class="num" style="padding:0 3px;color:var(--th)">171.33</span><span class="num" style="font-size:10px;color:var(--pchg)">−2.06%</span></button><button class="seg" type="button" role="radio" aria-checked="false" aria-label="Green channel, no instrument"><span class="sdot" style="border-color:#3A9C56"></span><span class="sric" style="color:var(--th);font-weight:500">Link…</span></button><button class="seg" type="button" role="radio" aria-checked="false" aria-label="Blue channel, no instrument"><span class="sdot" style="border-color:#2670C8"></span><span class="sric" style="color:var(--th);font-weight:500">Link…</span></button><button class="seg" type="button" role="radio" aria-checked="false" aria-label="Yellow channel, no instrument"><span class="sdot" style="border-color:#D9A400"></span><span class="sric" style="color:var(--th);font-weight:500">Link…</span></button></div><button class="seg psearch" type="button" aria-label="Search instruments for the Red channel" style="width:22px;padding:0;justify-content:center;margin-left:1px;color:var(--th)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button></div>
+      <div style="display:flex;justify-content:flex-end"><button class="ib" type="button" aria-label="Add panel" style="background:#6D18BD;color:#FFFFFF;width:26px;height:26px"><svg width="13" height="13" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M29 16h-9V7a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v9H7a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9v9a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-9h9a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1z"/></svg></button></div>
+    </div>
+    <main style="flex:1;min-height:0;display:flex;padding:6px;background:{{appBg}}">
+      <div style="flex:7 1 0;min-width:0;display:flex;flex-direction:column">
+        <section class="pn" aria-label="Instruments">
+          <div class="hd"><span>All instruments</span><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg><span style="flex:1"></span><button class="ib" type="button" aria-label="Settings"><svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M12.95 8.65c.03-.21.05-.43.05-.65s-.02-.44-.05-.65l1.41-1.1a.33.33 0 0 0 .08-.43l-1.33-2.31a.33.33 0 0 0-.41-.15l-1.66.67a4.9 4.9 0 0 0-1.13-.65l-.25-1.770a.33.33 0 0 0-.33-.28H6.67a.33.33 0 0 0-.33.28l-.25 1.77c-.41.17-.78.39-1.13.65L3.3 3.37a.33.33 0 0 0-.41.15L1.56 5.82a.33.33 0 0 0 .08.43l1.41 1.1A5.3 5.3 0 0 0 3 8c0 .22.02.44.05.65l-1.41 1.1a.33.33 0 0 0-.08.43l1.33 2.31c.08.15.26.2.41.15l1.66-.67c.35.27.72.49 1.13.65l.25 1.77c.02.16.16.28.33.28h2.66c.17 0 .31-.12.33-.28l.25-1.77c.41-.17.78-.39 1.13-.65l1.66.67c.15.06.33 0 .41-.15l1.33-2.31a.33.33 0 0 0-.08-.43zM8 10.33a2.33 2.33 0 1 1 0-4.66 2.330 2.330 0 0 1 0 4.66z"/></svg></button><button class="ib" type="button" aria-label="Maximise"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 2h8a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm0 2v5h8V4Z"/></svg></button><button class="ib" type="button" aria-label="Close"><svg width="11" height="11" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M26.485 6.686L18 15.172 9.515 6.686a1 1 0 0 0-1.414 0L6.686 8.1a1 1 0 0 0 0 1.414L15.172 18l-8.486 8.485a1 1 0 0 0 0 1.414L8.1 29.314a1 1 0 0 0 1.414 0L18 20.828l8.485 8.486a1 1 0 0 0 1.414 0l1.415-1.414a1 1 0 0 0 0-1.414L20.828 18l8.486-8.485a1 1 0 0 0 0-1.414L27.9 6.686a1 1 0 0 0-1.415 0z"/></svg></button></div>
+          <div class="bd">
+            <div class="fb"><button class="ib" type="button" aria-label="Quick filters, no filters" style="width:24px;height:24px;border-radius:6px;background:rgba(59,91,140,.16);color:var(--fg)"><svg width="14" height="14" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M0 10C0 10.3667 0.3 10.6667 0.666667 10.6667H4V9.33333H0.666667C0.3 9.33333 0 9.63333 0 10ZM0 2C0 2.36667 0.3 2.66667 0.666667 2.66667H6.66667V1.33333H0.666667C0.3 1.33333 0 1.63333 0 2ZM6.66667 11.3333V10.6667H11.3333C11.7 10.6667 12 10.3667 12 10C12 9.63333 11.7 9.33333 11.3333 9.33333H6.66667V8.66667C6.66667 8.3 6.36667 8 6 8C5.63333 8 5.33333 8.3 5.33333 8.66667V11.3333C5.33333 11.7 5.63333 12 6 12C6.36667 12 6.66667 11.7 6.66667 11.3333ZM2.66667 4.66667V5.33333H0.666667C0.3 5.33333 0 5.63333 0 6C0 6.36667 0.3 6.66667 0.666667 6.66667H2.66667V7.33333C2.66667 7.7 2.96667 8 3.33333 8C3.7 8 4 7.7 4 7.33333V4.66667C4 4.3 3.7 4 3.33333 4C2.96667 4 2.66667 4.3 2.66667 4.66667ZM12 6C12 5.63333 11.7 5.33333 11.3333 5.33333H5.33333V6.66667H11.3333C11.7 6.66667 12 6.36667 12 6ZM8.66667 4C9.03333 4 9.33333 3.7 9.33333 3.33333V2.66667H11.3333C11.7 2.66667 12 2.36667 12 2C12 1.63333 11.7 1.33333 11.3333 1.33333H9.33333V0.666667C9.33333 0.3 9.03333 0 8.66667 0C8.3 0 8 0.3 8 0.666667V3.33333C8 3.7 8.3 4 8.66667 4Z"/></svg></button><label class="qs"><span style="display:inline-flex;color:var(--fg)"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M10.3333 9.33332H9.8066L9.61993 9.15332C10.4199 8.21999 10.8333 6.94666 10.6066 5.59332C10.2933 3.73999 8.7466 2.25999 6.87993 2.03332C4.05993 1.68666 1.6866 4.05999 2.03326 6.87999C2.25993 8.74666 3.73993 10.2933 5.59326 10.6067C6.9466 10.8333 8.21993 10.42 9.15326 9.61999L9.33326 9.80666V10.3333L12.1666 13.1667C12.4399 13.44 12.8866 13.44 13.1599 13.1667C13.4333 12.8933 13.4333 12.4467 13.1599 12.1733L10.3333 9.33332ZM6.33326 9.33332C4.67326 9.33332 3.33326 7.99332 3.33326 6.33332C3.33326 4.67332 4.67326 3.33332 6.33326 3.33332C7.99326 3.33332 9.33326 4.67332 9.33326 6.33332C9.33326 7.99332 7.99326 9.33332 6.33326 9.33332Z"/></svg></span><input placeholder="Search" aria-label="Search"></label><label class="qf" style="width:112px"><span>Exchange</span><input aria-label="Exchange" value=""></label><label class="qf" style="width:97px"><span>Sector</span><input aria-label="Sector" value=""></label><label class="qf" style="width:89px"><span>Type</span><input aria-label="Type" value=""></label><span style="flex:1"></span><button class="ib" type="button" aria-label="Choose quick filter columns" style="width:24px;height:24px;color:var(--fg)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11"/></svg></button></div>
+            <div class="gh ci"><span>RIC</span><span>Description</span><span>Exchange</span><span>Ccy</span><span class="r">Bid</span><span class="r">Ask</span></div>
+            <div style="flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column">
+            <sc-for list="{{instruments}}" as="it" hint-placeholder-count="23">
+              <div class="gr ci num {{it.cls}}"><span>{{it.ric}}</span><span>{{it.name}}</span><span>{{it.ex}}</span><span>{{it.ccy}}</span><span class="r" style="{{it.bidBg}}">{{it.bid}}</span><span class="r">{{it.ask}}</span></div>
+            </sc-for>
+            </div>
+            <div class="gf" role="tablist" aria-label="Column sets"><button class="ft on" type="button" role="tab" aria-selected="true">Watchlist</button><button class="ft" type="button" role="tab" aria-selected="false">Screening</button><button class="ft" type="button" role="tab" aria-selected="false">Options</button><button class="ft" type="button" aria-label="New column set" style="width:22px;justify-content:center">+</button><span style="flex:1"></span><span class="mut num" style="margin-right:8px">504 rows</span><span style="display:inline-flex;align-items:center;gap:4px;font-weight:600;padding:0 4px"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11"/></svg>Columns</span></div>
+          </div>
+        </section>
+        <div class="sx" role="separator" aria-orientation="horizontal"></div>
+        <section class="pn" aria-label="Orders, Fills, Positions">
+          <div class="hd tabs"><button class="tab on" type="button"><span class="tl" data-text="Orders">Orders</span></button><button class="tab" type="button"><span class="tl" data-text="Fills">Fills</span></button><button class="tab" type="button"><span class="tl" data-text="Positions">Positions</span></button><span style="flex:1"></span><button class="ib" type="button" aria-label="Maximise" style="align-self:center;margin-right:4px"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 2h8a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm0 2v5h8V4Z"/></svg></button></div>
+          <div class="bd">
+            <div class="tb"><span class="tg"><span class="on">Working</span><span>Filled</span><span>Closed</span><span>All</span></span><span style="flex:1"></span><span class="fld" style="color:var(--dn);font-weight:700">CANCEL ALL</span></div>
+            <div class="gh co"><span>Order</span><span>RIC</span><span>Side</span><span class="r">Qty</span><span class="r">Price</span><span>Filled</span><span>Status</span></div>
+            <sc-for list="{{orders}}" as="o" hint-placeholder-count="10">
+              <div class="gr co num {{o.cls}}"><span>{{o.id}}</span><span>{{o.ric}}</span><span class="{{o.sc}}" style="font-weight:700">{{o.side}}</span><span class="r">{{o.qty}}</span><span class="r">{{o.px}}</span><span style="display:flex;align-items:center"><i style="flex:1;height:4px;border-radius:2px;background:var(--chip);display:flex;overflow:hidden"><b style="display:block;width:{{o.pct}};background:#3B82D9"></b></i></span><span class="mut">{{o.st}}</span></div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+      <div class="sv x-{{splitV}}" role="separator" aria-orientation="vertical" aria-label="Resize Instruments, Orders and Ticket, Chart" tabindex="0"><sc-if value="{{showTip}}" hint-placeholder-val="{{false}}"><span class="stip" style="left:14px;top:230px">Resize Instruments, Orders and Ticket, Chart · ← →</span></sc-if></div>
+      <div style="flex:5 1 0;min-width:0;display:flex;flex-direction:column">
+        <section class="pn" aria-label="Ticket" style="flex:12 1 0">
+          <div class="hd"><span class="dot"></span><span>Ticket</span><span style="flex:1"></span><button class="ib" type="button" aria-label="Maximise"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 2h8a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm0 2v5h8V4Z"/></svg></button><button class="ib" type="button" aria-label="Close"><svg width="11" height="11" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M26.485 6.686L18 15.172 9.515 6.686a1 1 0 0 0-1.414 0L6.686 8.1a1 1 0 0 0 0 1.414L15.172 18l-8.486 8.485a1 1 0 0 0 0 1.414L8.1 29.314a1 1 0 0 0 1.414 0L18 20.828l8.485 8.486a1 1 0 0 0 1.414 0l1.415-1.414a1 1 0 0 0 0-1.414L20.828 18l8.486-8.485a1 1 0 0 0 0-1.414L27.9 6.686a1 1 0 0 0-1.415 0z"/></svg></button></div>
+          <div class="bd" style="padding:10px;gap:10px">
+            <div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:14px">AAPL.OQ</b><span class="mut">Apple Inc · XNAS · USD</span><span style="flex:1"></span><span class="fld">ACC-US-01</span></div>
+            <div style="display:grid;grid-template-columns:1fr 70px 1fr;border:1px solid var(--fld);border-radius:3px;overflow:hidden"><span style="padding:6px 8px;display:flex;flex-direction:column"><span class="mut">SELL</span><b class="num" style="font-size:16px">170.43</b></span><span style="display:flex;flex-direction:column;align-items:center;justify-content:center" class="mut num">spread<b style="color:var(--fg)">0.15</b></span><span style="padding:6px 8px;display:flex;flex-direction:column;align-items:flex-end;background:#14804A;color:#FFFFFF"><span>BUY</span><b class="num" style="font-size:16px">170.58</b></span></div>
+            <div style="display:flex;gap:14px;border-bottom:1px solid var(--soft);padding-bottom:6px"><b style="box-shadow:0 2px 0 #6D18BD">Limit</b><span>Market</span><span>Stop</span><span>Stop limit</span><span style="flex:1"></span><span class="fld">Day</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 10px">
+              <label style="display:flex;flex-direction:column;gap:3px"><span class="mut">Quantity</span><input class="fld num" value="100" style="height:26px;width:100%;min-width:0;color:var(--fg)"></label>
+              <label style="display:flex;flex-direction:column;gap:3px"><span class="mut">Limit price</span><input class="fld num" value="170.50" style="height:26px;width:100%;min-width:0;color:var(--fg)"></label>
+            </div>
+            <label style="display:flex;flex-direction:column;gap:3px"><span class="mut">Execution</span><input class="fld" value="DMA" style="height:26px;width:100%;min-width:0;color:var(--fg)"></label>
+            <button type="button" style="height:40px;border:0;border-radius:3px;background:#14804A;color:#FFFFFF;font-weight:700;cursor:pointer;text-align:left;padding:0 12px">Buy AAPL.OQ · 100 @ 170.50</button>
+          </div>
+        </section>
+        <div class="sx" role="separator" aria-orientation="horizontal"></div>
+        <section class="pn" aria-label="Chart, Depth, Depth chart, History" style="flex:18 1 0">
+          <div class="hd tabs"><button class="tab on lk" type="button" role="tab" aria-selected="true" aria-description="Linked to the red channel"><span class="dot tdot"></span><span class="tl" data-text="Chart">Chart</span></button><button class="tab lk" type="button" role="tab" aria-selected="false" aria-description="Linked to the red channel"><span class="tl" data-text="Depth">Depth</span></button><button class="tab lk" type="button" role="tab" aria-selected="false" aria-description="Linked to the red channel"><span class="tl" data-text="Depth chart">Depth chart</span></button><button class="tab lk" type="button" role="tab" aria-selected="false" aria-description="Linked to the red channel"><span class="tl" data-text="History">History</span></button><span style="flex:1"></span><button class="ib" type="button" aria-label="Maximise" style="align-self:center;margin-right:4px"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 2h8a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm0 2v5h8V4Z"/></svg></button></div>
+          <div class="bd">
+            <div class="tb"><sc-if value="{{linkBody}}" hint-placeholder-val="{{false}}"><button class="lsel" type="button" aria-label="Link group: red channel" aria-haspopup="menu"><span class="dot" style="background:#D6493D"></span></button></sc-if><b>AAPL.OQ</b><span style="flex:1"></span><span class="tg"><span>1S</span><span class="on">1M</span><span>5M</span></span></div>
+            <svg viewBox="0 0 400 300" preserveAspectRatio="none" style="flex:1;width:100%;min-height:0;color:var(--chart)" role="img" aria-label="AAPL.OQ price, intraday"><path d="M0 60H400M0 120H400M0 180H400M0 240H400" stroke="var(--soft)" vector-effect="non-scaling-stroke"/><polyline points="{{chartPts}}" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
+          </div>
+        </section>
+      </div>
+      <div class="sv" role="separator" aria-orientation="vertical"></div>
+      <div style="flex:5 1 0;min-width:0;display:flex;flex-direction:column">
+        <section class="pn" aria-label="Ladder" style="flex:2 1 0">
+          <div class="hd"><span class="dot"></span><span>Ladder</span><span style="flex:1"></span><button class="ib" type="button" aria-label="Maximise"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 2h8a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm0 2v5h8V4Z"/></svg></button><button class="ib" type="button" aria-label="Close"><svg width="11" height="11" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M26.485 6.686L18 15.172 9.515 6.686a1 1 0 0 0-1.414 0L6.686 8.1a1 1 0 0 0 0 1.414L15.172 18l-8.486 8.485a1 1 0 0 0 0 1.414L8.1 29.314a1 1 0 0 0 1.414 0L18 20.828l8.485 8.486a1 1 0 0 0 1.414 0l1.415-1.414a1 1 0 0 0 0-1.414L20.828 18l8.486-8.485a1 1 0 0 0 0-1.414L27.9 6.686a1 1 0 0 0-1.415 0z"/></svg></button></div>
+          <div class="bd">
+            <div class="tb"><span>AAPL.OQ · Qty 100</span><span style="flex:1"></span><span class="tg"><span class="on">Confirm</span><span>1-click</span></span></div>
+            <div class="gh cl" style="border-bottom-color:var(--ladline)"><span style="color:#3E8FD6">My bids</span><span class="r">Bid qty</span><span class="r" style="background:var(--stripe)">Price</span><span>Ask qty</span><span style="color:#3E8FD6">My offers</span></div>
+            <sc-for list="{{ladder}}" as="l" hint-placeholder-count="28">
+              <div class="gr lad cl num"><span></span><span class="r" style="{{l.bidBg}}">{{l.bid}}</span><span class="r" style="background:var(--stripe);{{l.pxStyle}}">{{l.px}}</span><span style="{{l.askBg}}">{{l.ask}}</span><span></span></div>
+            </sc-for>
+          </div>
+        </section>
+        <div class="sx x-{{splitH}}" role="separator" aria-orientation="horizontal" aria-label="Resize Ladder and Tape" tabindex="0"></div>
+        <section class="pn" aria-label="Tape" style="flex:1 1 0">
+          <div class="hd"><span class="dot"></span><span>Tape</span><span style="flex:1"></span><button class="ib" type="button" aria-label="Maximise"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 2h8a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm0 2v5h8V4Z"/></svg></button><button class="ib" type="button" aria-label="Close"><svg width="11" height="11" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M26.485 6.686L18 15.172 9.515 6.686a1 1 0 0 0-1.414 0L6.686 8.1a1 1 0 0 0 0 1.414L15.172 18l-8.486 8.485a1 1 0 0 0 0 1.414L8.1 29.314a1 1 0 0 0 1.414 0L18 20.828l8.485 8.486a1 1 0 0 0 1.414 0l1.415-1.414a1 1 0 0 0 0-1.414L20.828 18l8.486-8.485a1 1 0 0 0 0-1.414L27.9 6.686a1 1 0 0 0-1.415 0z"/></svg></button></div>
+          <div class="bd">
+            <div class="gh ct"><span>Time</span><span class="r">Price</span><span class="r">Size</span><span>Side</span></div>
+            <sc-for list="{{tape}}" as="t" hint-placeholder-count="13">
+              <div class="gr ct num {{t.cls}}"><span class="mut">{{t.time}}</span><span class="r {{t.sc}}">{{t.px}}</span><span class="r">{{t.qty}}</span><span class="{{t.sc}}">{{t.side}}</span></div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Panels"},"mode":{"editor":"enum","options":["current","body","panel","shadow","flat"],"default":"flat","section":"Panels"},"splitV":{"editor":"enum","options":["none","hover","focus"],"default":"none","section":"Splitters"},"splitH":{"editor":"enum","options":["none","hover","focus"],"default":"none","section":"Splitters"},"tip":{"editor":"boolean","default":false,"section":"Splitters"},"toggle":{"editor":"enum","options":["strong","soft","raised"],"default":"raised","section":"Panels"},"linkTab":{"editor":"enum","options":["dot","none"],"default":"none","section":"Linking"},"linkIn":{"editor":"enum","options":["header","body"],"default":"body","section":"Linking"},"zebra":{"editor":"enum","options":["off","on"],"default":"off","section":"Grid"},"splitter":{"editor":"enum","options":["line","plain","grip","bar","handle","hair"],"default":"hair","section":"Splitters"},"gutter":{"editor":"range","min":2,"max":12,"step":1,"unit":"px","default":9,"section":"Splitters"},"appBg":{"editor":"color","options":["#FFFFFF","#F5F7F8","#101820","#1A2229"],"default":"#FFFFFF","section":"Colours"},"chromeBg":{"editor":"color","options":["#FFFFFF","#F5F7F8","#101820","#1A2229"],"default":"#FFFFFF","section":"Colours"},"line":{"editor":"color","options":["#ACAEB0","#D5D9DD","#5F6469","#313A42"],"default":"#D5D9DD","section":"Colours"},"divider":{"editor":"color","options":["#EBEDEF","#D5D9DD","#E6E8EB","#232B33","#283038"],"default":"#EBEDEF","section":"Colours"},"$preview":{"width":1680,"height":1050}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const ins = [
+      ['AAPL.OQ','Apple Inc','XNAS','USD','170.43','170.58',''],['AAL.L','Anglo American plc','XLON','GBX','367.4','367.6','up'],
+      ['ABF.L','Associated British Foods','XLON','GBX','3,650','3,652','dn'],['ADM.L','Admiral Group plc','XLON','GBX','1,429.0','1,429.5','dn'],
+      ['ADN.L','Aberdeen Asset Management','XLON','GBX','379.0','379.2',''],['AHT.L','Ashtead Group plc','XLON','GBX','1,003.0','1,003.5',''],
+      ['ANTO.L','Antofagasta plc','XLON','GBX','397.3','397.5','up'],['ARM.L','ARM Holdings plc','XLON','GBX','1,094.0','1,094.5',''],
+      ['AV.L','Aviva plc','XLON','GBX','479.1','479.3','up'],['AZN.L','AstraZeneca plc','XLON','GBX','4,864','4,866','up'],
+      ['BA.L','BAE Systems plc','XLON','GBX','443.4','443.6','up'],['BAB.L','Babcock International','XLON','GBX','1,028.0','1,028.5',''],
+      ['BARC.L','Barclays plc','XLON','GBX','181.2','181.3',''],['BATS.L','British American Tobacco','XLON','GBX','4,171','4,173','dn'],
+      ['BDEV.L','Barratt Developments','XLON','GBX','580.0','580.5','up'],['BG.L','BG Group plc','XLON','GBX','868.5','869.0',''],
+      ['BKG.L','Berkeley Group Holdings','XLON','GBX','2,686','2,688','up'],['BLND.L','British Land Co plc','XLON','GBX','669.0','669.5','dn'],
+      ['BLT.L','BHP Billiton plc','XLON','GBX','718.0','718.5',''],
+      ['BNZL.L','Bunzl plc','XLON','GBX','2,131.0','2,132.0','dn'],['BP.L','BP plc','XLON','GBX','442.0','442.2','up'],['BRBY.L','Burberry Group plc','XLON','GBX','1,129.0','1,129.5',''],['CCL.L','Carnival plc','XLON','GBX','3,337','3,339','up']
+    ];
+    const stripe = (i) => (i % 2 === 1 ? 'ev' : '');
+    const instruments = ins.map((r, i) => ({ ric:r[0], name:r[1], ex:r[2], ccy:r[3], bid:r[4], ask:r[5], bidBg: r[6]==='up' ? 'background:var(--upbg)' : r[6]==='dn' ? 'background:var(--dnbg)' : '', cls: i===0 ? 'sel' : stripe(i) }));
+    const os = [
+      ['O-1042','AAPL.OQ','BUY','100','170.50','0%','New'],['O-1041','BARC.L','SELL','20,000','181.40','35%','Partial'],
+      ['O-1039','AZN.L','BUY','300','4,860','60%','Partial'],['O-1037','BA.L','SELL','4,000','443.80','0%','New'],
+      ['O-1036','AV.L','BUY','15,000','479.00','80%','Partial'],['O-1033','ANTO.L','SELL','500','398.00','0%','New'],
+      ['O-1031','ARM.L','BUY','1,200','1,093.5','10%','Partial'],['O-1028','BDEV.L','BUY','8,000','579.50','0%','New'],
+      ['O-1026','BKG.L','SELL','1,500','2,690','50%','Partial'],['O-1024','ADM.L','BUY','2,000','1,428.0','0%','New']
+    ];
+    const orders = os.map((r, i) => ({ id:r[0], ric:r[1], side:r[2], sc:r[2]==='BUY'?'up':'dn', qty:r[3], px:r[4], pct:r[5], st:r[6], cls: i===0 ? 'sel' : stripe(i) }));
+    const ladder = [];
+    for (let i = 0; i < 28; i++) {
+      const px = 170.85 - i * 0.03;
+      const ask = i < 14, near = i === 13 || i === 14;
+      const qa = ask ? [0,0,232,0,0,657,0,0,98,99,0,0,0,261][i] : 0;
+      const qb = ask ? 0 : [107,0,0,284,0,0,331,146,0,231,0,424,275,0][i - 14];
+      ladder.push({ px: px.toFixed(2), ask: qa ? String(qa) : '', bid: qb ? String(qb) : '', askBg: qa ? 'background:var(--askbg)' : '', bidBg: qb ? 'background:var(--bidbg)' : '', pxStyle: near ? 'font-weight:700' : '' });
+    }
+    const tp = [['23:00:17.217','170.58','82','Buy'],['23:00:17.122','170.43','29','Sell'],['23:00:17.057','170.43','1','Sell'],['23:00:16.965','170.40','19','Sell'],['23:00:16.923','170.49','41','Buy'],['23:00:16.512','170.43','14','Sell'],['23:00:16.448','170.43','28','Sell'],['23:00:16.381','170.46','33','Sell'],['23:00:16.277','170.48','7','Sell'],['23:00:16.277','170.64','6','Buy'],['23:00:16.277','170.61','112','Buy'],['23:00:15.996','170.59','20','Buy'],['23:00:15.805','170.55','19','Buy']];
+    const tape = tp.map((r, i) => ({ time:r[0], px:r[1], qty:r[2], side:r[3], sc: r[3]==='Buy' ? 'up' : 'dn', cls: stripe(i) }));
+    const pts = [];
+    let y = 60;
+    for (let i = 0; i <= 160; i++) { y += Math.sin(i * 0.9) * 5 + Math.cos(i * 0.31) * 4 + (i > 130 ? 2.6 : 0.55); pts.push((i * 2.5) + ',' + Math.max(20, Math.min(285, y)).toFixed(1)); }
+    const navSections = [{"title": "TRADING", "items": [{"label": "Watchlist", "d": "M4 6h9M4 12h9M4 18h9M16 9.5l2.5-2.5L21 9.5M16 14.5l2.5 2.5 2.5-2.5", "dot": false, "x": "", "xc": ""}, {"label": "Orders", "d": "M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2zM8 8h8M8 12h8M8 16h5", "dot": false, "x": "0", "xc": "mut"}, {"label": "Executions", "d": "M3.5 12a8.5 8.5 0 1 0 17.0 0a8.5 8.5 0 1 0-17.0 0M8.5 12.2l2.4 2.4 4.6-5", "dot": false, "x": "", "xc": ""}, {"label": "Price ladder", "d": "M7 3v18M17 3v18M7 7h10M7 11h10M7 15h10M7 19h10", "dot": false, "x": "", "xc": ""}]}, {"title": "MARKET", "items": [{"label": "Market depth", "d": "M3 20h18M3 17h3v-3h3v-3h3M21 17h-3v-4h-3v-3h-3", "dot": false, "x": "", "xc": ""}, {"label": "Time & sales", "d": "M3.5 12a8.5 8.5 0 1 0 17.0 0a8.5 8.5 0 1 0-17.0 0M12 7.5V12l3 2", "dot": false, "x": "", "xc": ""}, {"label": "Trades", "d": "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2zM3 9h18M3 14h18M10 4v16", "dot": false, "x": "", "xc": ""}, {"label": "Chart", "d": "M7 3v3M7 16v5M17 4v4M17 15v4M6 6h2a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM16 8h2a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z", "dot": false, "x": "", "xc": ""}, {"label": "History", "d": "M3.5 12a8.5 8.5 0 1 0 2.5-6M3 3.5V8h4.5M12 7.5V12l3 2", "dot": false, "x": "", "xc": ""}, {"label": "Depth chart", "d": "M3 20h18M3 6c3 0 5 4 6 8l1 6M21 6c-3 0-5 4-6 8l-1 6", "dot": false, "x": "", "xc": ""}, {"label": "Option chain", "d": "M12 3v18M4 7h5M4 12h5M4 17h5M15 7h5M15 12h5M15 17h5", "dot": false, "x": "", "xc": ""}]}, {"title": "PORTFOLIO", "items": [{"label": "Positions", "d": "M12 3l8 4.5-8 4.5-8-4.5zM4 12l8 4.5 8-4.5M4 16.5L12 21l8-4.5", "dot": true, "x": "-5.7M", "xc": "dn"}, {"label": "P&L", "d": "M3 20h18M4 15l5-5 4 3 7-7M15 6h5v5", "dot": false, "x": "", "xc": ""}, {"label": "Exposure", "d": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-14a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2zM12 3v18M12 12h9M3 9h9", "dot": true, "x": "", "xc": ""}, {"label": "Execution quality", "d": "M5.7 16a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M9.7 10a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M13.7 14a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M16.7 7a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M3 4v17h18", "dot": false, "x": "", "xc": ""}]}, {"title": "OVERSIGHT", "items": [{"label": "Limits", "d": "M4.5 18a8.5 8.5 0 1 1 15 0M12 13.5l4-5M10.8 14a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0-2.4 0", "dot": true, "x": "", "xc": ""}]}];
+    const theme = p.theme ?? 'light';
+    return {
+      theme, toggle: p.toggle ?? 'raised', splitV: p.splitV ?? 'none', splitH: p.splitH ?? 'none', showTip: (p.tip === true || p.tip === 'true'), mode: p.mode ?? 'flat', splitter: p.splitter ?? 'hair', zebra: p.zebra ?? 'off', linkTab: p.linkTab ?? 'none', linkBody: (p.linkIn ?? 'body') === 'body', gutPx: (p.gutter ?? 9) + 'px',
+      appBg: p.appBg ?? '#FFFFFF', chromeBg: p.chromeBg ?? '#FFFFFF', line: p.line ?? '#D5D9DD', divider: p.divider ?? '#EBEDEF',
+      navSel: theme === 'dark' ? 'rgba(138,70,202,.52)' : '#F0E8F8',
+      navSections, instruments, orders, ladder, tape, chartPts: pts.join(' ')
+    };
+  }
+}
+</script>
+</body>
+</html>
