@@ -343,6 +343,71 @@ describe("TimeSeriesStore", () => {
     expect(() => s.query({ ric: "NOPE", points: 100 }, now)).toThrow();
   });
 
+  describe("with a history tree", () => {
+    const treeStore = () =>
+      new TimeSeriesStore({
+        intervalMs: 1000,
+        historyMs: 7 * day,
+        maxHistoryRics: 2,
+        timeScale: 10,
+        seed: 42,
+        source: () => source,
+      });
+    // ten minutes after a top-level boundary: the stored tail holds 600 points
+    const top = treeStore().treeTopWidth;
+    const at = (Math.floor(now / top) + 1) * top + 600_000;
+    const hour = 3_600_000;
+
+    test("an hour across the tree's end counts and returns every point", () => {
+      const s = treeStore();
+      const res = s.query(
+        {
+          ric: "AAA",
+          points: 14_400,
+          start: at - hour,
+          end: at,
+          method: "raw",
+        },
+        at,
+      );
+      const [mid] = res.series;
+      expect(mid.sourcePoints).toBe(3_600);
+      const { times, values } = decodeTimeSeries(mid);
+      expect(values).not.toContain(null);
+      const inWindow = times.filter((t) => t >= at - hour && t < at);
+      expect(inWindow).toHaveLength(3_600);
+      const source = s.source("AAA", "mid", at);
+      const tree = source.tree;
+      if (!tree) throw new Error("expected a tree");
+      expect(tree.end).toBe(at - 600_000);
+      const fromTree = tree.points(at - hour, tree.end, source.toValue);
+      const i0 = times.indexOf(at - hour);
+      for (let i = 0; i < fromTree.times.length; i++) {
+        expect(times[i0 + i]).toBe(fromTree.times[i]);
+        expect(values[i0 + i]).toBeCloseTo(fromTree.values[i], 2);
+      }
+      expect(res.first).toBe(tree.start);
+    });
+
+    test("a long window downsamples the tree within budget, without gaps", () => {
+      const s = treeStore();
+      for (const method of ["m4", "minmaxlttb", "lttb", "raw"] as const) {
+        const res = s.query(
+          { ric: "AAA", points: 2_000, start: at - 5 * day, end: at, method },
+          at,
+        );
+        const [mid] = res.series;
+        expect(mid.sourcePoints).toBe(5 * 86_400);
+        expect(mid.t.length).toBeLessThanOrEqual(2_002);
+        expect(mid.t.length).toBeGreaterThan(400);
+        const { times, values } = decodeTimeSeries(mid);
+        expect(values).not.toContain(null);
+        for (let i = 1; i < times.length; i++)
+          expect(times[i]).toBeGreaterThan(times[i - 1]);
+      }
+    });
+  });
+
   test("params are validated", () => {
     expect(validateRpcParams("timeSeries", { ric: "A", points: 2 }).ok).toBe(
       false,
