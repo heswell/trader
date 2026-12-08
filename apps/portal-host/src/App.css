@@ -129,6 +129,41 @@ body {
   }
 }
 
+/* Toggle button groups, "raised" (page layout chrome, option B): a faint
+   track with a hairline border, the selected option a panel-coloured chip
+   with the same border. The ID out-ranks vuu-theme's
+   `.salt-theme.vuu-theme .saltToggleButtonGroup-horizontal .saltToggleButton`;
+   component rules for padding still apply. The channel picker has its own. */
+#trader-portal .saltToggleButtonGroup:not(.tradingChannelPicker-group) {
+  --traderToggle-borderColor: color-mix(
+    in srgb,
+    var(--salt-content-primary-foreground) 18%,
+    transparent
+  );
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid var(--traderToggle-borderColor);
+  border-radius: 4px;
+  background: var(--salt-container-secondary-background);
+
+  .saltToggleButton {
+    --toggleButton-background: transparent;
+    --toggleButton-borderColor: transparent;
+    --toggleButton-text-color: var(--salt-content-secondary-foreground);
+    --toggleButton-background-selected: var(
+      --salt-container-primary-background
+    );
+    --toggleButton-borderColor-selected: var(--traderToggle-borderColor);
+    --toggleButton-text-color-selected: var(--salt-content-primary-foreground);
+    height: 20px;
+    border-radius: 3px;
+  }
+
+  .saltToggleButton.saltToggleButton-neutral.saltToggleButton-solid[aria-checked="true"] {
+    background: var(--toggleButton-background-selected);
+  }
+}
+
 .traderNav {
   .traderNavBrand-logo {
     align-items: center;
