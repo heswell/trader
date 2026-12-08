@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Link channel in stacked tabs, at 2x</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@font-face{font-family:"Nunito Sans";font-style:normal;font-weight:300 800;font-display:swap;src:url(/_blob/4732bf879bc1f8f686d3846839ec0b31) format("woff2")}
+.lt{width:1448px;box-sizing:border-box;padding:32px;background:#FFFFFF;font-family:'Nunito Sans',system-ui,sans-serif;color:#1F2329}
+.lt h1{font-size:22px;margin:0 0 6px}
+.lt>p{margin:0 0 24px;font-size:14px;color:#4C5157;max-width:1100px}
+.blk{margin-bottom:28px}
+.blk h2{font-size:16px;margin:0 0 10px}
+.row{display:flex;gap:32px;align-items:flex-start}
+.pair{flex:none;width:840px}
+.lbl{font-size:12px;color:#5B6168;margin:6px 0 4px}
+.z{width:840px;height:136px;overflow:hidden;border:1px dashed #C9CDD2}
+.pnl{width:420px;height:68px;transform:scale(2);transform-origin:0 0;font-size:11px;display:flex;flex-direction:column;--ch:#D6493D}
+.pnl.t-light{--bg:#FFFFFF;--fg:#1F2329;--mut:#5B6168;--div:#EBEDEF;--tgb:#F5F7F8;--tgl:rgba(0,0,0,.18);background:var(--bg);color:var(--fg)}
+.pnl.t-dark{--bg:#101820;--fg:#FFFFFF;--mut:#B1B5B9;--div:#232B33;--tgb:#1A2229;--tgl:rgba(255,255,255,.18);background:var(--bg);color:var(--fg)}
+.note{margin:26px 0 0;font-size:14px;line-height:1.5;color:#3B4047;max-width:480px}
+.hd{height:27px;flex:0 0 27px;display:flex;align-items:stretch;border-bottom:1px solid var(--div);box-sizing:border-box}
+.tab{position:relative;display:flex;align-items:center;gap:5px;padding:0 10px;white-space:nowrap}
+.tab.on{box-shadow:inset 0 -2px 0 #6D18BD;font-weight:600}
+.tl{display:inline-flex;flex-direction:column}
+.tl::after{content:attr(data-text);font-weight:600;height:0;overflow:hidden;visibility:hidden;user-select:none}
+
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ch)}
+.tb{height:32px;flex:0 0 32px;display:flex;align-items:center;gap:8px;padding:0 6px}
+.mut{color:var(--mut)}
+.fill{flex:1}
+.tg{display:inline-flex;gap:1px;padding:1px;background:var(--tgb);border:1px solid var(--tgl);border-radius:4px}
+.tg>span{padding:1px 6px;border-radius:3px}
+.tg>.on{background:var(--bg);box-shadow:0 0 0 1px var(--tgl);font-weight:600}
+.lsel{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;margin-left:-4px;border:0;border-radius:3px;background:transparent;cursor:pointer;flex:none}
+.sdot{width:8px;height:8px;border-radius:50%;border:2px solid;box-sizing:border-box;flex:none}
+</style>
+</helmet>
+<div class="lt">
+  <h1>Link channel in stacked tabs</h1>
+  <p>Top row of the Chart stack at 2x, in option B. The stack is shown with Chart selected, then Depth selected. The link dot moves out of the tab into the component's own instrument line. This applies only while a panel is stacked: shown on its own, the same panel keeps the dot in its title bar, as the Ticket, Ladder and Tape do. The selected tab is bold; each label reserves its bold width (as Salt tabs do), so bolding moves nothing.</p>
+  <section class="blk">
+  <h2>No marker in the tabs, link dot in the component</h2>
+  <div class="row">
+    <div class="pair">
+      <div class="lbl">Chart selected</div><div class="z"><div class="pnl t-light m-none"><div class="hd"><span class="tab lk on"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span style="flex:1"></span><span class="tg"><span>1S</span><span class="on">1M</span><span>5M</span></span></div><div class="fill"></div></div></div>
+      <div class="lbl">Depth selected</div><div class="z"><div class="pnl t-light m-none"><div class="hd"><span class="tab lk"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk on"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span class="mut">10 levels</span><span style="flex:1"></span><span class="mut">Bid qty · Price · Ask qty</span></div><div class="fill"></div></div></div>
+    </div>
+    <p class="note">The tabs carry no link marker and no dot, so nothing moves when you switch. The link dot moves into the component: left of the RIC in the chart, left of the instrument line in Depth. (A 2px left edge and a short inset bar on linked tabs were tried and dropped.)</p>
+  </div>
+</section><section class="blk">
+  <h2>Dark</h2>
+  <div class="row">
+    <div class="pair">
+      <div class="lbl">Chart selected</div><div class="z"><div class="pnl t-dark m-none"><div class="hd"><span class="tab lk on"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span style="flex:1"></span><span class="tg"><span>1S</span><span class="on">1M</span><span>5M</span></span></div><div class="fill"></div></div></div>
+      <div class="lbl">Depth selected</div><div class="z"><div class="pnl t-dark m-none"><div class="hd"><span class="tab lk"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk on"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span class="mut">10 levels</span><span style="flex:1"></span><span class="mut">Bid qty · Price · Ask qty</span></div><div class="fill"></div></div></div>
+    </div>
+    <p class="note">The same on the dark panel colour.</p>
+  </div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1448,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

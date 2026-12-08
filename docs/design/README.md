@@ -18,6 +18,12 @@ consistent with it.** Settled decisions live in the canvas notes and in each are
 Status: **Exploring** (options open), **Awaiting feedback**, **Approved** (ready to build), **Built** (shipped; the
 boards are now history, the code is the source of truth), **Superseded**.
 
+## Workspace layout
+
+| Design | Status | Canvas | Plan doc | Sources |
+| --- | --- | --- | --- | --- |
+| Page layout: panel chrome, option B (white throughout, no panel borders, header dividers, hairline splitters, link dot out of stacked tabs; canvas holds B only and is kept current) | Approved | [canvas](https://claude.ai/artifact/GG2gXp6XX2eTu9Wq6hgGRm) | [plan](https://claude.ai/artifact/PGCeh7bCUkTym2qNph3tfi) | [page-layout-chrome](page-layout-chrome/README.md) |
+
 ## Instruments and market data
 
 | Design | Status | Canvas | Plan doc | Sources |

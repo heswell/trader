@@ -1,0 +1,58 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-07T12:00:00Z"
+  },
+  "title": "Page layout: panel chrome colours",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1680,
+      "h": 1050,
+      "title": "Option B \u00b7 Playground (Tweaks): white throughout, no panel borders, header dividers, hairline splitters, link dot in the component, bold selected tab",
+      "is_interactive": true
+    },
+    "PanelBarDark.dc.html": {
+      "x": 1760,
+      "y": 0,
+      "w": 1680,
+      "h": 1050,
+      "title": "Option B, dark"
+    },
+    "LinkTabs.dc.html": {
+      "x": 0,
+      "y": 1170,
+      "w": 1448,
+      "h": 1000,
+      "title": "Stacked tabs at 2x: no tab marker, link dot in the component, bold selected tab"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "PanelBarDark.dc.html",
+    "LinkTabs.dc.html"
+  ],
+  "notes": {
+    "heading": {
+      "x": 0,
+      "y": -300,
+      "text": "Trader workspace: option B (approved 2026-12-08)",
+      "kind": "title1",
+      "maxW": 3440
+    },
+    "about": {
+      "x": 1528,
+      "y": 1170,
+      "w": 420,
+      "fill": "blue",
+      "text": "Layout is the default Trader workspace (traderWorkspace.ts). Both workspace boards share one component; open the playground's Tweaks to try changes.\n\nThe other options (Current, A, C, the splitter focus studies and the tab-marker variants) were removed on 2026-12-08; they can be restored from this canvas's version history (version 1796718394-28ca has them all)."
+    }
+  },
+  "designSystems": []
+}
