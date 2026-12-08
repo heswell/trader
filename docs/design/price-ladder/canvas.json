@@ -1,0 +1,34 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-08T17:40:00Z"
+  },
+  "title": "Price ladder",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1720,
+      "h": 1100,
+      "title": "Ladder today, and following / paused as proposed"
+    },
+    "Behaviour.dc.html": {
+      "x": 0,
+      "y": 1220,
+      "w": 1720,
+      "h": 1320,
+      "title": "How centring follows the market: pinned, today, proposed"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Behaviour.dc.html"
+  ],
+  "notes": {},
+  "designSystems": []
+}

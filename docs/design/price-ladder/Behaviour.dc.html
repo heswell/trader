@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Price ladder: how centring follows the market</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.bd{font-family:'Nunito Sans',system-ui,sans-serif;color:#1F2329;background:#FFFFFF;box-sizing:border-box}
+.lad{width:380px;font-size:11px;background:#FFFFFF;border:1px solid #EBEDEF;flex:none}
+.lad table{width:100%;border-collapse:collapse;table-layout:fixed}
+.lad th{height:19px;font-weight:600;color:#005EA6;border-bottom:1px solid #C9CDD2}
+.lad th.pc{color:#4C5157;background:#F5F7F8}
+.lad th.q{color:#4C5157}
+.lad td{height:19px;border-bottom:1px solid #E2E5E8;padding:0 4px;white-space:nowrap;position:relative}
+.lad td.pc{background:#F5F7F8;text-align:center;font-weight:700}
+.lad td.bq{text-align:right}
+.bar{position:absolute;top:2px;bottom:2px}
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px}
+.tg{display:inline-flex;gap:1px;padding:1px;background:#F5F7F8;border:1px solid rgba(0,0,0,.18);border-radius:4px}
+.tg span{height:20px;line-height:18px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:3px;color:#4C5157;font-weight:600;text-transform:uppercase;font-size:10px}
+.tg span.on{background:#FFFFFF;border-color:rgba(0,0,0,.18);color:#1F2329}
+.btn{height:22px;display:inline-flex;align-items:center;gap:5px;padding:0 9px;border-radius:4px;font-weight:600;text-transform:uppercase;font-size:10px;box-sizing:border-box;border:1px solid transparent;background:transparent;color:#1F2329;font-family:inherit}
+.note{font-size:13px;line-height:1.5;color:#3B4047}
+.lbl{font-size:12px;color:#5B6168;margin:0 0 6px}
+.kbd{display:inline-block;min-width:14px;padding:0 4px;border:1px solid #C9CDD2;border-radius:3px;font-size:10px;line-height:15px;text-align:center;color:#3B4047;background:#FFFFFF}
+</style>
+</helmet>
+
+<div class="bd" style="width:1720px;padding:40px 48px">
+<h1 style="margin:0 0 6px;font-size:26px">How the ladder follows the market</h1>
+<p class="note" style="margin:0 0 26px;max-width:1300px">The same four ticks of the market (the inside moves up 4 ticks) on an 11-row ladder under three policies. <span style="color:#2670C8">◀</span> marks the centre row; dashed lines are the band mid may move in before the ladder moves.</p>
+<section style="margin-bottom:34px"><h2 style="font-size:16px;margin:0 0 2px">Pinned: the inside market is always on the centre row</h2><p class="note" style="margin:0 0 12px;max-width:1300px">Every price row shifts on every tick of mid. Nothing ever looks off-centre, but whatever is under the pointer changes constantly: a click aimed at 366.5 can land on 366.6. Not recommended for click-to-trade.</p><div style="display:flex;gap:28px;align-items:flex-start"><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.8</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.7</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.6</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.5</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.4</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.1</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.0</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">365.9</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">365.8</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t1: bid 366.2 / offer 366.4</p></div><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.9</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.8</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.7</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.6</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.5</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.4</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A">366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.1</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.0</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">365.9</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t2: bid 366.3 / offer 366.5 · <b>re-centred</b></p></div><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.1</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.0</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.9</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.8</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.7</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.6</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A">366.5</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.4</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.1</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t3: bid 366.5 / offer 366.7 · <b>re-centred</b></p></div><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.2</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.1</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.0</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.9</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.8</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.7</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A">366.6</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.5</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.4</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.2</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t4: bid 366.6 / offer 366.8 · <b>re-centred</b></p></div></div></section>
+<section style="margin-bottom:34px"><h2 style="font-size:16px;margin:0 0 2px">Today: re-centre when mid leaves the middle half</h2><p class="note" style="margin:0 0 12px;max-width:1300px">Rows stay still for longer, but the inside market can sit up to a quarter of the ladder away from the centre before the ladder jumps (on a 22-row panel, 5 rows).</p><div style="display:flex;gap:28px;align-items:flex-start"><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.8</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.7</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>366.6</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.5</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.4</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.1</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>366.0</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">365.9</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">365.8</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t1: bid 366.2 / offer 366.4</p></div><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.8</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.7</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>366.6</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.5</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.4</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A"><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.1</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>366.0</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">365.9</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">365.8</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t2: bid 366.3 / offer 366.5</p></div><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.8</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.7</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>366.6</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A">366.5</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.4</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.1</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>366.0</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">365.9</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">365.8</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t3: bid 366.5 / offer 366.7</p></div><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.2</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.1</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>367.0</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.9</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.8</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.7</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A">366.6</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.5</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>366.4</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.2</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t4: bid 366.6 / offer 366.8 · <b>re-centred</b></p></div></div></section>
+<section style="margin-bottom:34px"><h2 style="font-size:16px;margin:0 0 2px">Proposed: ±2 ticks, and never under the pointer</h2><p class="note" style="margin:0 0 12px;max-width:1300px">The inside market is always within 2 rows of the centre, so it reads as centred; rows move at most once every few ticks; and not at all while the pointer is over the prices or a confirm is open.</p><div style="display:flex;gap:28px;align-items:flex-start"><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.8</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.7</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.6</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>366.5</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.4</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>366.1</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.0</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">365.9</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">365.8</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t1: bid 366.2 / offer 366.4</p></div><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.8</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.7</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.6</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B"><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>366.5</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.4</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A"><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>366.1</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.0</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">365.9</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">365.8</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t2: bid 366.3 / offer 366.5</p></div><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.1</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.0</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.9</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>366.8</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B">366.7</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.6</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A">366.5</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>366.4</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.1</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t3: bid 366.5 / offer 366.7 · <b>re-centred</b></p></div><div style="width:190px"><div class="lad" style="width:190px"><table><thead><tr><th class="q">Bid</th><th class="pc">Price</th><th class="q">Ask</th></tr></thead><tbody>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.1</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">367.0</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.9</td><td style="background:#FDE8E8">9,502</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="color:#C4302B"><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>366.8</td><td style="background:#FDE8E8">10,739</td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.7</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">5,042</td><td class="pc" style="color:#14804A"><span aria-hidden="true" style="position:absolute;right:2px;top:4px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.6</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.5</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>366.4</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.3</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:#E3F1E8">6,615</td><td class="pc" style="">366.2</td><td style="background:transparent"></td></tr>
+<tr><td class="bq" style="background:transparent"></td><td class="pc" style="">366.1</td><td style="background:transparent"></td></tr>
+</tbody></table></div><p class="lbl" style="margin-top:6px">t4: bid 366.6 / offer 366.8</p></div></div></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1720,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
