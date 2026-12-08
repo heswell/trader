@@ -15,6 +15,7 @@ import {
 } from "@vuu-ui/core/portal";
 import { VuuLogo } from "@vuu-ui/vuu-icons";
 import { useCallback, useMemo, useState } from "react";
+import { ColourModeMenu, UserMenuHeading } from "./ColourModeMenu";
 import {
   TRADING_CONNECTION_ID,
   TradingNavFeed,
@@ -128,7 +129,8 @@ const Brand = ({
 /**
  * The trader portal nav: PortalNav with the Trader brand and bell, live
  * badges (working orders, P&L), and connection status and user menu in the
- * footer.
+ * footer. The user menu holds the colour mode (Appearance) and the nav
+ * display modes (Navigation).
  */
 export const TraderNav = ({ environment, remoteModules }: TraderNavProps) => {
   const [feed, setFeed] = useState<TradingNavFeedValues>({ badges: {} });
@@ -163,6 +165,8 @@ export const TraderNav = ({ environment, remoteModules }: TraderNavProps) => {
         <>
           <PortalConnectionStatus connections={connections} variant={variant} />
           <PortalNavUserMenu account={account} variant={variant}>
+            <ColourModeMenu />
+            <UserMenuHeading>Navigation</UserMenuHeading>
             <DisplayModeItems {...context} />
           </PortalNavUserMenu>
         </>

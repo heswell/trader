@@ -15,7 +15,7 @@
       "y": 0,
       "w": 1680,
       "h": 1050,
-      "title": "Option B \u00b7 Playground (Tweaks): white throughout, no panel borders, header dividers, hairline splitters, link dot in the component, bold selected tab",
+      "title": "Option B · Playground (Tweaks): white throughout, no panel borders, header dividers, hairline splitters, link dot in the component, bold selected tab",
       "is_interactive": true
     },
     "PanelBarDark.dc.html": {
@@ -31,12 +31,20 @@
       "w": 1448,
       "h": 1000,
       "title": "Stacked tabs at 2x: no tab marker, link dot in the component, bold selected tab"
+    },
+    "ThemeMode.dc.html": {
+      "x": 0,
+      "y": 2290,
+      "w": 1560,
+      "h": 1760,
+      "title": "Light and dark mode in the user menu: A, a toggle group (chosen); B, checked menu items"
     }
   },
   "order": [
     "Main.dc.html",
     "PanelBarDark.dc.html",
-    "LinkTabs.dc.html"
+    "LinkTabs.dc.html",
+    "ThemeMode.dc.html"
   ],
   "notes": {
     "heading": {

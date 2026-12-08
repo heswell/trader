@@ -365,4 +365,57 @@ describe("portal host", () => {
     expect(await pick("Hidden")).toBe("Icons only");
     expect(nav.dataset.displayMode).toBe("minimized");
   });
+
+  test("the user menu sets the colour mode, and the menu stays open", async () => {
+    const nav = await renderApp();
+    await act(async () =>
+      nav
+        .querySelector<HTMLButtonElement>(".vuuPortalNavUserMenu-trigger")
+        ?.click(),
+    );
+    const group = document.querySelector<HTMLElement>(
+      '[role="group"][aria-label="Colour mode"]',
+    );
+    if (!group) throw Error("no colour mode group");
+    const options = () => [
+      ...group.querySelectorAll<HTMLButtonElement>(".traderColourMode-option"),
+    ];
+    const current = () =>
+      options().find((o) => o.hasAttribute("aria-current"))?.textContent;
+    // the shell's Salt provider sets data-mode on the theme root
+    const themed = (mode: string) =>
+      document.querySelector(".salt-theme")?.getAttribute("data-mode") === mode;
+    expect(options().map((o) => o.textContent)).toEqual([
+      "Light",
+      "Dark",
+      "System",
+    ]);
+    expect(options().every((o) => o.getAttribute("role") === "menuitem")).toBe(
+      true,
+    );
+    expect(current()).toBe("System");
+    expect(themed("light")).toBe(true);
+
+    await act(async () => options()[1].click());
+    expect(current()).toBe("Dark");
+    expect(themed("dark")).toBe(true);
+    expect(document.querySelector(".vuuPortalNavUserMenu-panel")).toBeTruthy();
+    expect(localStorage.getItem("trader-portal.colourMode")).toBe("dark");
+
+    // ← moves along the group and chooses
+    await act(async () => {
+      options()[1].focus();
+      options()[1].dispatchEvent(
+        new KeyboardEvent("keydown", { bubbles: true, key: "ArrowLeft" }),
+      );
+    });
+    expect(current()).toBe("Light");
+    expect(document.activeElement).toBe(options()[0]);
+    expect(themed("light")).toBe(true);
+
+    const headings = [
+      ...document.querySelectorAll(".traderNavMenuHeading"),
+    ].map((h) => h.textContent);
+    expect(headings).toEqual(["Appearance", "Navigation"]);
+  });
 });

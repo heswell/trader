@@ -273,8 +273,9 @@
 .tradingInstrumentGridFooter .tradingInstrumentGridFooter-columns {
   gap: var(--salt-spacing-50);
   align-self: center;
+  /* vuu-theme sets the height from this var, with a selector that out-ranks ours */
+  --saltButton-height: 18px;
   min-height: 18px;
-  height: 18px;
   padding-inline: var(--salt-spacing-75);
   text-transform: none;
 }

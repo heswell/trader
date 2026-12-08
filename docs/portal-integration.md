@@ -329,6 +329,14 @@ chrome; there is no `PortalHeader` or `PortalAppSwitcher`.
   ⌘B / Ctrl+B (or the chevron) toggles between the expanded mode and icons; the user menu's Icons and text / Text
   only / Icons only / Hidden items pick any mode (PortalNav has no built-in picker). The mode is saved
   (`nav/displayMode`). In Hidden, the edge handle opens the nav as an overlay with a "Keep navigation open" pin.
+  In the user menu they sit under a Navigation heading.
+- **Colour mode.** The user menu's Appearance group (`src/nav/ColourModeMenu.tsx`) offers Light, Dark and System,
+  a raised toggle group. System, the default, follows the operating system (`prefers-color-scheme`) and changes with
+  it. Each option is a menu item (↑ ↓ reach it; ← → move along the group and choose), and choosing leaves the menu
+  open. `ColourModeProvider` (`src/colourMode.tsx`) wraps the shell and passes the resolved mode to `PortalShell`;
+  `ColourModePersistence` keeps the setting in the user's saved state (`trader.appearance`, "Appearance" in Saved
+  state), and `localStorage` (`trader-portal.colourMode`) keeps the last choice in the browser so the first paint
+  is in the right mode before saved state loads.
 - **Brand.** The logo, "Trader", an environment chip when `config.json` has an `environment` string (e.g.
   `"UAT"`), and the notifications bell (`NotificationsIndicator scope="unclaimed"`). In the icon rail, the logo
   expands the nav and the bell stacks under it. The brand is a link to the portal root `/` (PortalNav `brandHref`,
@@ -578,7 +586,8 @@ on alpha.23 with a locally built module-admin; trader upstream issue 99, now res
   rows expire.
 - **Modes:** icons and text, text (`nav-text.png`), icons (⌘B; the connection popover lists Portal and Trading,
   `nav-rail-connection.png`) and hidden (edge handle, overlay, "Keep navigation open"). The mode survives a reload.
-- **User menu:** identity, account and roles, Saved state…, the display modes and Log out (`nav-user-menu.png`,
+- **User menu:** identity, account and roles, Saved state…, Appearance (Light / Dark / System), the display modes
+  under Navigation, and Log out (`nav-user-menu.png`,
   retaken on alpha.31 with the neutral hover).
 
 ### Portal stack and features (alpha.22)
