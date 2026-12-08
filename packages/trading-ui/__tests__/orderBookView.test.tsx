@@ -216,7 +216,11 @@ describe("OrderBookView (local data)", () => {
     expect(
       screen.getByRole("region", { name: /^Level 3 · Queue at Bid / }),
     ).toBeTruthy();
-    expect(view.container.querySelector("tr[data-own]")).toBeTruthy();
+    // the level's queue rows arrive after the switch, as on first render
+    await waitFor(() => {
+      tick();
+      expect(view.container.querySelector("tr[data-own]")).toBeTruthy();
+    });
     expect(reset()?.hidden).toBe(true);
   });
 
