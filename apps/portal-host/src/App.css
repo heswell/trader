@@ -247,3 +247,64 @@ body {
     margin: 0 0 12px;
   }
 }
+
+/* User menu: headings over its groups of settings, and the colour mode as
+   a raised toggle group (as the app's toggle button groups). */
+.traderNavMenuHeading {
+  color: var(--salt-content-secondary-foreground);
+  font-size: var(--salt-text-label-fontSize);
+  font-weight: var(--salt-text-fontWeight-strong);
+  letter-spacing: 0.06em;
+  padding: var(--salt-spacing-75) var(--salt-spacing-100) var(--salt-spacing-25);
+  text-transform: uppercase;
+}
+
+.traderColourMode {
+  --traderColourMode-borderColor: color-mix(
+    in srgb,
+    var(--salt-content-primary-foreground) 18%,
+    transparent
+  );
+  display: flex;
+  gap: 1px;
+  margin: var(--salt-spacing-50) var(--salt-spacing-100) var(--salt-spacing-75);
+  padding: 1px;
+  border: 1px solid var(--traderColourMode-borderColor);
+  border-radius: 4px;
+  background: var(--salt-container-secondary-background);
+}
+
+.traderColourMode-option {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  box-sizing: border-box;
+  color: var(--salt-content-secondary-foreground);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1 1 0;
+  font: inherit;
+  font-size: var(--salt-text-label-fontSize);
+  font-weight: var(--salt-text-fontWeight-strong);
+  gap: var(--salt-spacing-50);
+  height: 22px;
+  justify-content: center;
+  padding: 0;
+  text-transform: uppercase;
+}
+
+.traderColourMode-option:hover {
+  color: var(--salt-content-primary-foreground);
+}
+
+.traderColourMode-optionSelected {
+  background: var(--salt-container-primary-background);
+  border-color: var(--traderColourMode-borderColor);
+  color: var(--salt-content-primary-foreground);
+}
+
+.traderColourMode-option:focus-visible {
+  outline: var(--salt-focused-outline);
+  outline-offset: 1px;
+}

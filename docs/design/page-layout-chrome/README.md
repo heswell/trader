@@ -22,6 +22,7 @@ Approved 2026-12-08, built in #166 (merged 2026-12-08). This canvas now holds on
 | Stacked tabs | selected tab bold, label reserves its bold width (no shift) | same |
 | Linked tab marker | none: tabs show no link marker or dot | same |
 | Link dot | standalone panel: in its title bar. Stacked panel: in the component's top row (chart: left of the RIC), never in the tab | same |
+| Toggle button groups | raised: #F5F7F8 track, 1px rgba(0,0,0,.18) border, radius 4, 1px padding; selected option a white chip with the same border | track #1A2229, rgba(255,255,255,.18), chip #101820 |
 
 The other options (Current, A, C, the splitter focus studies and the tab-marker variants) were removed on 2026-12-08. They can be restored from the canvas's version history: version 1796718394-28ca has them all.
 
@@ -33,6 +34,19 @@ boards mount `Main.dc.html`, whose defaults are option B; its Tweaks still offer
 | Main.dc.html | Option B, light; the playground (Tweaks) |
 | PanelBarDark.dc.html | Option B, dark |
 | LinkTabs.dc.html | Chart stack top row at 2x, light and dark, with Chart then Depth selected: no tab marker, link dot in the component, bold selected tab with no shift |
+| ThemeMode.dc.html | Light and dark mode in the user menu at 1.5x, light and dark: A, a Light / Dark / System toggle group under Appearance (chosen); B, the same as checked menu items |
+
+## Decided: light and dark mode
+
+Added and decided 2026-12-08: option A. The portal had no way to choose the colour mode. `ThemeMode.dc.html` puts it
+in the user menu (from the name at the foot of the nav), under an Appearance heading above the nav display modes,
+which get a Navigation heading. Three choices: Light, Dark and System (follows the operating system and changes with
+it; the default). The choice is kept per user with the portal's saved state.
+
+- **A (chosen):** one raised toggle group with icons and labels. Each option is a menu item, so ↑ ↓ reach them with
+  the rest of the menu; ← → move along the group and choose. The mode changes at once and the menu stays open.
+- **B (not chosen):** three checked menu items, like the display modes. Consistent with the menu, but four more rows,
+  and choosing closes the menu.
 
 ## Decided: link channel in stacked tabs
 

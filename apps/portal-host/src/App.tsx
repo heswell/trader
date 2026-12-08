@@ -11,6 +11,7 @@ import {
   WorkspaceDropZone,
 } from "@vuu-ui/core/portal";
 import { AddPanelIconButton } from "./AddPanelIconButton";
+import { ColourModePersistence, ColourModeProvider } from "./colourMode";
 import { TraderNav } from "./nav/TraderNav";
 import { TraderHome } from "./TraderHome";
 import {
@@ -84,21 +85,30 @@ export const App = ({ environment }: AppProps) => {
   const { modules: remoteModules } = useModuleRegistry();
   return (
     <PortalWorkspaceChannel portalId={PORTAL_ID}>
-      <PortalShell
-        contextPanel={CONTEXT_PANEL}
-        density="high"
-        header={false}
-        id={PORTAL_ID}
-        remoteModules={remoteModules}
-        title="Trader"
-        workspaces={WORKSPACES}
-      >
-        <InstrumentLinkPersistence />
-        <TraderNav environment={environment} remoteModules={remoteModules} />
-        <PortalLandingPage>
-          <TraderHome />
-        </PortalLandingPage>
-      </PortalShell>
+      <ColourModeProvider portalId={PORTAL_ID}>
+        {(mode) => (
+          <PortalShell
+            contextPanel={CONTEXT_PANEL}
+            density="high"
+            header={false}
+            id={PORTAL_ID}
+            mode={mode}
+            remoteModules={remoteModules}
+            title="Trader"
+            workspaces={WORKSPACES}
+          >
+            <InstrumentLinkPersistence />
+            <ColourModePersistence />
+            <TraderNav
+              environment={environment}
+              remoteModules={remoteModules}
+            />
+            <PortalLandingPage>
+              <TraderHome />
+            </PortalLandingPage>
+          </PortalShell>
+        )}
+      </ColourModeProvider>
     </PortalWorkspaceChannel>
   );
 };
