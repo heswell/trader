@@ -9,7 +9,7 @@ import {
 } from "@heswell/trading-schemas";
 import { SECONDS_PER_YEAR } from "../engine/PriceModel";
 import { Random } from "../util/random";
-import { SeriesSource } from "./BucketWindow";
+import { bucketWidthFor, SeriesSource } from "./BucketWindow";
 import {
   lowerBound,
   lttbIndices,
@@ -122,7 +122,7 @@ const round = (v: number, decimals: number) => {
  * HistoryTree (generated per bucket on demand, down to single points) up to
  * the last day boundary, then a stored generated tail up to the first live
  * point; a shorter one is stored whole. `query` answers the timeSeries RPC
- * from the stored points; subscriptions read `source`, tree included.
+ * and subscriptions read `source`, both tree included.
  */
 export class TimeSeriesStore {
   readonly #entries = new Map<string, Entry>();
@@ -412,11 +412,17 @@ export class TimeSeriesStore {
     let first = 0;
     let last = 0;
     for (const field of fields as TimeSeriesField[]) {
-      const s = entry.series[field];
-      if (s.length) {
-        first = s.first as number;
-        last = s.last as number;
+      const source = entry.sources[field];
+      if (source.length) {
+        first = source.first as number;
+        last = source.last as number;
       }
+      const { series: s, sourcePoints } = windowSeries(
+        source,
+        start,
+        end,
+        bucketMs,
+      );
       const lo = lowerBound(s.times, start, 0, s.length);
       const hi = lowerBound(s.times, end, lo, s.length);
       let selected: number[];
@@ -445,7 +451,7 @@ export class TimeSeriesStore {
       series.push({
         ...encode(s, selected, FIELD_DECIMALS[field](entry.decimals)),
         field,
-        sourcePoints: hi - lo,
+        sourcePoints,
       });
     }
     return {
@@ -463,6 +469,68 @@ export class TimeSeriesStore {
     };
   }
 }
+
+/**
+ * The points a query over `[start, end)` selects from: the stored series
+ * when the window starts after the tree, else the tree's part of the window
+ * as M4 points of buckets no wider than `bucketMs` (single points when
+ * `bucketMs` is the interval), with a bucket either side, then the stored
+ * points up to one past `end`. `sourcePoints` counts the points in the
+ * window, tree included.
+ */
+const windowSeries = (
+  source: SeriesSource,
+  start: number,
+  end: number,
+  bucketMs: number,
+): { series: TimeSeries; sourcePoints: number } => {
+  const { stored, tree } = source;
+  const storedLo = lowerBound(stored.times, start, 0, stored.length);
+  const storedHi = lowerBound(stored.times, end, storedLo, stored.length);
+  const storedPoints = storedHi - storedLo;
+  if (!tree || start >= tree.end)
+    return { series: stored, sourcePoints: storedPoints };
+  const { baseMs } = tree;
+  const width = bucketWidthFor(bucketMs, 1, baseMs);
+  const lo = Math.max(start, tree.start);
+  const hi = Math.min(end, tree.end);
+  const treePoints =
+    hi > lo ? Math.ceil(hi / baseMs) - Math.ceil(lo / baseMs) : 0;
+  const from = (Math.floor(start / width) - 1) * width;
+  const to = (Math.floor((Math.min(end, tree.end) - 1) / width) + 2) * width;
+  const times: number[] = [];
+  const values: number[] = [];
+  const add = (t: number, v: number) => {
+    const n = times.length;
+    if (n && t <= times[n - 1]) return;
+    times.push(t);
+    values.push(v);
+  };
+  for (const b of tree.bucketsIn(from, to, width, source.toValue)) {
+    const extremes: [number, number][] = [
+      [b.minT, b.min],
+      [b.maxT, b.max],
+    ];
+    if (b.maxT < b.minT) extremes.reverse();
+    add(b.firstT, b.first);
+    for (const [t, v] of extremes) add(t, v);
+    add(b.lastT, b.last);
+  }
+  // tree points are M4 of buckets: only the stored points' steps are gaps
+  const treeCount = times.length;
+  const tail = Math.min(storedHi + 1, stored.length);
+  const n = treeCount + tail;
+  const t = new Float64Array(n);
+  const v = new Float64Array(n);
+  t.set(times);
+  v.set(values);
+  t.set(stored.times.subarray(0, tail), treeCount);
+  v.set(stored.values.subarray(0, tail), treeCount);
+  const series = TimeSeries.from(t, v, stored.gapMs, n);
+  const gaps = series.gaps.filter((g) => g > treeCount);
+  series.gaps.splice(0, series.gaps.length, ...gaps);
+  return { series, sourcePoints: treePoints + storedPoints };
+};
 
 /** Delta-encode the selected points, with a null at each gap. */
 const encode = (

@@ -51,7 +51,8 @@ server: BucketWindow diff ──▶ insert / update / delete rows "subId|field|b
 
   At most `timeSeriesMaxRics` instruments hold history at once. The least recently queried one drops back to its
   live points only. Subscriptions read a `SeriesSource` per field (tree, then stored points), which BucketWindow
-  sees as one series; the one-shot `timeSeries` RPC reads the stored points only.
+  sees as one series; the one-shot `timeSeries` RPC reads the same source (the tree's part of a window as M4 points
+  of buckets no wider than the request's `bucketMs`, so single points when that is the interval).
 
 | Config (`exchangeSim.*`) | Default | |
 | --- | --- | --- |
@@ -386,8 +387,9 @@ range change. A proper extension would be:
     already pinned by coarser levels.
   - Splits sample from continuous-time formulas, so at the finest levels (a few points per bucket) extremes are
     slightly wider than a discrete walk would make them.
-- **The one-shot RPC and the tree.** `timeSeries` reads only the stored points (the tail and live data). Serving
-  M4 from the tree would be easy (it already produces buckets); LTTB over generated data would need points, so
+- **The one-shot RPC and the tree.** `timeSeries` reads the tree's part of a window as M4 points of buckets up to
+  `bucketMs` wide, so `m4` is exact (to the bucket alignment) but LTTB, MinMaxLTTB and `raw` choose among those
+  points rather than every point, unless `bucketMs` is the interval. Exact LTTB over the tree would mean
   generating at level 0 for the range.
 - **Memory.** Each field has its own time array. Sharing one time array per instrument saves 8 bytes per point per
   extra field, and `Float32Array` values would save 4 more (enough precision for display).
