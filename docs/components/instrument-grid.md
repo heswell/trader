@@ -96,7 +96,7 @@ The grid never uses browser prompts. Naming (a new watchlist, a new column set) 
 
 ## Rows
 
-Faint row dividers (vuu's `rowSeparators`, at half the tertiary separator colour) and subtle zebra stripes (`zebraStripes`, Salt's secondary container colour). The row actions' fade follows the stripe.
+Faint row dividers (vuu's `rowSeparators`, at half the tertiary separator colour), no zebra stripes. The filter bar and footer are white, like the panel (design: `docs/design/page-layout-chrome`).
 
 ## Quick filter suggestions
 

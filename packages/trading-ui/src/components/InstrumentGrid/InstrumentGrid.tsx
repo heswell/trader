@@ -443,9 +443,9 @@ const InstrumentGridInner = forwardRef<
   const config = useMemo<TableConfig>(
     () => ({
       columns: [linkColumnDescriptor, ...visibleColumns],
-      // faint dividers and subtle stripes; colours in InstrumentGrid.css
+      // faint row dividers, no stripes; colours in InstrumentGrid.css
       rowSeparators: true,
-      zebraStripes: true,
+      zebraStripes: false,
     }),
     [visibleColumns],
   );

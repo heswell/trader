@@ -218,21 +218,26 @@ export const LinkGroupMenuButton = memo(function LinkGroupMenuButton({
 });
 
 /**
- * The link group selector of a panel component. Hosted in a grid-layout
- * item (a portal workspace panel), it is a LinkGroupMenuButton in the
- * item's header, at the start; in a stack, at the start of the panel's own
- * tab. Elsewhere it is an inline LinkGroupSelector.
+ * The link group selector of a panel component. Hosted in a standalone
+ * grid-layout item (a portal workspace panel), it is a LinkGroupMenuButton
+ * at the start of the item's title bar. In a stack it stays where the
+ * component renders it (at the start of its own top row, before the RIC),
+ * still a LinkGroupMenuButton: in a tab it would move the tabs whenever the
+ * selection changed. Elsewhere it is an inline LinkGroupSelector.
  */
 export const PanelLinkGroupSelector = (props: LinkGroupSelectorProps) => {
   const item = useGridLayoutItem();
-  return item ? (
+  if (!item) {
+    return <LinkGroupSelector {...props} />;
+  }
+  return item.stacked ? (
+    <LinkGroupMenuButton {...props} />
+  ) : (
     <GridLayoutHeaderContribution
       className={`${classBase}-headerContribution`}
-      location={item.stacked ? "tab-start" : "start"}
+      location="start"
     >
       <LinkGroupMenuButton {...props} />
     </GridLayoutHeaderContribution>
-  ) : (
-    <LinkGroupSelector {...props} />
   );
 };
