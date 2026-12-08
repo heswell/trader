@@ -57,14 +57,23 @@ export const ladderReferencePrice = (
   return price === undefined ? undefined : roundToTick(price, schedule);
 };
 
+/** Ticks mid may move from the centre row before the ladder follows. */
+export const RECENTRE_BAND_TICKS = 2;
+
 /**
- * True when `reference` sits outside the middle half of the visible rows,
- * i.e. auto-centre should move the ladder.
+ * True when `reference` is more than `bandTicks` rows from the centre row,
+ * i.e. following should move the ladder (and put mid back on the centre row).
+ * Band-aware: counts rows, not price.
  */
-export const needsRecentre = (prices: readonly number[], reference: number) => {
+export const needsRecentre = (
+  prices: readonly number[],
+  reference: number,
+  bandTicks = RECENTRE_BAND_TICKS,
+) => {
   if (prices.length === 0) return true;
-  const quarter = Math.floor(prices.length / 4);
-  const high = prices[quarter];
-  const low = prices[prices.length - 1 - quarter];
+  const centre = centreIndex(prices.length);
+  const band = Math.max(0, Math.min(bandTicks, centre));
+  const high = prices[centre - band];
+  const low = prices[Math.min(prices.length - 1, centre + band)];
   return reference > high || reference < low;
 };

@@ -443,8 +443,10 @@ interface LadderToolbarProps {
   onQuantityText: (e: ChangeEvent<HTMLInputElement>) => void;
   tradeMode: PriceLadderTradeMode;
   setTradeMode: (mode: PriceLadderTradeMode) => void;
+  /** Following the market (auto-centre). */
   autoCentre: boolean;
   setAutoCentre: (autoCentre: boolean) => void;
+  /** Jump to mid and follow the market again. */
   recentre: () => void;
   onCancelAll?: () => void;
   cancelAllDisabled: boolean;
@@ -454,9 +456,41 @@ interface LadderToolbarProps {
   setShowQueue: (showQueue: boolean) => void;
 }
 
+const QueueIcon = () => (
+  <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12">
+    <path
+      d="M1 2.5h10M1 6h10M1 9.5h10"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      fill="none"
+    />
+  </svg>
+);
+
+const CentreIcon = () => (
+  <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12">
+    <circle
+      cx="6"
+      cy="6"
+      r="3.5"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      fill="none"
+    />
+    <circle cx="6" cy="6" r="1.2" fill="currentColor" />
+    <path
+      d="M6 0v2M6 10v2M0 6h2M10 6h2"
+      stroke="currentColor"
+      strokeWidth="1.3"
+    />
+  </svg>
+);
+
 /**
  * Memoized: the ladder re-renders on every depth / price tick, the toolbar's
- * Salt components only when its own props change.
+ * Salt components only when its own props change. Two rows that never wrap:
+ * instrument, quantity, view options and Cancel all; then trade mode and the
+ * centring controls (follow status, Centre).
  */
 const LadderToolbar = memo(function LadderToolbar({
   autoCentre,
@@ -477,67 +511,92 @@ const LadderToolbar = memo(function LadderToolbar({
 }: LadderToolbarProps) {
   return (
     <div className={`${classBase}-toolbar`}>
-      {start}
-      <span className={`${classBase}-ric`}>{ric ?? ""}</span>
-      <span className={`${classBase}-qtyLabel`}>
-        <span aria-hidden>Qty</span>
-        <Input
-          className={`${classBase}-qtyInput`}
-          inputProps={{
-            "aria-label": "Order quantity",
-            inputMode: "numeric",
-            "aria-invalid": invalidQuantity || undefined,
-          }}
-          value={quantityText}
-          onChange={onQuantityText}
-          validationStatus={invalidQuantity ? "error" : undefined}
-        />
-      </span>
-      <ToggleButtonGroup
-        aria-label="Trade mode"
-        value={tradeMode}
-        onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
-          setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
-        }
-      >
-        <ToggleButton value="confirm">Confirm</ToggleButton>
-        <ToggleButton value="one-click">1-click</ToggleButton>
-      </ToggleButtonGroup>
-      <Tooltip content="Auto-centre on mid / last (L)">
-        <ToggleButton
-          aria-label="Auto-centre"
-          selected={autoCentre}
-          value="auto-centre"
-          onChange={() => setAutoCentre(!autoCentre)}
+      <div className={`${classBase}-toolbarRow`}>
+        {start}
+        <span className={`${classBase}-ric`}>{ric ?? ""}</span>
+        <span className={`${classBase}-qtyLabel`}>
+          <span aria-hidden>Qty</span>
+          <Input
+            className={`${classBase}-qtyInput`}
+            inputProps={{
+              "aria-label": "Order quantity",
+              inputMode: "numeric",
+              "aria-invalid": invalidQuantity || undefined,
+            }}
+            value={quantityText}
+            onChange={onQuantityText}
+            validationStatus={invalidQuantity ? "error" : undefined}
+          />
+        </span>
+        <span className={`${classBase}-toolbarEnd`}>
+          {queueAvailable ? (
+            <Tooltip content="Show the order queue at each price (Q opens the queue panel)">
+              <ToggleButton
+                aria-label="Queue"
+                className={`${classBase}-queueToggle`}
+                selected={showQueue}
+                value="queue"
+                onChange={() => setShowQueue(!showQueue)}
+              >
+                <QueueIcon />
+              </ToggleButton>
+            </Tooltip>
+          ) : null}
+          {onCancelAll ? (
+            <Button
+              appearance="bordered"
+              sentiment="negative"
+              onClick={onCancelAll}
+              disabled={cancelAllDisabled}
+            >
+              Cancel all
+            </Button>
+          ) : null}
+        </span>
+      </div>
+      <div className={`${classBase}-toolbarRow`}>
+        <ToggleButtonGroup
+          aria-label="Trade mode"
+          value={tradeMode}
+          onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
+            setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
+          }
         >
-          Auto
-        </ToggleButton>
-      </Tooltip>
-      <Button appearance="bordered" onClick={recentre} aria-label="Centre (C)">
-        Centre
-      </Button>
-      {queueAvailable ? (
-        <Tooltip content="Show the order queue at each price (Q opens the queue panel)">
-          <ToggleButton
-            aria-label="Queue"
-            selected={showQueue}
-            value="queue"
-            onChange={() => setShowQueue(!showQueue)}
+          <ToggleButton value="confirm">Confirm</ToggleButton>
+          <ToggleButton value="one-click">1-click</ToggleButton>
+        </ToggleButtonGroup>
+        <span className={`${classBase}-toolbarEnd`}>
+          <Tooltip
+            content={
+              autoCentre
+                ? "Following the market. Click or L to pause"
+                : "Paused. Click or L to follow the market"
+            }
           >
-            Queue
-          </ToggleButton>
-        </Tooltip>
-      ) : null}
-      {onCancelAll ? (
-        <Button
-          appearance="bordered"
-          sentiment="negative"
-          onClick={onCancelAll}
-          disabled={cancelAllDisabled}
-        >
-          Cancel all
-        </Button>
-      ) : null}
+            <ToggleButton
+              appearance="bordered"
+              aria-label="Follow the market"
+              className={`${classBase}-follow`}
+              data-paused={!autoCentre || undefined}
+              selected={autoCentre}
+              value="follow"
+              onChange={() => setAutoCentre(!autoCentre)}
+            >
+              <span className={`${classBase}-followDot`} aria-hidden />
+              {autoCentre ? "Following" : "Paused"}
+            </ToggleButton>
+          </Tooltip>
+          <Button
+            appearance={autoCentre ? "bordered" : "solid"}
+            sentiment="accented"
+            onClick={recentre}
+            aria-label="Centre (C)"
+          >
+            <CentreIcon />
+            Centre
+          </Button>
+        </span>
+      </div>
     </div>
   );
 });
@@ -801,11 +860,17 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           : [],
       [effectiveCentre, tickSchedule, rowCount],
     );
-    // (manual mode keeps the first centre until scrolled / re-centred)
+    // Following: re-centre when mid is more than RECENTRE_BAND_TICKS rows
+    // from the centre row. Held while the pointer is over the prices or a
+    // confirm is open, so a price never moves under a click; it catches up
+    // when the hold ends. Paused keeps the centre until scrolled / re-centred.
+    const [pointerOnPrices, setPointerOnPrices] = useState(false);
+    const holdCentre = pointerOnPrices || pending !== undefined;
     if (
       reference !== undefined &&
       !drag &&
-      (centre === undefined || (autoCentre && needsRecentre(prices, reference)))
+      (centre === undefined ||
+        (autoCentre && !holdCentre && needsRecentre(prices, reference)))
     ) {
       setCentre(reference);
     }
@@ -820,6 +885,13 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       setDropPrice(undefined);
       setPending(undefined);
     }
+    // a new instrument follows the market again
+    const followRic = useRef(ric);
+    useEffect(() => {
+      if (followRic.current === ric) return;
+      followRic.current = ric;
+      setAutoCentre(true);
+    }, [ric, setAutoCentre]);
 
     const visibleColumns = showVolume ? COLUMNS : COLUMNS.slice(0, 5);
     const priceCol = COLUMNS.indexOf("price");
@@ -838,7 +910,8 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         setCentre(target);
         setCursor((c) => ({ price: target, col: c?.col ?? priceCol }));
       }
-    }, [priceCol]);
+      setAutoCentre(true);
+    }, [priceCol, setAutoCentre]);
 
     const scrollBy = useCallback(
       (ticks: number) => {
@@ -1187,6 +1260,28 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         );
       }
     }
+    // the inside market is off-screen (paused, or held): say where it is
+    let edge: { side: "above" | "below"; text: string } | undefined;
+    if (!message && prices.length > 0 && reference !== undefined) {
+      const top = prices[0];
+      const bottom = prices[prices.length - 1];
+      const low = bestBid ?? bestAsk ?? reference;
+      const high = bestAsk ?? bestBid ?? reference;
+      const side = low > top ? "above" : high < bottom ? "below" : undefined;
+      if (side) {
+        const parts = [
+          bestBid !== undefined ? `bid ${fmt(bestBid)}` : undefined,
+          bestAsk !== undefined ? `offer ${fmt(bestAsk)}` : undefined,
+        ].filter(Boolean);
+        edge = {
+          side,
+          text: parts.length
+            ? `Best ${parts.join(" · ")} ${side}`
+            : `Market ${fmt(reference)} ${side}`,
+        };
+      }
+    }
+
     const handleQuantity = useCallback(
       (e: ChangeEvent<HTMLInputElement>) => {
         const text = e.target.value;
@@ -1252,54 +1347,73 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
             </Button>
           </fieldset>
         ) : null}
-        <table
-          className={`${classBase}-grid`}
-          role="grid"
-          aria-label={`Price ladder ${ric ?? ""}`.trim()}
-          aria-describedby={helpId}
-          aria-rowcount={prices.length + 1}
-          aria-colcount={visibleColumns.length}
-          aria-activedescendant={activeDescendant}
-          aria-busy={message ? true : undefined}
-          tabIndex={0}
-          onClick={handleClick}
-          onDoubleClick={handleDoubleClick}
-          onFocus={handleFocus}
-          onKeyDown={handleKeyDown}
-          onPointerDown={handlePointerDown}
-          onPointerOver={handlePointerOver}
-          onPointerUp={handlePointerUp}
-          onWheel={handleWheel}
-          data-columns={visibleColumns.length}
-        >
-          <thead>
-            <tr className={`${classBase}-header`} aria-rowindex={1}>
-              {visibleColumns.map((col) => (
-                <th
-                  key={col}
-                  scope="col"
-                  className={cx(`${classBase}-cell`, `${classBase}-${col}`)}
-                >
-                  {COLUMN_LABELS[col]}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className={`${classBase}-body`} ref={bodyRef}>
-            {message ? (
-              <tr>
-                <td
-                  className={`${classBase}-message`}
-                  colSpan={visibleColumns.length}
-                >
-                  {message}
-                </td>
+        <div className={`${classBase}-gridArea`}>
+          <table
+            className={`${classBase}-grid`}
+            role="grid"
+            aria-label={`Price ladder ${ric ?? ""}`.trim()}
+            aria-describedby={helpId}
+            aria-rowcount={prices.length + 1}
+            aria-colcount={visibleColumns.length}
+            aria-activedescendant={activeDescendant}
+            aria-busy={message ? true : undefined}
+            tabIndex={0}
+            onClick={handleClick}
+            onDoubleClick={handleDoubleClick}
+            onFocus={handleFocus}
+            onKeyDown={handleKeyDown}
+            onPointerDown={handlePointerDown}
+            onPointerOver={handlePointerOver}
+            onPointerUp={handlePointerUp}
+            onWheel={handleWheel}
+            data-columns={visibleColumns.length}
+          >
+            <thead>
+              <tr className={`${classBase}-header`} aria-rowindex={1}>
+                {visibleColumns.map((col) => (
+                  <th
+                    key={col}
+                    scope="col"
+                    className={cx(`${classBase}-cell`, `${classBase}-${col}`)}
+                  >
+                    {COLUMN_LABELS[col]}
+                  </th>
+                ))}
               </tr>
-            ) : (
-              rows
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody
+              className={`${classBase}-body`}
+              ref={bodyRef}
+              onPointerEnter={() => setPointerOnPrices(true)}
+              onPointerLeave={() => setPointerOnPrices(false)}
+            >
+              {message ? (
+                <tr>
+                  <td
+                    className={`${classBase}-message`}
+                    colSpan={visibleColumns.length}
+                  >
+                    {message}
+                  </td>
+                </tr>
+              ) : (
+                rows
+              )}
+            </tbody>
+          </table>
+          {edge ? (
+            <button
+              type="button"
+              className={`${classBase}-edge`}
+              data-edge={edge.side}
+              onClick={recentre}
+              title="Centre on the market and follow it (C)"
+            >
+              <span aria-hidden>{edge.side === "above" ? "▲" : "▼"}</span>{" "}
+              {edge.text}
+            </button>
+          ) : null}
+        </div>
         {panel}
         <output
           className={`${classBase}-status`}
@@ -1322,9 +1436,10 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           Up and down arrows move the price cursor, left and right change
           column. B buys and S sells at the cursor price, Enter on the bid or
           ask column trades. Delete cancels my orders at the cursor price. M
-          picks up my orders to move them, then arrows and Enter amend. C
-          centres, L toggles auto-centre. Q shows the queue of orders at the
-          cursor price.
+          picks up my orders to move them, then arrows and Enter amend. The
+          ladder follows the market; scrolling pauses it. C centres and follows
+          again, L pauses or resumes following. Q shows the queue of orders at
+          the cursor price.
         </div>
       </div>
     );

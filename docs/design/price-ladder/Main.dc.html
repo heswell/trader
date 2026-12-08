@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Price ladder: Auto, Centre and Queue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.bd{font-family:'Nunito Sans',system-ui,sans-serif;color:#1F2329;background:#FFFFFF;box-sizing:border-box}
+.lad{width:380px;font-size:11px;background:#FFFFFF;border:1px solid #EBEDEF;flex:none}
+.lad table{width:100%;border-collapse:collapse;table-layout:fixed}
+.lad th{height:19px;font-weight:600;color:#005EA6;border-bottom:1px solid #C9CDD2}
+.lad th.pc{color:#4C5157;background:#F5F7F8}
+.lad th.q{color:#4C5157}
+.lad td{height:19px;border-bottom:1px solid #E2E5E8;padding:0 4px;white-space:nowrap;position:relative}
+.lad td.pc{background:#F5F7F8;text-align:center;font-weight:700}
+.lad td.bq{text-align:right}
+.bar{position:absolute;top:2px;bottom:2px}
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px}
+.tg{display:inline-flex;gap:1px;padding:1px;background:#F5F7F8;border:1px solid rgba(0,0,0,.18);border-radius:4px}
+.tg span{height:20px;line-height:18px;box-sizing:border-box;padding:0 10px;border:1px solid transparent;border-radius:3px;color:#4C5157;font-weight:600;text-transform:uppercase;font-size:10px}
+.tg span.on{background:#FFFFFF;border-color:rgba(0,0,0,.18);color:#1F2329}
+.btn{height:22px;display:inline-flex;align-items:center;gap:5px;padding:0 9px;border-radius:4px;font-weight:600;text-transform:uppercase;font-size:10px;box-sizing:border-box;border:1px solid transparent;background:transparent;color:#1F2329;font-family:inherit}
+.note{font-size:13px;line-height:1.5;color:#3B4047}
+.lbl{font-size:12px;color:#5B6168;margin:0 0 6px}
+.kbd{display:inline-block;min-width:14px;padding:0 4px;border:1px solid #C9CDD2;border-radius:3px;font-size:10px;line-height:15px;text-align:center;color:#3B4047;background:#FFFFFF}
+</style>
+</helmet>
+
+<div class="bd" style="width:1720px;padding:40px 48px">
+<h1 style="margin:0 0 6px;font-size:26px">Price ladder: Auto, Centre and Queue</h1>
+<p class="note" style="margin:0 0 28px;max-width:1260px">The Ladder panel only, at 1x (380 px wide, as in the Trader workspace), AAL.L. Left: the ladder as built today. Middle and right: a proposal that makes centring one idea, <b>following</b> the market, with Centre as the way back to it, and moves Queue (a view option, unrelated to centring) out of that row.</p>
+<div style="display:flex;gap:56px;align-items:flex-start">
+<div style="width:380px"><h2 style="font-size:16px;margin:0 0 4px">Today</h2><p class="lbl">Auto on. Mid has drifted to the edge of the band, so the inside market sits 6 rows from the top.</p><div class="lad">
+<div style="display:flex;align-items:center;gap:14px;padding:6px 6px 0"><b style="font-weight:600">AAL.L</b><span>Qty&nbsp;&nbsp;100</span></div>
+<div class="tb"><span class="tg"><span class="on">Confirm</span><span>1-click</span></span>
+<span class="btn" style="background:#2A2F35;color:#FFFFFF">Auto</span>
+<span class="btn">Centre</span>
+<span class="btn">Queue</span>
+<span class="btn" style="border-color:#F0B4B4;color:#E28A8A">Cancel all</span></div>
+<table><colgroup><col style="width:18%"><col style="width:19%"><col style="width:18%"><col style="width:20%"><col style="width:25%"></colgroup>
+<thead><tr><th>My bids</th><th class="q">Bid qty</th><th class="pc">Price</th><th class="q">Ask qty</th><th>My offers</th></tr></thead><tbody>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.8</td><td><span class="bar" style="left:0;width:98%;background:#FDE8E8"></span><span style="position:relative">25,599</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.7</td><td><span class="bar" style="left:0;width:65%;background:#FDE8E8"></span><span style="position:relative">17,109</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.6</td><td><span class="bar" style="left:0;width:42%;background:#FDE8E8"></span><span style="position:relative">10,965</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.5</td><td><span class="bar" style="left:0;width:36%;background:#FDE8E8"></span><span style="position:relative">9,502</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="color:#C4302B;outline:1px solid #C4302B;outline-offset:-1px;background:#FDF0E1"><span aria-hidden="true" style="font-size:8px">▶</span> 366.4</td><td><span class="bar" style="left:0;width:41%;background:#FDE8E8"></span><span style="position:relative">10,739</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="color:#5B6168;font-weight:600"><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>366.3</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:19%;background:#E3F1E8"></span><span style="position:relative">5,042</span></td><td class="pc" style="color:#14804A">366.2</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:25%;background:#E3F1E8"></span><span style="position:relative">6,615</span></td><td class="pc" style="">366.1</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:30%;background:#E3F1E8"></span><span style="position:relative">7,800</span></td><td class="pc" style="">366.0</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:46%;background:#E3F1E8"></span><span style="position:relative">12,144</span></td><td class="pc" style="">365.9</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:56%;background:#E3F1E8"></span><span style="position:relative">14,661</span></td><td class="pc" style="">365.8</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:23%;background:#E3F1E8"></span><span style="position:relative">6,196</span></td><td class="pc" style=""><span aria-hidden="true" style="position:absolute;right:2px;top:4px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>365.7</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:45%;background:#E3F1E8"></span><span style="position:relative">11,839</span></td><td class="pc" style="">365.6</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">365.5</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">365.4</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">365.3</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>365.2</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">365.1</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">365.0</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">364.9</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">364.8</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">364.7</td><td><span style="position:relative"></span></td><td></td></tr>
+</tbody></table>
+</div>
+<ol class="note" style="padding-left:18px;margin:14px 0 0">
+<li><b>Auto</b> follows mid, but only re-centres when mid leaves the <span style="color:#2670C8;font-weight:700">middle half</span> of the rows (dashed lines). Inside it the market wanders up to a quarter of the ladder from the centre (<span style="color:#2670C8">◀</span>).</li>
+<li>Scrolling (wheel, ↑ ↓ past the edge, dragging) turns Auto off, silently.</li>
+<li><b>Centre</b> (C) jumps to mid once. It does not turn Auto back on, so after a scroll the market walks away again.</li>
+<li><b>Queue</b> shows each level's order queue (L3). It has nothing to do with centring, but sits in the same row and looks the same as Auto and Centre.</li>
+<li>Auto (filled), Centre (plain) and Queue (plain) read as three of a kind; the toolbar wraps, Cancel all on its own row.</li>
+</ol></div>
+<div style="width:380px"><h2 style="font-size:16px;margin:0 0 4px">Proposed · following</h2><p class="lbl">The inside market stays within 2 ticks of the centre row.</p><div class="lad">
+<div style="display:flex;align-items:center;gap:10px;padding:6px 6px 0"><b style="font-weight:600">AAL.L</b><span>Qty&nbsp;&nbsp;100</span><span style="flex:1"></span>
+<span class="btn" style="border-color:rgba(0,0,0,.18);padding:0 6px" aria-label="Queue view"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h4M9 6h4M15 6h6M3 12h7M12 12h9M3 18h3M8 18h13"/></svg></span>
+<span class="btn" style="border-color:#E7A5A5;color:#B3261E">Cancel all</span></div>
+<div class="tb"><span class="tg"><span class="on">Confirm</span><span>1-click</span></span><span style="flex:1"></span><span class="btn" style="border-color:rgba(0,0,0,.18);background:#FFFFFF;gap:6px"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:#2E9E5B"></span>Following</span><span class="btn" style="border-color:rgba(0,0,0,.18)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Centre</span></div>
+<table><colgroup><col style="width:18%"><col style="width:19%"><col style="width:18%"><col style="width:20%"><col style="width:25%"></colgroup>
+<thead><tr><th>My bids</th><th class="q">Bid qty</th><th class="pc">Price</th><th class="q">Ask qty</th><th>My offers</th></tr></thead><tbody>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.3</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.2</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.1</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.0</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.9</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.8</td><td><span class="bar" style="left:0;width:98%;background:#FDE8E8"></span><span style="position:relative">25,599</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.7</td><td><span class="bar" style="left:0;width:65%;background:#FDE8E8"></span><span style="position:relative">17,109</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.6</td><td><span class="bar" style="left:0;width:42%;background:#FDE8E8"></span><span style="position:relative">10,965</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;top:-1px;border-top:2px dashed #2670C8"></span>366.5</td><td><span class="bar" style="left:0;width:36%;background:#FDE8E8"></span><span style="position:relative">9,502</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="color:#C4302B;outline:1px solid #C4302B;outline-offset:-1px;background:#FDF0E1"><span aria-hidden="true" style="font-size:8px">▶</span> 366.4</td><td><span class="bar" style="left:0;width:41%;background:#FDE8E8"></span><span style="position:relative">10,739</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="color:#5B6168;font-weight:600">366.3</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:19%;background:#E3F1E8"></span><span style="position:relative">5,042</span></td><td class="pc" style="color:#14804A"><span aria-hidden="true" style="position:absolute;right:2px;top:4px;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-right:6px solid #2670C8"></span>366.2</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:25%;background:#E3F1E8"></span><span style="position:relative">6,615</span></td><td class="pc" style=""><span style="position:absolute;left:0;right:0;bottom:-1px;border-bottom:2px dashed #2670C8"></span>366.1</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:30%;background:#E3F1E8"></span><span style="position:relative">7,800</span></td><td class="pc" style="">366.0</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:46%;background:#E3F1E8"></span><span style="position:relative">12,144</span></td><td class="pc" style="">365.9</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:56%;background:#E3F1E8"></span><span style="position:relative">14,661</span></td><td class="pc" style="">365.8</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:23%;background:#E3F1E8"></span><span style="position:relative">6,196</span></td><td class="pc" style="">365.7</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:45%;background:#E3F1E8"></span><span style="position:relative">11,839</span></td><td class="pc" style="">365.6</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">365.5</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">365.4</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">365.3</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">365.2</td><td><span style="position:relative"></span></td><td></td></tr>
+</tbody></table>
+</div>
+<ul class="note" style="padding-left:18px;margin:14px 0 0">
+<li><b>Following</b> is the state, shown as a status, not a button that looks like Centre. Clicking it, or <span class="kbd">L</span>, pauses.</li>
+<li>Band of ±2 ticks round the centre row (dashed): the ladder moves only when mid leaves it, then puts mid back on the centre row. Small enough that the best bid and offer always sit in the middle; large enough that rows don't shift on every tick.</li>
+<li>No re-centre while the pointer is over the price rows or a confirm is open, so a price can't move under a click. It catches up when the pointer leaves.</li>
+<li>Queue becomes an icon toggle beside Cancel all, with the view options; one toolbar row each, no wrapping.</li>
+</ul></div>
+<div style="width:380px"><h2 style="font-size:16px;margin:0 0 4px">Proposed · paused after scrolling</h2><p class="lbl">Scrolled up 8 rows to place an offer; the market is below the view.</p><div class="lad">
+<div style="display:flex;align-items:center;gap:10px;padding:6px 6px 0"><b style="font-weight:600">AAL.L</b><span>Qty&nbsp;&nbsp;100</span><span style="flex:1"></span>
+<span class="btn" style="border-color:rgba(0,0,0,.18);padding:0 6px" aria-label="Queue view"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h4M9 6h4M15 6h6M3 12h7M12 12h9M3 18h3M8 18h13"/></svg></span>
+<span class="btn" style="border-color:#E7A5A5;color:#B3261E">Cancel all</span></div>
+<div class="tb"><span class="tg"><span class="on">Confirm</span><span>1-click</span></span><span style="flex:1"></span><span class="btn" style="border-color:#B56A00;background:#FFF4E5;color:#7A4700;gap:6px"><span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;border:1.5px solid #B56A00;box-sizing:border-box"></span>Paused</span>
+<span class="btn" style="background:#2670C8;color:#FFFFFF"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Centre</span></div>
+<table><colgroup><col style="width:18%"><col style="width:19%"><col style="width:18%"><col style="width:20%"><col style="width:25%"></colgroup>
+<thead><tr><th>My bids</th><th class="q">Bid qty</th><th class="pc">Price</th><th class="q">Ask qty</th><th>My offers</th></tr></thead><tbody>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">368.1</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">368.0</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.9</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.8</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.7</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr style="box-shadow:inset 0 0 0 2px #2670C8"><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.6</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.5</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.4</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.3</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.2</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.1</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">367.0</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.9</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.8</td><td><span class="bar" style="left:0;width:98%;background:#FDE8E8"></span><span style="position:relative">25,599</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.7</td><td><span class="bar" style="left:0;width:65%;background:#FDE8E8"></span><span style="position:relative">17,109</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.6</td><td><span class="bar" style="left:0;width:42%;background:#FDE8E8"></span><span style="position:relative">10,965</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="">366.5</td><td><span class="bar" style="left:0;width:36%;background:#FDE8E8"></span><span style="position:relative">9,502</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="color:#C4302B;outline:1px solid #C4302B;outline-offset:-1px;background:#FDF0E1"><span aria-hidden="true" style="font-size:8px">▶</span> 366.4</td><td><span class="bar" style="left:0;width:41%;background:#FDE8E8"></span><span style="position:relative">10,739</span></td><td></td></tr>
+<tr><td></td><td class="bq"><span style="position:relative"></span></td><td class="pc" style="color:#5B6168;font-weight:600">366.3</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:19%;background:#E3F1E8"></span><span style="position:relative">5,042</span></td><td class="pc" style="color:#14804A">366.2</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:25%;background:#E3F1E8"></span><span style="position:relative">6,615</span></td><td class="pc" style="">366.1</td><td><span style="position:relative"></span></td><td></td></tr>
+<tr><td></td><td class="bq"><span class="bar" style="right:0;width:30%;background:#E3F1E8"></span><span style="position:relative">7,800</span></td><td class="pc" style="">366.0</td><td><span style="position:relative"></span></td><td></td></tr>
+</tbody></table>
+<div style="display:flex;align-items:center;justify-content:center;gap:6px;height:22px;background:#FFF4E5;color:#7A4700;border-top:1px solid #F0C98A;font-size:10.5px;font-weight:600"><span aria-hidden="true">▼</span>Best bid 366.2 · offer 366.4 below</div>
+</div>
+<ul class="note" style="padding-left:18px;margin:14px 0 0">
+<li>Any scroll pauses following, and says so: <b>Paused</b> replaces Following, in amber.</li>
+<li><b>Centre</b> (<span class="kbd">C</span>) becomes the primary button: it jumps to mid <i>and resumes following</i>. One press back to live.</li>
+<li>When the inside market is off-screen, an edge strip says where it is and its prices; clicking it does what Centre does.</li>
+<li>Paused is kept until Centre or <span class="kbd">L</span>; a new instrument starts following again.</li>
+</ul></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1720,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -64,11 +64,17 @@ describe("ladderPrices", () => {
     expect(ladderReferencePrice(schedule, {})).toBeUndefined();
   });
 
-  test("recentres only when the reference leaves the middle half", () => {
+  test("recentres only when the reference is more than 2 ticks from the centre row", () => {
     const prices = ladderPrices(100, schedule, 9); // 102 .. 98
     expect(needsRecentre(prices, 100.5)).toBe(false);
+    expect(needsRecentre(prices, 101)).toBe(false);
+    expect(needsRecentre(prices, 99)).toBe(false);
     expect(needsRecentre(prices, 101.5)).toBe(true);
-    expect(needsRecentre(prices, 97)).toBe(true);
+    expect(needsRecentre(prices, 98.5)).toBe(true);
+    // a short ladder narrows the band to fit
+    const short = ladderPrices(100, schedule, 3); // 100.5 .. 99.5
+    expect(needsRecentre(short, 100.5)).toBe(false);
+    expect(needsRecentre(short, 101)).toBe(true);
   });
 });
 
@@ -224,11 +230,61 @@ describe("PriceLadderView", () => {
     fireEvent.keyDown(g, { key: "s" });
     fireEvent.keyDown(g, { key: "Escape" });
     expect(onTrade).toHaveBeenCalledTimes(1);
-    // scrolling switches auto-centre off; C re-centres
+    // scrolling pauses following; C re-centres and follows again
+    const follow = () =>
+      screen.getByRole("button", { name: "Follow the market" });
+    expect(follow().getAttribute("aria-pressed")).toBe("true");
     for (let i = 0; i < 8; i++) fireEvent.keyDown(g, { key: "ArrowUp" });
-    expect(screen.getByRole("button", { name: /Auto-centre/ })).toBeTruthy();
+    expect(follow().getAttribute("aria-pressed")).toBe("false");
+    expect(follow().textContent).toBe("Paused");
     fireEvent.keyDown(g, { key: "c" });
     expect(activeCell()?.closest("tr")?.dataset.price).toBe("100.5");
+    expect(follow().getAttribute("aria-pressed")).toBe("true");
+    expect(follow().textContent).toBe("Following");
+  });
+
+  test("follows past a 2-tick band, holds under the pointer, and shows an off-screen market when paused", () => {
+    const book = (bid: number, ask: number) => ({
+      bids: [{ price: bid, size: 100 }],
+      asks: [{ price: ask, size: 100 }],
+    });
+    const view = (bid: number, ask: number) => (
+      <PriceLadderView
+        tickSchedule={schedule}
+        rowCount={11}
+        {...book(bid, ask)}
+      />
+    );
+    const { rerender } = render(view(100, 101));
+    const centreRow = () =>
+      grid().querySelectorAll<HTMLElement>("tbody tr")[5]?.dataset.price;
+    expect(centreRow()).toBe("100.5");
+    // mid 101: one tick off the centre row, the ladder stays put
+    rerender(view(100.5, 101.5));
+    expect(centreRow()).toBe("100.5");
+    // mid 102: three ticks off, mid goes back on the centre row
+    rerender(view(101.5, 102.5));
+    expect(centreRow()).toBe("102");
+    // held while the pointer is over the prices, catches up when it leaves
+    const body = grid().querySelector("tbody") as HTMLElement;
+    fireEvent.pointerEnter(body);
+    rerender(view(103, 104));
+    expect(centreRow()).toBe("102");
+    fireEvent.pointerLeave(body);
+    expect(centreRow()).toBe("103.5");
+    // paused: the market walks off the top, the edge strip says where it is
+    fireEvent.click(screen.getByRole("button", { name: "Follow the market" }));
+    rerender(view(110, 111));
+    expect(centreRow()).toBe("103.5");
+    const edge = screen.getByRole("button", { name: /Best bid .* above/ });
+    fireEvent.click(edge);
+    expect(centreRow()).toBe("110.5");
+    expect(
+      screen
+        .getByRole("button", { name: "Follow the market" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(screen.queryByRole("button", { name: /Best bid/ })).toBeNull();
   });
 
   test("Delete cancels own orders at the cursor level; M + arrows + Enter amends", () => {
