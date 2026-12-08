@@ -38,48 +38,95 @@ body {
 }
 
 /*
+ * Panel chrome (design: docs/design/page-layout-chrome, option B). The
+ * workspace is the panel colour, panels have no border, and only a light
+ * divider under each title bar or tab bar and a hairline splitter separate
+ * them.
+ */
+#trader-portal .vuuPortalWorkspace-grid {
+  background: var(--salt-container-primary-background);
+}
+
+/*
  * Panel title bars: styled like a stack's tab bar (no fill, the tabs' text
  * size and weight, the same height and divider), so stacked and single
  * panels read alike.
  */
 #trader-portal .vuuGridLayout {
+  --traderPanel-dividerColor: color-mix(
+    in srgb,
+    var(--salt-separable-tertiary-borderColor) 40%,
+    transparent
+  );
+  --vuuGridLayoutItem-borderColor: transparent;
   --vuuGridLayoutItemHeader-background: transparent;
   --vuuGridLayoutItemHeader-background-active: transparent;
-  --vuuGridLayoutItemHeader-borderColor: var(
-    --salt-separable-secondary-borderColor
-  );
+  --vuuGridLayoutItemHeader-borderColor: var(--traderPanel-dividerColor);
   --vuuGridLayoutItemHeader-fontSize: var(--salt-text-fontSize);
   --vuuGridLayoutItemHeader-height: 27px;
   --vuuGridLayoutItemHeader-title-fontWeight: var(--salt-text-fontWeight);
 }
 
 /*
- * Stacked panels show their link group button at the start of their own
- * tab, and only the selected panel contributes one. In a stack that has one,
- * every tab keeps room for it at the start and the same room at the end, so
- * the labels stay centred and nothing moves when the selection (and with it
- * the button) changes tab.
+ * Splitters: a hairline in the middle of the gap. vuu-ui paints the gap's
+ * sides white; the panel colour keeps them right in dark too. These rules
+ * outrank vuu-ui's hover, active and focus ones, so those are restated.
  */
-#trader-portal
-  .vuuGridLayoutStackedItem:has(.vuuGridLayoutStackedItem-tabStart:not(:empty))
-  :is(.vuuGridLayoutStackedItem-tabStart, .vuuGridLayoutStackedItem-tabEnd) {
-  box-sizing: content-box;
-  display: flex;
-  flex: none;
-  justify-content: center;
-  min-width: calc(var(--salt-size-base) - var(--salt-spacing-50));
+#trader-portal .vuuGridSplitter {
+  --splitter-background: color-mix(
+    in srgb,
+    var(--salt-separable-tertiary-borderColor) 85%,
+    transparent
+  );
+  --splitter-borderColor: var(--salt-container-primary-background);
+}
+
+#trader-portal .vuuGridSplitter:is(:hover, :focus-visible),
+#trader-portal .vuuGridSplitter-active {
+  --splitter-background: var(--salt-separable-primary-borderColor);
 }
 
 /*
- * Salt's TabTrigger covers its whole tab with a ::before hit area, so a
- * contribution in a tab's start / end slot sits above it to take its own
- * clicks (the reserved space around it still selects the tab).
+ * Stacked tabs: the tab bar takes the panel colour (Salt's TabList is white,
+ * which shows as a white bar in dark), its divider matches the title bars,
+ * and the selected tab is bold. Each tab reserves the width of its label in
+ * bold, from the data-label vuu-ui sets on it, so bolding moves nothing.
  */
-#trader-portal
-  :is(.vuuGridLayoutStackedItem-tabStart, .vuuGridLayoutStackedItem-tabEnd)
-  > .vuuGridLayoutHeaderContribution {
-  position: relative;
-  z-index: 1;
+#trader-portal .vuuGridLayoutStackedItem {
+  .saltTabBar,
+  .saltTabList {
+    background: transparent;
+  }
+
+  /* vuu-ui's DragContainer (the TabList here) sets an !important white
+     background; only !important beats it. */
+  .saltTabList.vuuDragContainer {
+    /* biome-ignore lint/complexity/noImportantStyles: overrides vuu-ui's own !important */
+    background: transparent !important;
+  }
+
+  .saltTabBar-divider::before {
+    border-bottom-color: var(--traderPanel-dividerColor);
+  }
+
+  .saltTab[data-label] {
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .saltTab[data-label]::before {
+    content: attr(data-label);
+    font-weight: var(--salt-text-fontWeight-strong);
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    visibility: hidden;
+  }
+
+  .saltTab-selected .saltTabTrigger {
+    font-weight: var(--salt-text-fontWeight-strong);
+  }
 }
 
 .traderNav {

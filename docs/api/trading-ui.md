@@ -5344,12 +5344,14 @@ colour of the workspace's active channel, ringed).
 
 #### PanelLinkGroupSelector
 
-*component* · [components/LinkGroupSelector/LinkGroupSelector.tsx](../../packages/trading-ui/src/components/LinkGroupSelector/LinkGroupSelector.tsx#L226)
+*component* · [components/LinkGroupSelector/LinkGroupSelector.tsx](../../packages/trading-ui/src/components/LinkGroupSelector/LinkGroupSelector.tsx#L228)
 
-The link group selector of a panel component. Hosted in a grid-layout
-item (a portal workspace panel), it is a LinkGroupMenuButton in the
-item's header, at the start; in a stack, at the start of the panel's own
-tab. Elsewhere it is an inline LinkGroupSelector.
+The link group selector of a panel component. Hosted in a standalone
+grid-layout item (a portal workspace panel), it is a LinkGroupMenuButton
+at the start of the item's title bar. In a stack it stays where the
+component renders it (at the start of its own top row, before the RIC),
+still a LinkGroupMenuButton: in a tab it would move the tabs whenever the
+selection changed. Elsewhere it is an inline LinkGroupSelector.
 
 Props: `LinkGroupSelectorProps`
 

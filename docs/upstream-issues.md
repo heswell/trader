@@ -806,3 +806,21 @@ Found moving to @vuu-ui 4.0.0-alpha.30 (`docs/portal-integration.md`, "Panels pa
      data, Fills blotter: Group by RIC / side, then None. *Proposed:* engine-local applies config synchronously, so
      emit `config` with `confirmed: true`. *Workaround in this repo:* `applyGrouping` (`src/data/applyGrouping.ts`,
      used by FillsBlotter, PositionsView and BotsGrid) emits a confirmed `config` after an ungroup.
+
+## Found building the panel chrome (option B)
+
+121. **Grid splitters paint their sides white in every theme.** (finos `@vuu-ui/grid-layout` 5.0.0-beta.5,
+     `src/GridSplitter.css.js`.) `--splitter-borderColor` defaults to `white`, so in dark mode each splitter shows
+     two white 3px strips either side of its line. *Proposed:* default it to `var(--salt-container-primary-background)`.
+     *Workaround in this repo:* App.css sets `--splitter-borderColor` on `#trader-portal .vuuGridSplitter`.
+
+122. **Grid panel gaps are hard-coded to 7px.** (finos `@vuu-ui/grid-layout` 5.0.0-beta.5, `GridLayoutItem.css.js`
+     and `GridLayout.css.js`.) `.vuuGridLayoutItem` and `.vuu-stacked` use literal `7px` margins beside a splitter,
+     so `--splitter-size` cannot change the gap. *Proposed:* derive the margins from `--splitter-size`.
+     *Workaround in this repo:* none; the design's 9px gap is built as 7px.
+
+123. **The stacked tab list is white in dark mode.** (finos `@vuu-ui/grid-layout` 5.0.0-beta.5,
+     `src/drag-drop-next/DragDropProviderNext.css.js`.) `.vuuDragContainer` sets `background: rgb(255, 255, 255)
+     !important`, and the stacked items' Salt `TabList` is a drag container, so every tab bar is a white strip in
+     dark mode. *Proposed:* drop the background, or make it transparent. *Workaround in this repo:* App.css sets
+     the tab list transparent with `!important`.

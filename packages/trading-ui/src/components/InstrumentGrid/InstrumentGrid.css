@@ -19,9 +19,8 @@
   );
 }
 
-/* rowSeparators / zebraStripes: vuu's tertiary separator is too strong for
-   a dividing line every row; half of it, and the stripe stays vuu's
-   secondary container */
+/* rowSeparators: vuu's tertiary separator is too strong for a dividing line
+   every row; half of it */
 .tradingInstrumentGrid .vuuTable-rowLines {
   --row-borderColor: color-mix(
     in srgb,
@@ -63,6 +62,13 @@
   /* vuu's default is the item height + 2 x 8px; 3px either side reads as
      centred over the bar's bottom border */
   --vuuFilterBar-height: 30px;
+}
+
+/* White, like the panel (design: page-layout-chrome, option B). vuu-filters
+   injects its secondary-container background after this sheet, so the
+   grid's own class raises the specificity. */
+.tradingInstrumentGrid .tradingInstrumentGrid-filterBar {
+  background-color: var(--salt-container-primary-background);
 }
 
 /* vuu-filters' own --vuu-svg-columns lost its quote escapes in the build, so
@@ -160,7 +166,7 @@
   margin-top: calc(-1 * var(--salt-spacing-100));
   padding-right: var(--salt-spacing-75);
   border-top: 1px solid var(--salt-separable-primary-borderColor);
-  background: var(--salt-container-secondary-background);
+  background: var(--salt-container-primary-background);
   color: var(--salt-content-secondary-foreground);
   font-size: var(--salt-text-label-fontSize);
   white-space: nowrap;

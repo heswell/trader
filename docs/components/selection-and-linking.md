@@ -90,11 +90,13 @@ trader portal shows it in the workspace header; showcase: `#channel-picker-works
 
 ## Panel headers
 
-In a portal workspace, the Ticket, Chart, History, Ladder, Tape, Depth and Depth chart show their link group in the panel's
-title bar, not in their body. Their selector is a `PanelLinkGroupSelector`: hosted in a `@vuu-ui/grid-layout`
-`GridLayoutItem` (`useGridLayoutItem()`), it renders a `LinkGroupMenuButton` into the item header through a
-`GridLayoutHeaderContribution` at `start`, or, in a stack, at `tab-start` (the start of the panel's own tab);
-anywhere else it is the inline `LinkGroupSelector`.
+In a portal workspace, the Ticket, Chart, History, Ladder, Tape, Depth and Depth chart show their link group as a
+plain dot. Their selector is a `PanelLinkGroupSelector`: hosted in a standalone `@vuu-ui/grid-layout`
+`GridLayoutItem` (`useGridLayoutItem()`), it renders a `LinkGroupMenuButton` into the item's title bar through a
+`GridLayoutHeaderContribution` at `start`. In a stack it renders the `LinkGroupMenuButton` where the component puts
+it, at the start of its own top row before the RIC, never in the tab: a dot in the selected tab would move the tabs
+whenever the selection changed (design: `docs/design/page-layout-chrome`). Anywhere else it is the inline
+`LinkGroupSelector`.
 
 - `LinkGroupMenuButton` shows the group's swatch only and opens a Salt `Menu` of the groups. A pinned group is a plain
   dot, following the active channel is a smaller dot in a soft halo of its colour (`--tradingLinkGroupSelector-haloSize`),
