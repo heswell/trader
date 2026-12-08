@@ -59,10 +59,18 @@ A price-centred vertical ladder with one row per tick, built from the trading-sc
 supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume)**.
 
 - **Highlights**: the best bid, best ask and LTP are highlighted. Quantity cells carry proportional bars.
-- **Auto-centre** follows mid / LTP.
-  - It re-centres only when the reference leaves the middle band, so the ladder doesn't jitter.
-  - Scrolling (wheel, keyboard, or dragging past the edge) turns auto-centre off.
-  - `Centre` or `C` re-centres.
+- **Following** (auto-centre) keeps the inside market in the middle of the ladder.
+  - It re-centres when mid / LTP is more than 2 ticks (`RECENTRE_BAND_TICKS`) from the centre row, putting it back
+    on the centre row, so the best bid and offer always read as centred without the rows shifting on every tick.
+  - It holds while the pointer is over the prices or a confirm is open, so a price never moves under a click, and
+    catches up when the pointer leaves.
+  - Scrolling (wheel, keyboard, or dragging past the edge) pauses it. The toolbar's status toggle shows
+    **Following** or, in amber, **Paused**; clicking it or `L` pauses or resumes. A new instrument follows again.
+  - `Centre` or `C` re-centres and resumes following.
+  - When the inside market is off-screen, a strip at the top or bottom shows the best bid and offer; clicking it
+    centres.
+- **Toolbar**: two rows that don't wrap. Instrument, quantity, Queue (an icon toggle) and Cancel all; then trade mode,
+  the Following / Paused toggle and Centre.
 - **Click-to-trade**: click a bid cell to buy a limit order at that price, or an ask cell to sell.
   - Modes: `confirm` (default; an inline confirm bar, Enter / Escape) or `one-click`.
   - Set the quantity in the toolbar (default 100, rounded up to the lot size).
@@ -136,7 +144,7 @@ behind a different data layer.
 | `ownOrders` | `ReadonlyMap<string, OwnOrdersAtPrice>` | Keyed by `ownOrdersKey(side, price)`. |
 | `tradedVolume`, `showVolume` | `ReadonlyMap<number, number>`, `boolean` | Keyed by `priceKey(price)`. |
 | `rowCount` | `number` | Default: fills the height (min 5). |
-| `autoCentre` / `defaultAutoCentre` / `onAutoCentreChange` | | Controlled or uncontrolled. On by default. |
+| `autoCentre` / `defaultAutoCentre` / `onAutoCentreChange` | | Following the market. Controlled or uncontrolled. On by default. |
 | `quantity` / `defaultQuantity` / `onQuantityChange` | | |
 | `tradeMode` / `defaultTradeMode` / `onTradeModeChange` | `"confirm" \| "one-click"` | Default `confirm`. |
 | `tradingEnabled`, `disabledReason` | | Disables new orders only. |
@@ -159,14 +167,14 @@ queue, 300 ahead") and own-order cells add your position.
 
 | Key | Action |
 | --- | --- |
-| ↑ / ↓ (Shift: ×5), PageUp / PageDown | Move the price cursor. At the edges this scrolls and turns auto-centre off. |
+| ↑ / ↓ (Shift: ×5), PageUp / PageDown | Move the price cursor. At the edges this scrolls and pauses following. |
 | ← / → | Move the cursor column. |
 | `B` / `S` | Buy / sell at the cursor price (in confirm mode this opens the confirm bar). |
 | Enter / Space | Trade on a bid / ask column, confirm a pending order, or drop a keyboard move. |
 | `Delete` / Backspace | Cancel own orders at the cursor level. |
 | `M` | Start a keyboard move of own orders at the cursor, then use the arrows and Enter (Escape aborts). |
-| `C` | Re-centre. |
-| `L` | Toggle auto-centre (scroll lock). |
+| `C` | Re-centre and resume following. |
+| `L` | Pause or resume following. |
 | `Q` | Open or close the queue panel for the cursor row. |
 | Escape | Cancel a pending confirm or move, or close the queue panel. |
 
