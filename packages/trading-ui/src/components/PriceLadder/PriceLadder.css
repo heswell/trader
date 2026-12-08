@@ -57,6 +57,10 @@
   --saltButton-padding: var(--salt-spacing-75);
 }
 
+.tradingPriceLadder-toolbarEnd .saltToggleButton {
+  padding: 0 var(--salt-spacing-75);
+}
+
 /* follow status: green dot while following, amber when paused */
 .tradingPriceLadder-followDot {
   border-radius: 50%;
@@ -66,13 +70,36 @@
   background: var(--salt-status-success-foreground-decorative);
 }
 
-.tradingPriceLadder-follow[data-paused] {
-  --saltButton-background: var(--salt-status-warning-background);
-  --saltButton-background-hover: var(--salt-status-warning-background);
-  --saltButton-borderColor: var(--salt-status-warning-borderColor);
-  --saltButton-borderColor-hover: var(--salt-status-warning-borderColor);
-  --saltButton-text-color: var(--salt-status-warning-foreground-informative);
-  --saltButton-text-color-hover: var(
+/* a status chip, not an on/off switch: Following (selected) stays outlined,
+   where the theme would fill a selected toggle dark */
+.tradingPriceLadder-follow.saltToggleButton.saltToggleButton-bordered {
+  --toggleButton-background-selected: var(--salt-container-primary-background);
+  --toggleButton-background-selectedHover: var(
+    --salt-container-secondary-background
+  );
+  --toggleButton-borderColor-selected: var(
+    --salt-separable-primary-borderColor
+  );
+  --toggleButton-borderColor-selectedHover: var(
+    --salt-separable-primary-borderColor
+  );
+  --toggleButton-text-color-selected: var(--salt-content-primary-foreground);
+  gap: var(--salt-spacing-75);
+}
+
+/* Paused is the unselected state, which Salt keeps neutral */
+.tradingPriceLadder-follow.saltToggleButton.saltToggleButton-bordered[data-paused] {
+  --toggleButton-background: var(--salt-status-warning-background);
+  --toggleButton-background-hover: var(--salt-status-warning-background);
+  --toggleButton-background-active: var(--salt-status-warning-background);
+  --toggleButton-borderColor: var(--salt-status-warning-borderColor);
+  --toggleButton-borderColor-hover: var(--salt-status-warning-borderColor);
+  --toggleButton-borderColor-active: var(--salt-status-warning-borderColor);
+  --toggleButton-text-color: var(--salt-status-warning-foreground-informative);
+  --toggleButton-text-color-hover: var(
+    --salt-status-warning-foreground-informative
+  );
+  --toggleButton-text-color-active: var(
     --salt-status-warning-foreground-informative
   );
 }

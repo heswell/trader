@@ -6,8 +6,8 @@ These are the source files of the design canvas, kept with the code as the spec.
 
 Status: approved 2026-12-08, building. The canvas shows the Ladder panel only, at 380 px as in the Trader workspace.
 
-Built differently from the boards: the Centre button has no `C` key cap when paused (it would not fit at 380 px in the
-vuu theme; the tooltip and accessible name carry the shortcut), and the right-hand toolbar buttons use tighter padding.
+The Main board's toolbar matches the build: Following is a Salt `ToggleButton` (selected = following), drawn as an
+outlined chip rather than the theme's dark fill; Centre has no `C` key cap (the tooltip and accessible name carry it).
 
 ## Before this change (`packages/trading-ui/src/components/PriceLadder`)
 
@@ -36,3 +36,6 @@ vuu theme; the tooltip and accessible name carry the shortcut), and the right-ha
 - `Main.dc.html` (1720×1100): today, proposed following, proposed paused after scrolling.
 - `Behaviour.dc.html` (1720×1320): the same four ticks on an 11-row ladder under three policies: pinned, today
   (middle half), proposed (±2 ticks).
+- `Queue.dc.html` (1720×1000): what Queue does, unchanged by this design. Queue off (one bar per level); Queue on
+  (each bar split into resting orders, front of the queue at the price, my order its own segment, orders under 2% of
+  the largest level merged, my place shown as `#3·900`); and `Q`, the panel of orders at the cursor price.

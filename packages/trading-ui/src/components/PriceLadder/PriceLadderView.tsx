@@ -573,17 +573,18 @@ const LadderToolbar = memo(function LadderToolbar({
                 : "Paused. Click or L to follow the market"
             }
           >
-            <Button
+            <ToggleButton
               appearance="bordered"
               aria-label="Follow the market"
-              aria-pressed={autoCentre}
               className={`${classBase}-follow`}
               data-paused={!autoCentre || undefined}
-              onClick={() => setAutoCentre(!autoCentre)}
+              selected={autoCentre}
+              value="follow"
+              onChange={() => setAutoCentre(!autoCentre)}
             >
               <span className={`${classBase}-followDot`} aria-hidden />
               {autoCentre ? "Following" : "Paused"}
-            </Button>
+            </ToggleButton>
           </Tooltip>
           <Button
             appearance={autoCentre ? "bordered" : "solid"}

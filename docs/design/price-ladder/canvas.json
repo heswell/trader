@@ -23,11 +23,19 @@
       "w": 1720,
       "h": 1320,
       "title": "How centring follows the market: pinned, today, proposed"
+    },
+    "Queue.dc.html": {
+      "x": 0,
+      "y": 2660,
+      "w": 1720,
+      "h": 1000,
+      "title": "Queue view and the Q queue panel"
     }
   },
   "order": [
     "Main.dc.html",
-    "Behaviour.dc.html"
+    "Behaviour.dc.html",
+    "Queue.dc.html"
   ],
   "notes": {},
   "designSystems": []
