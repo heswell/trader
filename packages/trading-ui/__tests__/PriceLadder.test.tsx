@@ -23,7 +23,10 @@ import {
   centreIndex,
   ladderPrices,
   ladderReferencePrice,
+  insideMarketOffScreen,
   needsRecentre,
+  priceLandmark,
+  RECENTRE_DWELL_MS,
   type OwnOrder,
   type OwnOrdersAtPrice,
   ownOrdersKey,
@@ -75,6 +78,34 @@ describe("ladderPrices", () => {
     const short = ladderPrices(100, schedule, 3); // 100.5 .. 99.5
     expect(needsRecentre(short, 100.5)).toBe(false);
     expect(needsRecentre(short, 101)).toBe(true);
+  });
+
+  test("the inside market is off-screen when the bid or offer is outside the rows", () => {
+    const prices = ladderPrices(100, schedule, 9); // 102 .. 98
+    expect(insideMarketOffScreen(prices, 100, 99.5, 100.5)).toBe(false);
+    // offer on the top row is still in view
+    expect(insideMarketOffScreen(prices, 101.5, 101, 102)).toBe(false);
+    expect(insideMarketOffScreen(prices, 102, 101.5, 102.5)).toBe(true);
+    expect(insideMarketOffScreen(prices, 98, 97.5, 98.5)).toBe(true);
+    // or within a margin of the edge
+    expect(insideMarketOffScreen(prices, 101.5, 101, 102, 1)).toBe(true);
+    // no book: the reference alone
+    expect(insideMarketOffScreen(prices, 103)).toBe(true);
+  });
+
+  test("landmark prices every 5 and 10 ticks, band-aware", () => {
+    expect(priceLandmark(100, schedule)).toBe("major"); // 200 ticks
+    expect(priceLandmark(102.5, schedule)).toBe("minor"); // 205
+    expect(priceLandmark(101, schedule)).toBeUndefined();
+    const banded = tickScheduleOf({
+      tickSize: 0.01,
+      tickBands: "0:0.01;10:0.05",
+    });
+    expect(priceLandmark(9.9, banded)).toBe("major");
+    expect(priceLandmark(9.95, banded)).toBe("minor");
+    expect(priceLandmark(10.5, banded)).toBe("major");
+    expect(priceLandmark(10.25, banded)).toBe("minor");
+    expect(priceLandmark(10.05, banded)).toBeUndefined();
   });
 });
 
@@ -140,7 +171,7 @@ describe("PriceLadderView", () => {
         rowCount={11}
       />,
     );
-    const rows = grid().querySelectorAll("tbody tr");
+    const rows = grid().querySelectorAll("tbody tr:not([aria-hidden])");
     expect(rows).toHaveLength(11);
     // centre row is the mid (100.5) rounded to tick
     expect((rows[5] as HTMLElement).dataset.price).toBe("100.5");
@@ -243,7 +274,9 @@ describe("PriceLadderView", () => {
     expect(follow().textContent).toBe("Following");
   });
 
-  test("follows past a 2-tick band, holds under the pointer, and shows an off-screen market when paused", () => {
+  test("follows past a 2-tick band after a dwell, at once when the market would leave the view, holds under the pointer, and shows an off-screen market when paused", async () => {
+    const dwell = () =>
+      act(() => new Promise((r) => setTimeout(r, RECENTRE_DWELL_MS + 50)));
     const book = (bid: number, ask: number) => ({
       bids: [{ price: bid, size: 100 }],
       asks: [{ price: ask, size: 100 }],
@@ -257,28 +290,47 @@ describe("PriceLadderView", () => {
     );
     const { rerender } = render(view(100, 101));
     const centreRow = () =>
-      grid().querySelectorAll<HTMLElement>("tbody tr")[5]?.dataset.price;
+      grid().querySelectorAll<HTMLElement>("tbody tr:not([aria-hidden])")[5]
+        ?.dataset.price;
     expect(centreRow()).toBe("100.5");
     // mid 101: one tick off the centre row, the ladder stays put
     rerender(view(100.5, 101.5));
     expect(centreRow()).toBe("100.5");
-    // mid 102: three ticks off, mid goes back on the centre row
+    // mid 102: three ticks off; the ladder waits in case it comes back
     rerender(view(101.5, 102.5));
+    expect(centreRow()).toBe("100.5");
+    // it came back within the dwell: no move
+    rerender(view(100.5, 101.5));
+    await dwell();
+    expect(centreRow()).toBe("100.5");
+    // it stays out: after the dwell, mid goes back on the centre row
+    rerender(view(101.5, 102.5));
+    await dwell();
     expect(centreRow()).toBe("102");
+    // the offer leaves the top of the view: follows at once, sliding the
+    // rows by the 5 ticks moved rather than swapping numbers
+    rerender(view(104, 105));
+    expect(centreRow()).toBe("104.5");
+    const firstRow = grid().querySelector("tbody tr") as HTMLElement;
+    const [slide] = firstRow.getAnimations();
+    expect(slide).toBeTruthy();
+    expect(
+      (slide.effect as KeyframeEffect).getKeyframes()[0]?.transform,
+    ).toMatch(/^translateY\(-\d+(\.\d+)?px\)$/);
     // held while the pointer is over the prices, catches up when it leaves
     const body = grid().querySelector("tbody") as HTMLElement;
     fireEvent.pointerEnter(body);
-    rerender(view(103, 104));
-    expect(centreRow()).toBe("102");
+    rerender(view(107, 108));
+    expect(centreRow()).toBe("104.5");
     fireEvent.pointerLeave(body);
-    expect(centreRow()).toBe("103.5");
+    expect(centreRow()).toBe("107.5");
     // paused: the market walks off the top, the edge strip says where it is
     fireEvent.click(screen.getByRole("button", { name: "Follow the market" }));
-    rerender(view(110, 111));
-    expect(centreRow()).toBe("103.5");
+    rerender(view(111, 112));
+    expect(centreRow()).toBe("107.5");
     const edge = screen.getByRole("button", { name: /Best bid .* above/ });
     fireEvent.click(edge);
-    expect(centreRow()).toBe("110.5");
+    expect(centreRow()).toBe("111.5");
     expect(
       screen
         .getByRole("button", { name: "Follow the market" })

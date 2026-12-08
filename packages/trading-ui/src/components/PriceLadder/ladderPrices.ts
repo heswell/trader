@@ -2,6 +2,7 @@ import {
   roundToTick,
   stepTicks,
   type TickSchedule,
+  tickSizeAt,
 } from "@heswell/trading-schemas";
 
 /**
@@ -61,6 +62,13 @@ export const ladderReferencePrice = (
 export const RECENTRE_BAND_TICKS = 2;
 
 /**
+ * How long mid must stay outside the band before the ladder follows it, so a
+ * noisy market doesn't move every row on every update. The ladder follows at
+ * once when the inside market would leave the view (`insideMarketOffScreen`).
+ */
+export const RECENTRE_DWELL_MS = 750;
+
+/**
  * True when `reference` is more than `bandTicks` rows from the centre row,
  * i.e. following should move the ladder (and put mid back on the centre row).
  * Band-aware: counts rows, not price.
@@ -76,4 +84,38 @@ export const needsRecentre = (
   const high = prices[centre - band];
   const low = prices[Math.min(prices.length - 1, centre + band)];
   return reference > high || reference < low;
+};
+
+/**
+ * True when the best bid or offer (or `reference` without them) is outside
+ * the rows (or within `margin` rows of the edge): following should not wait.
+ */
+export const insideMarketOffScreen = (
+  prices: readonly number[],
+  reference: number,
+  bestBid?: number,
+  bestAsk?: number,
+  margin = 0,
+) => {
+  if (prices.length === 0) return true;
+  const edge = Math.max(0, Math.min(margin, centreIndex(prices.length)));
+  const top = prices[edge];
+  const bottom = prices[prices.length - 1 - edge];
+  const high = bestAsk ?? bestBid ?? reference;
+  const low = bestBid ?? bestAsk ?? reference;
+  return high > top || low < bottom;
+};
+
+/**
+ * Round-number rows, as fixed reference points while the market moves:
+ * "major" every 10 ticks, "minor" every 5 (band-aware).
+ */
+export const priceLandmark = (
+  price: number,
+  schedule: TickSchedule,
+): "major" | "minor" | undefined => {
+  const tick = tickSizeAt(schedule, price);
+  if (!(tick > 0)) return undefined;
+  const n = Math.round(price / tick);
+  return n % 10 === 0 ? "major" : n % 5 === 0 ? "minor" : undefined;
 };

@@ -20,6 +20,7 @@ import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import {
   type ChangeEvent,
+  type CSSProperties,
   type FocusEvent,
   forwardRef,
   type HTMLAttributes,
@@ -53,9 +54,12 @@ import {
 } from "../../utils/formatting";
 import {
   centreIndex,
+  insideMarketOffScreen,
   ladderPrices,
   ladderReferencePrice,
   needsRecentre,
+  priceLandmark,
+  RECENTRE_DWELL_MS,
 } from "./ladderPrices";
 import priceLadderCss from "./PriceLadder.css";
 
@@ -169,6 +173,13 @@ const COLUMN_LABELS: Record<PriceLadderColumn, string> = {
 
 const DEFAULT_ROWS = 25;
 const FALLBACK_ROW_HEIGHT = 20;
+/**
+ * Rows rendered (hidden) above and below the view, so a re-centre can slide
+ * the ladder by up to this many rows without a gap at the edge.
+ */
+const SCROLL_BUFFER_ROWS = 8;
+/** Duration of the slide when the ladder re-centres. */
+const SCROLL_MS = 180;
 const WHEEL_TICKS = 2;
 
 interface LadderRowProps {
@@ -189,6 +200,8 @@ interface LadderRowProps {
   bestAsk: boolean;
   ltp: boolean;
   inSpread: boolean;
+  /** Round-number row: major every 10 ticks, minor every 5. */
+  landmark?: "major" | "minor";
   /** Index into COLUMNS of the cursor cell in this row, or -1. */
   cursorCol: number;
   dropTarget: boolean;
@@ -196,6 +209,8 @@ interface LadderRowProps {
   /** Queues at this price, when the queue view is on. */
   bidQueue?: LadderQueue;
   askQueue?: LadderQueue;
+  /** Off-screen row, shown only while the ladder slides. */
+  buffer?: boolean;
 }
 
 const cellId = (gridId: string, slot: number, col: PriceLadderColumn) =>
@@ -290,11 +305,13 @@ const LadderRow = memo(function LadderRow({
   bestAsk,
   ltp,
   inSpread,
+  landmark,
   cursorCol,
   dropTarget,
   moving,
   bidQueue,
   askQueue,
+  buffer,
 }: LadderRowProps) {
   const cell = (
     col: PriceLadderColumn,
@@ -358,13 +375,15 @@ const LadderRow = memo(function LadderRow({
       : "";
   return (
     <tr
-      aria-rowindex={slot + 2}
+      aria-rowindex={buffer ? undefined : slot + 2}
+      aria-hidden={buffer || undefined}
       className={`${classBase}-row`}
       data-price={price}
       data-best-bid={bestBid || undefined}
       data-best-ask={bestAsk || undefined}
       data-ltp={ltp || undefined}
       data-spread={inSpread || undefined}
+      data-landmark={landmark}
       data-drop-target={dropTarget || undefined}
       data-moving={moving || undefined}
       data-cursor-row={cursorCol >= 0 || undefined}
@@ -813,15 +832,17 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     // measure how many rows fit
     const bodyRef = useRef<HTMLTableSectionElement>(null);
     const [measuredRows, setMeasuredRows] = useState<number>();
+    const [rowHeight, setRowHeight] = useState(FALLBACK_ROW_HEIGHT);
     useLayoutEffect(() => {
       const body = bodyRef.current;
-      if (rowCountProp !== undefined || !body) return;
+      if (!body) return;
       const measure = () => {
         const height = body.clientHeight;
         const row = body.querySelector<HTMLElement>(`.${classBase}-row`);
-        const rowHeight = row?.offsetHeight || FALLBACK_ROW_HEIGHT;
-        if (height > 0) {
-          setMeasuredRows(Math.max(5, Math.floor(height / rowHeight)));
+        const measuredRow = row?.offsetHeight || FALLBACK_ROW_HEIGHT;
+        setRowHeight(measuredRow);
+        if (rowCountProp === undefined && height > 0) {
+          setMeasuredRows(Math.max(5, Math.floor(height / measuredRow)));
         }
       };
       measure();
@@ -853,12 +874,21 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     const [dropPrice, setDropPrice] = useState<number>();
     const [pending, setPending] = useState<LadderTradeIntent>();
     const effectiveCentre = centre ?? reference;
-    const prices = useMemo(
+    // the visible rows, plus hidden buffer rows above and below to slide in
+    const allPrices = useMemo(
       () =>
         tickSchedule && effectiveCentre !== undefined
-          ? ladderPrices(effectiveCentre, tickSchedule, rowCount)
+          ? ladderPrices(
+              effectiveCentre,
+              tickSchedule,
+              rowCount + 2 * SCROLL_BUFFER_ROWS,
+            )
           : [],
       [effectiveCentre, tickSchedule, rowCount],
+    );
+    const prices = useMemo(
+      () => allPrices.slice(SCROLL_BUFFER_ROWS, SCROLL_BUFFER_ROWS + rowCount),
+      [allPrices, rowCount],
     );
     // Following: re-centre when mid is more than RECENTRE_BAND_TICKS rows
     // from the centre row. Held while the pointer is over the prices or a
@@ -866,11 +896,17 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     // when the hold ends. Paused keeps the centre until scrolled / re-centred.
     const [pointerOnPrices, setPointerOnPrices] = useState(false);
     const holdCentre = pointerOnPrices || pending !== undefined;
+    const following = autoCentre && !holdCentre && !drag;
+    // outside the band: follow after RECENTRE_DWELL_MS (see the effect below);
+    // about to lose the inside market: follow now
+    const outsideBand =
+      following && reference !== undefined && needsRecentre(prices, reference);
     if (
       reference !== undefined &&
       !drag &&
       (centre === undefined ||
-        (autoCentre && !holdCentre && needsRecentre(prices, reference)))
+        (outsideBand &&
+          insideMarketOffScreen(prices, reference, bestBid, bestAsk)))
     ) {
       setCentre(reference);
     }
@@ -904,6 +940,44 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     // (a toolbar prop) stays stable
     const referenceRef = useRef(reference);
     referenceRef.current = reference;
+    // Re-centring slides the rows by the ticks moved, so the market is seen
+    // to move rather than the numbers changing in place (FLIP: rows render at
+    // their new prices, start where they were, and animate to rest).
+    const slideFrom = useRef(effectiveCentre);
+    useLayoutEffect(() => {
+      const from = slideFrom.current;
+      slideFrom.current = effectiveCentre;
+      const body = bodyRef.current;
+      if (!body || from === undefined || from === effectiveCentre) return;
+      if (
+        targetWindow?.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+      const index = allPrices.findIndex((p) => priceKey(p) === priceKey(from));
+      if (index < 0) return;
+      const shift = index - (SCROLL_BUFFER_ROWS + centreIndex(rowCount));
+      if (shift === 0 || Math.abs(shift) > SCROLL_BUFFER_ROWS) return;
+      const keyframes = [
+        { transform: `translateY(${-shift * rowHeight}px)` },
+        { transform: "translateY(0)" },
+      ];
+      for (const row of body.children) {
+        if (typeof row.animate !== "function") return;
+        for (const running of row.getAnimations()) running.finish();
+        row.animate(keyframes, { duration: SCROLL_MS, easing: "ease-out" });
+      }
+    }, [effectiveCentre, allPrices, rowCount, rowHeight, targetWindow]);
+
+    useEffect(() => {
+      if (!outsideBand) return;
+      const timer = setTimeout(() => {
+        const target = referenceRef.current;
+        if (target !== undefined) setCentre(target);
+      }, RECENTRE_DWELL_MS);
+      return () => clearTimeout(timer);
+    }, [outsideBand]);
+
     const recentre = useCallback(() => {
       const target = referenceRef.current;
       if (target !== undefined) {
@@ -1180,11 +1254,13 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     const movingKey = drag ? priceKey(drag.fromPrice) : undefined;
     let activeDescendant: string | undefined;
 
-    const rows = prices.map((price, slot) => {
+    const rows = allPrices.map((price, index) => {
+      const slot = index - SCROLL_BUFFER_ROWS;
+      const buffer = slot < 0 || slot >= prices.length;
       const key = priceKey(price);
       const ownBuy = ownOrders?.get(ownOrdersKey(Side.Buy, price));
       const ownSell = ownOrders?.get(ownOrdersKey(Side.Sell, price));
-      const cursorCol = cursorKey === key ? (cursor?.col ?? -1) : -1;
+      const cursorCol = !buffer && cursorKey === key ? (cursor?.col ?? -1) : -1;
       if (cursorCol >= 0) {
         activeDescendant = cellId(gridId, slot, COLUMNS[cursorCol]);
       }
@@ -1192,7 +1268,8 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         <LadderRow
           // rows are recycled by slot (position), prices scroll through them
           // biome-ignore lint/suspicious/noArrayIndexKey: slot identity is intended
-          key={slot}
+          key={index}
+          buffer={buffer}
           gridId={gridId}
           slot={slot}
           price={price}
@@ -1209,6 +1286,9 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           bestBid={bestBid !== undefined && key === priceKey(bestBid)}
           bestAsk={bestAsk !== undefined && key === priceKey(bestAsk)}
           ltp={key === lastKey}
+          landmark={
+            tickSchedule ? priceLandmark(price, tickSchedule) : undefined
+          }
           inSpread={
             bestBid !== undefined &&
             bestAsk !== undefined &&
@@ -1384,6 +1464,11 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
             <tbody
               className={`${classBase}-body`}
               ref={bodyRef}
+              style={
+                {
+                  "--tradingPriceLadder-bufferOffset": `${-SCROLL_BUFFER_ROWS * rowHeight}px`,
+                } as CSSProperties
+              }
               onPointerEnter={() => setPointerOnPrices(true)}
               onPointerLeave={() => setPointerOnPrices(false)}
             >

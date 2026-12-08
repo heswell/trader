@@ -14,10 +14,6 @@
     --trading-own-order,
     var(--salt-status-info-foreground-informative)
   );
-  --tradingPriceLadder-ltp: var(
-    --trading-ltp,
-    var(--salt-status-warning-background)
-  );
   background: var(--salt-container-primary-background);
   color: var(--salt-content-primary-foreground);
   display: flex;
@@ -224,9 +220,15 @@
 
 .tradingPriceLadder-body {
   display: block;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
+}
+
+/* hidden buffer rows above the view (and below, clipped), which slide in
+   when the ladder re-centres */
+.tradingPriceLadder-body > .tradingPriceLadder-row:first-child {
+  margin-top: var(--tradingPriceLadder-bufferOffset, 0);
 }
 
 .tradingPriceLadder-header,
@@ -265,10 +267,22 @@
   justify-content: center;
 }
 
+/* prices are quiet; round numbers (every 5 and 10 ticks) stand out, so
+   the fixed rows read as fixed while the market moves through them */
 .tradingPriceLadder-price {
   background: var(--salt-container-secondary-background);
-  font-weight: var(--salt-text-fontWeight-strong);
+  color: var(--salt-content-secondary-foreground);
+  font-weight: var(--salt-text-fontWeight);
   justify-content: center;
+}
+
+.tradingPriceLadder-row[data-landmark] .tradingPriceLadder-price {
+  color: var(--salt-content-primary-foreground);
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+.tradingPriceLadder-row[data-landmark="major"] {
+  border-bottom-color: var(--salt-separable-primary-borderColor);
 }
 
 .tradingPriceLadder-bid,
@@ -415,6 +429,11 @@
   font-weight: var(--salt-text-fontWeight-strong);
 }
 
+.tradingPriceLadder-row[data-best-bid] .tradingPriceLadder-price,
+.tradingPriceLadder-row[data-best-ask] .tradingPriceLadder-price {
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
 .tradingPriceLadder-row[data-best-bid] .tradingPriceLadder-price {
   color: var(
     --trading-buy,
@@ -433,11 +452,8 @@
   color: var(--salt-content-secondary-foreground);
 }
 
-.tradingPriceLadder-row[data-ltp] .tradingPriceLadder-price {
-  background: var(--tradingPriceLadder-ltp);
-  box-shadow: inset 0 0 0 var(--salt-size-border) currentColor;
-}
-
+/* last traded: a marker only, so a fast-moving LTP doesn't read as the
+   whole ladder moving */
 .tradingPriceLadder-row[data-ltp] .tradingPriceLadder-price::before {
   content: "\25B8\00a0";
 }
