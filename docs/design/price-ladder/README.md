@@ -31,9 +31,22 @@ outlined chip rather than the theme's dark fill; Centre has no `C` key cap (the 
 | Off-screen market | Edge strip at the top or bottom with the best bid and offer; clicking it does what Centre does. |
 | Queue | Icon toggle beside Cancel all, with the view options. One toolbar row, no wrapping. |
 
+## Follow-up (#171)
+
+Built after trying #170 on a fast, wide book (AAPL.OQ in the simulator), where the ladder re-centred about twice a
+second and the shaded last price made the whole ladder look like it was moving:
+
+- Mid must stay outside the band for 750 ms before the ladder follows; it follows at once if the best bid or offer
+  leaves the view.
+- Re-centring slides the rows by the ticks moved (180 ms) instead of changing the numbers in place.
+- Prices are quiet; round numbers are landmarks (every 5th tick bold, every 10th with a stronger rule).
+- The last trade is a ▶ marker only, with no fill or outline. Best bid and offer stay coloured and bold.
+
+The boards show these; the "before #170" column keeps the old styling.
+
 ## Boards
 
-- `Main.dc.html` (1720×1100): today, proposed following, proposed paused after scrolling.
+- `Main.dc.html` (1720×1240): before #170, following, paused after scrolling.
 - `Behaviour.dc.html` (1720×1320): the same four ticks on an 11-row ladder under three policies: pinned, today
   (middle half), proposed (±2 ticks).
 - `Queue.dc.html` (1720×1000): what Queue does, unchanged by this design. Queue off (one bar per level); Queue on

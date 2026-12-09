@@ -4,7 +4,7 @@
 
 Every export of `@heswell/trading-ui`: React components, hooks, providers, data access, instrument linking, connection state, notifications and utilities. Guides: [components](../components/README.md), [catalogue](components.md), [UI guide](../ui-guide.md), [getting started](../getting-started.md).
 
-Imports: `@heswell/trading-ui`. 762 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-ui`. 765 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
@@ -41,7 +41,7 @@ Imports: `@heswell/trading-ui`. 762 exports. Types are shown as written in the s
 - **components/PnlValue**: [PnlValue](#pnlvalue), [PnlValueProps](#pnlvalueprops)
 - **components/PositionsView**: [CurrencyTotals](#currencytotals), [POSITIONS_GROUP_BY](#positions_group_by), [PositionsGrouping](#positionsgrouping), [PositionsView](#positionsview), [PositionsViewProps](#positionsviewprops), [totalsByCurrency](#totalsbycurrency)
 - **components/PriceChart**: [PRICE_CHART_INTERVALS](#price_chart_intervals), [PriceChart](#pricechart), [PriceChartInterval](#pricechartinterval), [PriceChartProps](#pricechartprops)
-- **components/PriceLadder**: [centreIndex](#centreindex), [compactQuantity](#compactquantity), [LadderLevel](#ladderlevel), [ladderPrices](#ladderprices), [ladderReferencePrice](#ladderreferenceprice), [LadderTradeIntent](#laddertradeintent), [needsRecentre](#needsrecentre), [PRICE_LADDER_SOURCE](#price_ladder_source), [PriceLadder](#priceladder), [PriceLadderAction](#priceladderaction), [PriceLadderColumn](#priceladdercolumn), [PriceLadderOrderEvent](#priceladderorderevent), [PriceLadderProps](#priceladderprops), [PriceLadderTradeMode](#priceladdertrademode), [PriceLadderView](#priceladderview), [PriceLadderViewProps](#priceladderviewprops), [queuePositionText](#queuepositiontext), [QueueSegment](#queuesegment), [queueSegments](#queuesegments), [RECENTRE_BAND_TICKS](#recentre_band_ticks)
+- **components/PriceLadder**: [centreIndex](#centreindex), [compactQuantity](#compactquantity), [insideMarketOffScreen](#insidemarketoffscreen), [LadderLevel](#ladderlevel), [ladderPrices](#ladderprices), [ladderReferencePrice](#ladderreferenceprice), [LadderTradeIntent](#laddertradeintent), [needsRecentre](#needsrecentre), [PRICE_LADDER_SOURCE](#price_ladder_source), [PriceLadder](#priceladder), [PriceLadderAction](#priceladderaction), [PriceLadderColumn](#priceladdercolumn), [PriceLadderOrderEvent](#priceladderorderevent), [PriceLadderProps](#priceladderprops), [PriceLadderTradeMode](#priceladdertrademode), [PriceLadderView](#priceladderview), [PriceLadderViewProps](#priceladderviewprops), [priceLandmark](#pricelandmark), [queuePositionText](#queuepositiontext), [QueueSegment](#queuesegment), [queueSegments](#queuesegments), [RECENTRE_BAND_TICKS](#recentre_band_ticks), [RECENTRE_DWELL_MS](#recentre_dwell_ms)
 - **components/ServerMetrics**: [formatDuration](#formatduration), [formatMetric](#formatmetric), [metricHistoryAxis](#metrichistoryaxis), [MetricHistoryChart](#metrichistorychart), [MetricHistoryChartProps](#metrichistorychartprops), [metricHistorySeries](#metrichistoryseries), [METRICS_COMPONENTS](#metrics_components), [MetricsGrid](#metricsgrid), [MetricsGridProps](#metricsgridprops), [MetricsProcessStrip](#metricsprocessstrip), [MetricsProcessStripProps](#metricsprocessstripprops), [MetricsSessionsGrid](#metricssessionsgrid), [MetricsSessionsGridProps](#metricssessionsgridprops), [MetricsTablesGrid](#metricstablesgrid), [MetricsTablesGridProps](#metricstablesgridprops), [PROCESS_CARDS](#process_cards), [SelectedMetric](#selectedmetric), [trendColumn](#trendcolumn)
 - **components/SideLabel**: [SideLabel](#sidelabel), [SideLabelProps](#sidelabelprops)
 - **components/SimInstrumentChart**: [SIM_FLOW_GROUPS](#sim_flow_groups), [SimInstrumentChart](#siminstrumentchart), [SimInstrumentChartProps](#siminstrumentchartprops)
@@ -7236,7 +7236,7 @@ Also accepts the standard HTML attributes and `ref`.
 
 #### PriceLadderView
 
-*component* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L726)
+*component* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L745)
 
 Presentational price ladder (DOM): one row per tick around a centre price;
 columns own bids | bid qty | price | ask qty | own offers (| volume).
@@ -7292,7 +7292,7 @@ Also accepts the standard HTML attributes and `ref`.
 
 #### centreIndex
 
-*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L31)
+*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L32)
 
 Index of the centre row of a ladder of `rowCount` rows.
 
@@ -7302,7 +7302,7 @@ centreIndex(rowCount: number): number
 
 #### compactQuantity
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L207)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L222)
 
 950, 1.2k, 12k, 1.5M: fits the narrow own-order cells.
 
@@ -7310,9 +7310,20 @@ centreIndex(rowCount: number): number
 compactQuantity(qty: number): string
 ```
 
+#### insideMarketOffScreen
+
+*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L93)
+
+True when the best bid or offer (or `reference` without them) is outside
+the rows (or within `margin` rows of the edge): following should not wait.
+
+```ts
+insideMarketOffScreen(prices: readonly number[], reference: number, bestBid?: number, bestAsk?: number, margin = 0): boolean
+```
+
 #### ladderPrices
 
-*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L11)
+*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L12)
 
 Prices of the ladder rows, top (highest) first: `rowCount` rows on tick
 increments with `centre` at index `centreIndex(rowCount)`. Band-aware.
@@ -7323,7 +7334,7 @@ ladderPrices(centre: number, schedule: TickSchedule, rowCount: number): number[]
 
 #### ladderReferencePrice
 
-*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L37)
+*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L38)
 
 The price the ladder centres on: mid (rounded to tick), else best bid /
 ask, else last, else `fallback` (e.g. close / refPrice).
@@ -7334,7 +7345,7 @@ ladderReferencePrice(schedule: TickSchedule, { bestBid, bestAsk, last, fallback,
 
 #### needsRecentre
 
-*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L68)
+*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L76)
 
 True when `reference` is more than `bandTicks` rows from the centre row,
 i.e. following should move the ladder (and put mid back on the centre row).
@@ -7344,9 +7355,20 @@ Band-aware: counts rows, not price.
 needsRecentre(prices: readonly number[], reference: number, bandTicks = RECENTRE_BAND_TICKS): boolean
 ```
 
+#### priceLandmark
+
+*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L113)
+
+Round-number rows, as fixed reference points while the market moves:
+"major" every 10 ticks, "minor" every 5 (band-aware).
+
+```ts
+priceLandmark(price: number, schedule: TickSchedule): "major" | "minor" | undefined
+```
+
 #### queuePositionText
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L226)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L241)
 
 "3rd in queue, 900 ahead" (accessible / tooltip text).
 
@@ -7356,7 +7378,7 @@ queuePositionText(queue: LadderQueue | undefined): string | undefined
 
 #### queueSegments
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L248)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L263)
 
 Queue bar segments, front first. The user's orders always get their own
 segment; neighbouring small orders, and everything after MAX_SEGMENTS,
@@ -7378,7 +7400,7 @@ const PRICE_LADDER_SOURCE: "ladder"
 
 #### RECENTRE_BAND_TICKS
 
-*const* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L61)
+*const* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L62)
 
 Ticks mid may move from the centre row before the ladder follows.
 
@@ -7386,11 +7408,23 @@ Ticks mid may move from the centre row before the ladder follows.
 const RECENTRE_BAND_TICKS: 2
 ```
 
+#### RECENTRE_DWELL_MS
+
+*const* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L69)
+
+How long mid must stay outside the band before the ladder follows it, so a
+noisy market doesn't move every row on every update. The ladder follows at
+once when the inside market would leave the view (`insideMarketOffScreen`).
+
+```ts
+const RECENTRE_DWELL_MS: 750
+```
+
 ### Interfaces (components/PriceLadder)
 
 #### LadderLevel
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L67)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L71)
 
 A price level of one side of the book.
 
@@ -7401,7 +7435,7 @@ A price level of one side of the book.
 
 #### LadderTradeIntent
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L72)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L76)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -7417,13 +7451,13 @@ Props of [`PriceLadder`](#priceladder).
 
 #### PriceLadderViewProps
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L86)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L90)
 
 Props of [`PriceLadderView`](#priceladderview).
 
 #### QueueSegment
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L232)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L247)
 
 A queue bar segment: one order, or several small ones merged.
 
@@ -7448,7 +7482,7 @@ type PriceLadderAction = | { type: "create"; request: CreateOrderRequest }
 
 #### PriceLadderColumn
 
-*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L78)
+*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L82)
 
 ```ts
 type PriceLadderColumn = | "ownBuy"
@@ -7486,7 +7520,7 @@ type PriceLadderOrderEvent = | {
 
 #### PriceLadderTradeMode
 
-*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L64)
+*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L68)
 
 ```ts
 type PriceLadderTradeMode = "confirm" | "one-click"

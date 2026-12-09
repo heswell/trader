@@ -58,10 +58,15 @@ Switching instrument clears the rows straight away, so the old book never shows 
 A price-centred vertical ladder with one row per tick, built from the trading-schemas tick schedule (tick bands are
 supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume)**.
 
-- **Highlights**: the best bid, best ask and LTP are highlighted. Quantity cells carry proportional bars.
+- **Highlights**: the best bid and best ask prices are coloured and bold; the LTP has a small ▸ marker only, so a
+  fast-moving last price doesn't read as the whole ladder moving. Round-number prices are landmarks: every 5th tick
+  bold, every 10th also with a stronger rule (`priceLandmark`). Quantity cells carry proportional bars.
 - **Following** (auto-centre) keeps the inside market in the middle of the ladder.
-  - It re-centres when mid / LTP is more than 2 ticks (`RECENTRE_BAND_TICKS`) from the centre row, putting it back
-    on the centre row, so the best bid and offer always read as centred without the rows shifting on every tick.
+  - It re-centres when mid / LTP has been more than 2 ticks (`RECENTRE_BAND_TICKS`) from the centre row for 750 ms
+    (`RECENTRE_DWELL_MS`), putting it back on the centre row, so noise doesn't move the ladder. If the best bid or
+    offer leaves the view it re-centres at once (`insideMarketOffScreen`).
+  - Re-centring slides the rows by the ticks moved (180 ms) rather than changing the numbers in place, using hidden
+    rows above and below the view; it doesn't animate with `prefers-reduced-motion`.
   - It holds while the pointer is over the prices or a confirm is open, so a price never moves under a click, and
     catches up when the pointer leaves.
   - Scrolling (wheel, keyboard, or dragging past the edge) pauses it. The toolbar's status toggle shows
