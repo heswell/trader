@@ -11,6 +11,7 @@ import {
 import {
   Button,
   Input,
+  Switch,
   ToggleButton,
   ToggleButtonGroup,
   Tooltip,
@@ -564,6 +565,7 @@ const LadderToolbar = memo(function LadderToolbar({
           {onCancelAll ? (
             <Button
               appearance="bordered"
+              className={`${classBase}-endButton`}
               sentiment="negative"
               onClick={onCancelAll}
               disabled={cancelAllDisabled}
@@ -588,25 +590,20 @@ const LadderToolbar = memo(function LadderToolbar({
           <Tooltip
             content={
               autoCentre
-                ? "Following the market. Click or L to pause"
-                : "Paused. Click or L to follow the market"
+                ? "Following the market. Scrolling, or L, turns it off"
+                : "Not following. Turn on (L) to follow the market"
             }
           >
-            <ToggleButton
-              appearance="bordered"
-              aria-label="Follow the market"
+            <Switch
               className={`${classBase}-follow`}
-              data-paused={!autoCentre || undefined}
-              selected={autoCentre}
-              value="follow"
-              onChange={() => setAutoCentre(!autoCentre)}
-            >
-              <span className={`${classBase}-followDot`} aria-hidden />
-              {autoCentre ? "Following" : "Paused"}
-            </ToggleButton>
+              checked={autoCentre}
+              label="Follow"
+              onChange={(e) => setAutoCentre(e.target.checked)}
+            />
           </Tooltip>
           <Button
             appearance={autoCentre ? "bordered" : "solid"}
+            className={`${classBase}-endButton`}
             sentiment="accented"
             onClick={recentre}
             aria-label="Centre (C)"
@@ -893,7 +890,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     // Following: re-centre when mid is more than RECENTRE_BAND_TICKS rows
     // from the centre row. Held while the pointer is over the prices or a
     // confirm is open, so a price never moves under a click; it catches up
-    // when the hold ends. Paused keeps the centre until scrolled / re-centred.
+    // when the hold ends. Follow off keeps the centre until scrolled / re-centred.
     const [pointerOnPrices, setPointerOnPrices] = useState(false);
     const holdCentre = pointerOnPrices || pending !== undefined;
     const following = autoCentre && !holdCentre && !drag;
@@ -1522,9 +1519,9 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           column. B buys and S sells at the cursor price, Enter on the bid or
           ask column trades. Delete cancels my orders at the cursor price. M
           picks up my orders to move them, then arrows and Enter amend. The
-          ladder follows the market; scrolling pauses it. C centres and follows
-          again, L pauses or resumes following. Q shows the queue of orders at
-          the cursor price.
+          ladder follows the market; scrolling turns Follow off. C centres and
+          follows again, L turns Follow on or off. Q shows the queue of orders
+          at the cursor price.
         </div>
       </div>
     );

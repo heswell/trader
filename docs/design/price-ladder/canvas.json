@@ -15,7 +15,7 @@
       "y": 0,
       "w": 1720,
       "h": 1240,
-      "title": "Ladder today, and following / paused as proposed"
+      "title": "Ladder today, and Follow on / off as proposed"
     },
     "Behaviour.dc.html": {
       "x": 0,
@@ -30,12 +30,20 @@
       "w": 1720,
       "h": 1000,
       "title": "Queue view and the Q queue panel"
+    },
+    "Compact.dc.html": {
+      "x": 0,
+      "y": 3920,
+      "w": 1720,
+      "h": 1180,
+      "title": "Compact: only the prices with orders"
     }
   },
   "order": [
     "Main.dc.html",
     "Behaviour.dc.html",
-    "Queue.dc.html"
+    "Queue.dc.html",
+    "Compact.dc.html"
   ],
   "notes": {},
   "designSystems": []

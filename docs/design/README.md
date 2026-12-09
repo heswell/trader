@@ -47,6 +47,7 @@ boards are now history, the code is the source of truth), **Superseded**.
 | Order ticket review (keyboard-first critique of current ticket) | Built | [page](https://claude.ai/artifact/DJyPP6tkJUnPJUMHPtkAWY) | [plan](https://claude.ai/artifact/D8tjXywxUAy7i94uyHne4F) | [order-ticket-review](order-ticket-review/README.md) |
 | Order ticket concept | Built | [page](https://claude.ai/artifact/MxNxyfCP55hoipn4bX9LHk) | [plan](https://claude.ai/artifact/D8tjXywxUAy7i94uyHne4F) | [order-ticket-concept](order-ticket-concept/README.md) |
 | Price ladder: Auto, Centre and Queue (following as one state, Centre resumes it, ±2-tick band, no re-centre under the pointer, Queue out of the centring controls) | Approved (building) | [canvas](https://claude.ai/artifact/8M8CcNjsrJmJhhJ7WXNwQo) | | [price-ladder](price-ladder/README.md) |
+| Price ladder: compact rows (only prices with orders, gap and spread rows, open a gap to trade inside it) | Proposed | [canvas](https://claude.ai/artifact/8M8CcNjsrJmJhhJ7WXNwQo) | | [price-ladder](price-ladder/README.md) |
 
 ## Orders, fills and blotters
 
