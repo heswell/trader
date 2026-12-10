@@ -58,9 +58,9 @@ Switching instrument clears the rows straight away, so the old book never shows 
 A price-centred vertical ladder with one row per tick, built from the trading-schemas tick schedule (tick bands are
 supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume)**.
 
-- **Highlights**: the best bid and best ask prices are coloured and bold; the LTP has a small ▸ marker only, so a
-  fast-moving last price doesn't read as the whole ladder moving. Round-number prices are landmarks: every 5th tick
-  bold, every 10th also with a stronger rule (`priceLandmark`). Quantity cells carry proportional bars.
+- **Highlights**: the best bid and best ask prices are coloured and bold; the LTP has only a dark ▶ marker at the
+  left of the price column, so its price stays in line and a fast-moving last price doesn't read as the whole ladder
+  moving. Round-number prices are landmarks: every 5th tick bold, every 10th also with a stronger rule (`priceLandmark`). Quantity cells carry proportional bars.
 - **Following** (auto-centre) keeps the inside market in the middle of the ladder.
   - It re-centres when mid / LTP has been more than 2 ticks (`RECENTRE_BAND_TICKS`) from the centre row for 750 ms
     (`RECENTRE_DWELL_MS`), putting it back on the centre row, so noise doesn't move the ladder. If the best bid or
@@ -69,13 +69,13 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
     rows above and below the view; it doesn't animate with `prefers-reduced-motion`.
   - It holds while the pointer is over the prices or a confirm is open, so a price never moves under a click, and
     catches up when the pointer leaves.
-  - Scrolling (wheel, keyboard, or dragging past the edge) pauses it. The toolbar's status toggle shows
-    **Following** or, in amber, **Paused**; clicking it or `L` pauses or resumes. A new instrument follows again.
+  - Scrolling (wheel, keyboard, or dragging past the edge) turns it off. The toolbar's **Follow** switch shows
+    whether it is on; flipping it or `L` turns it on or off. A new instrument follows again.
   - `Centre` or `C` re-centres and resumes following.
   - When the inside market is off-screen, a strip at the top or bottom shows the best bid and offer; clicking it
     centres.
 - **Toolbar**: two rows that don't wrap. Instrument, quantity, Queue (an icon toggle) and Cancel all; then trade mode,
-  the Following / Paused toggle and Centre.
+  the Follow switch and Centre.
 - **Click-to-trade**: click a bid cell to buy a limit order at that price, or an ask cell to sell.
   - Modes: `confirm` (default; an inline confirm bar, Enter / Escape) or `one-click`.
   - Set the quantity in the toolbar (default 100, rounded up to the lot size).

@@ -6,8 +6,9 @@ These are the source files of the design canvas, kept with the code as the spec.
 
 Status: approved 2026-12-08, building. The canvas shows the Ladder panel only, at 380 px as in the Trader workspace.
 
-The Main board's toolbar matches the build: Following is a Salt `ToggleButton` (selected = following), drawn as an
-outlined chip rather than the theme's dark fill; Centre has no `C` key cap (the tooltip and accessible name carry it).
+The Main board's toolbar matches the build: Follow is a Salt `Switch` (on = following), label first. It replaced the
+Following / Paused status chip (a `ToggleButton`), which read as a button you had to click to resume. Centre has no
+`C` key cap (the tooltip and accessible name carry it), and shares Cancel all's width so the right edges line up.
 
 ## Before this change (`packages/trading-ui/src/components/PriceLadder`)
 
@@ -23,11 +24,11 @@ outlined chip rather than the theme's dark fill; Centre has no `C` key cap (the 
 
 | | Behaviour |
 | --- | --- |
-| Following | One state, shown as a status chip (green dot, "Following"). Clicking it or `L` pauses. |
+| Following | One state, shown by the Follow switch. Flipping it or `L` turns it on or off. |
 | Band | Re-centre when mid is more than 2 ticks from the centre row, then put mid back on the centre row. |
 | Under the pointer | No re-centre while the pointer is over the price rows or a confirm is open; catch up when it leaves. |
-| Paused | Any scroll pauses, and the chip says Paused (amber). Kept until Centre or `L`; a new instrument follows again. |
-| Centre | Primary button when paused: jumps to mid and resumes following. |
+| Follow off | Any scroll turns the switch off. Kept until the switch, Centre or `L`; a new instrument follows again. |
+| Centre | Primary button when Follow is off: jumps to mid and turns Follow back on. |
 | Off-screen market | Edge strip at the top or bottom with the best bid and offer; clicking it does what Centre does. |
 | Queue | Icon toggle beside Cancel all, with the view options. One toolbar row, no wrapping. |
 
@@ -44,11 +45,27 @@ second and the shaded last price made the whole ladder look like it was moving:
 
 The boards show these; the "before #170" column keeps the old styling.
 
+## Proposed: compact rows
+
+For sparse or wide books (AAPL.OQ in the simulator: 1-cent ticks, a 15-tick spread), most tick rows are empty.
+A Compact view option, beside Queue and saved with the layout, shows only prices with resting size or my orders.
+
+- A thin gap row between two levels shows how many empty ticks were dropped.
+- A spread row replaces the empty prices between the bid and the offer, showing the spread in ticks and the mid. It is
+  the centre row while following, so the ladder moves only when levels come or go.
+- ↑ ↓ move by level. Clicking a gap row, or Enter on it, opens it to every tick, so any price can still be traded.
+  B / S on a closed gap does nothing and says so.
+- Open questions: switch on automatically for sparse books (proposed: no); traded volume only on level rows.
+
+Status: proposed, not built.
+
 ## Boards
 
-- `Main.dc.html` (1720×1240): before #170, following, paused after scrolling.
+- `Main.dc.html` (1720×1240): before #170, Follow on, Follow off after scrolling.
 - `Behaviour.dc.html` (1720×1320): the same four ticks on an 11-row ladder under three policies: pinned, today
   (middle half), proposed (±2 ticks).
 - `Queue.dc.html` (1720×1000): what Queue does, unchanged by this design. Queue off (one bar per level); Queue on
   (each bar split into resting orders, front of the queue at the price, my order its own segment, orders under 2% of
   the largest level merged, my place shown as `#3·900`); and `Q`, the panel of orders at the cursor price.
+- `Compact.dc.html` (1720×1180): every tick versus compact on the same AAPL-like book, and a gap opened to
+  every tick for trading at a price that isn't shown.

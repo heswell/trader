@@ -261,20 +261,23 @@ describe("PriceLadderView", () => {
     fireEvent.keyDown(g, { key: "s" });
     fireEvent.keyDown(g, { key: "Escape" });
     expect(onTrade).toHaveBeenCalledTimes(1);
-    // scrolling pauses following; C re-centres and follows again
+    // scrolling turns Follow off; C re-centres and follows again; the switch
+    // turns it back on too
     const follow = () =>
-      screen.getByRole("button", { name: "Follow the market" });
-    expect(follow().getAttribute("aria-pressed")).toBe("true");
+      screen.getByRole("switch", { name: "Follow" }) as HTMLInputElement;
+    expect(follow().checked).toBe(true);
     for (let i = 0; i < 8; i++) fireEvent.keyDown(g, { key: "ArrowUp" });
-    expect(follow().getAttribute("aria-pressed")).toBe("false");
-    expect(follow().textContent).toBe("Paused");
+    expect(follow().checked).toBe(false);
     fireEvent.keyDown(g, { key: "c" });
     expect(activeCell()?.closest("tr")?.dataset.price).toBe("100.5");
-    expect(follow().getAttribute("aria-pressed")).toBe("true");
-    expect(follow().textContent).toBe("Following");
+    expect(follow().checked).toBe(true);
+    for (let i = 0; i < 8; i++) fireEvent.keyDown(g, { key: "ArrowUp" });
+    expect(follow().checked).toBe(false);
+    fireEvent.click(follow());
+    expect(follow().checked).toBe(true);
   });
 
-  test("follows past a 2-tick band after a dwell, at once when the market would leave the view, holds under the pointer, and shows an off-screen market when paused", async () => {
+  test("follows past a 2-tick band after a dwell, at once when the market would leave the view, holds under the pointer, and shows an off-screen market when Follow is off", async () => {
     const dwell = () =>
       act(() => new Promise((r) => setTimeout(r, RECENTRE_DWELL_MS + 50)));
     const book = (bid: number, ask: number) => ({
@@ -324,18 +327,17 @@ describe("PriceLadderView", () => {
     expect(centreRow()).toBe("104.5");
     fireEvent.pointerLeave(body);
     expect(centreRow()).toBe("107.5");
-    // paused: the market walks off the top, the edge strip says where it is
-    fireEvent.click(screen.getByRole("button", { name: "Follow the market" }));
+    // Follow off: the market walks off the top, the edge strip says where it is
+    fireEvent.click(screen.getByRole("switch", { name: "Follow" }));
     rerender(view(111, 112));
     expect(centreRow()).toBe("107.5");
     const edge = screen.getByRole("button", { name: /Best bid .* above/ });
     fireEvent.click(edge);
     expect(centreRow()).toBe("111.5");
     expect(
-      screen
-        .getByRole("button", { name: "Follow the market" })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
+      (screen.getByRole("switch", { name: "Follow" }) as HTMLInputElement)
+        .checked,
+    ).toBe(true);
     expect(screen.queryByRole("button", { name: /Best bid/ })).toBeNull();
   });
 

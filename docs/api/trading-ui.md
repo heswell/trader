@@ -7236,7 +7236,7 @@ Also accepts the standard HTML attributes and `ref`.
 
 #### PriceLadderView
 
-*component* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L745)
+*component* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L742)
 
 Presentational price ladder (DOM): one row per tick around a centre price;
 columns own bids | bid qty | price | ask qty | own offers (| volume).
@@ -7302,7 +7302,7 @@ centreIndex(rowCount: number): number
 
 #### compactQuantity
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L222)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L223)
 
 950, 1.2k, 12k, 1.5M: fits the narrow own-order cells.
 
@@ -7368,7 +7368,7 @@ priceLandmark(price: number, schedule: TickSchedule): "major" | "minor" | undefi
 
 #### queuePositionText
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L241)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L242)
 
 "3rd in queue, 900 ahead" (accessible / tooltip text).
 
@@ -7378,7 +7378,7 @@ queuePositionText(queue: LadderQueue | undefined): string | undefined
 
 #### queueSegments
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L263)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L264)
 
 Queue bar segments, front first. The user's orders always get their own
 segment; neighbouring small orders, and everything after MAX_SEGMENTS,
@@ -7424,7 +7424,7 @@ const RECENTRE_DWELL_MS: 750
 
 #### LadderLevel
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L71)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L72)
 
 A price level of one side of the book.
 
@@ -7435,7 +7435,7 @@ A price level of one side of the book.
 
 #### LadderTradeIntent
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L76)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L77)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -7451,13 +7451,13 @@ Props of [`PriceLadder`](#priceladder).
 
 #### PriceLadderViewProps
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L90)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L91)
 
 Props of [`PriceLadderView`](#priceladderview).
 
 #### QueueSegment
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L247)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L248)
 
 A queue bar segment: one order, or several small ones merged.
 
@@ -7482,7 +7482,7 @@ type PriceLadderAction = | { type: "create"; request: CreateOrderRequest }
 
 #### PriceLadderColumn
 
-*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L82)
+*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L83)
 
 ```ts
 type PriceLadderColumn = | "ownBuy"
@@ -7520,7 +7520,7 @@ type PriceLadderOrderEvent = | {
 
 #### PriceLadderTradeMode
 
-*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L68)
+*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L69)
 
 ```ts
 type PriceLadderTradeMode = "confirm" | "one-click"
