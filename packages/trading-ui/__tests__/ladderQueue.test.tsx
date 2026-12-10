@@ -152,15 +152,47 @@ describe("PriceLadderView queue", () => {
     />
   );
 
-  test("no Queue toggle without queues", () => {
+  const openViewMenu = () =>
+    fireEvent.click(screen.getByRole("button", { name: "View options" }));
+
+  test("no Queue item without queues", async () => {
     render(view({ queues: undefined }));
-    expect(screen.queryByRole("button", { name: "Queue" })).toBeNull();
+    openViewMenu();
+    await screen.findByRole("menuitemcheckbox", { name: /Keyboard help/ });
+    expect(
+      screen.queryByRole("menuitemcheckbox", { name: "Queue" }),
+    ).toBeNull();
   });
 
-  test("the Queue toggle splits the bars and shows the own position", () => {
+  test("the header shows the spread; ? and the view menu show keyboard help", async () => {
+    render(view());
+    expect(
+      document.querySelector(".tradingPriceLadder-spread")?.textContent,
+    ).toMatch(/^spread 1(\.0+)?$/);
+    const help = document.querySelector(
+      ".tradingPriceLadder-help",
+    ) as HTMLElement;
+    expect(help.hasAttribute("data-visible")).toBe(false);
+    fireEvent.keyDown(screen.getByRole("grid"), { key: "?" });
+    expect(help.hasAttribute("data-visible")).toBe(true);
+    openViewMenu();
+    const item = await screen.findByRole("menuitemcheckbox", {
+      name: /Keyboard help/,
+    });
+    expect(item.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(item);
+    expect(help.hasAttribute("data-visible")).toBe(false);
+  });
+
+  test("Queue in the view menu splits the bars and shows the own position", async () => {
     render(view());
     expect(cell(100, "bid")?.querySelectorAll("[data-own]")).toHaveLength(0);
-    fireEvent.click(screen.getByRole("button", { name: "Queue" }));
+    openViewMenu();
+    const queue = await screen.findByRole("menuitemcheckbox", {
+      name: "Queue",
+    });
+    expect(queue.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(queue);
     const bid = cell(100, "bid") as HTMLElement;
     const segments = bid.querySelectorAll(".tradingPriceLadder-segment");
     expect(segments).toHaveLength(3);

@@ -557,7 +557,8 @@ describe("PriceLadder (local data)", () => {
       tick();
       expect(cell(resting, "ownBuy")?.textContent).toBe("100");
     });
-    fireEvent.click(screen.getByRole("button", { name: "Cancel all" }));
+    // Cancel all counts my working orders
+    fireEvent.click(screen.getByRole("button", { name: "Cancel all (1)" }));
     await waitFor(() => expect(events.at(-1)?.type).toBe("cancelAll"));
   });
 

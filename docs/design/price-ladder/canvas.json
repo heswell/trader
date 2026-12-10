@@ -37,13 +37,21 @@
       "w": 1720,
       "h": 1180,
       "title": "Compact: only the prices with orders"
+    },
+    "Toolbar.dc.html": {
+      "x": 0,
+      "y": 5220,
+      "w": 1900,
+      "h": 880,
+      "title": "Toolbar: each control where it belongs"
     }
   },
   "order": [
     "Main.dc.html",
     "Behaviour.dc.html",
     "Queue.dc.html",
-    "Compact.dc.html"
+    "Compact.dc.html",
+    "Toolbar.dc.html"
   ],
   "notes": {},
   "designSystems": []

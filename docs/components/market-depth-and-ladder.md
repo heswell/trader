@@ -69,16 +69,18 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
     rows above and below the view; it doesn't animate with `prefers-reduced-motion`.
   - It holds while the pointer is over the prices or a confirm is open, so a price never moves under a click, and
     catches up when the pointer leaves.
-  - Scrolling (wheel, keyboard, or dragging past the edge) turns it off. The toolbar's **Follow** switch shows
+  - Scrolling (wheel, keyboard, or dragging past the edge) turns it off. The header's **Follow** switch shows
     whether it is on; flipping it or `L` turns it on or off. A new instrument follows again.
   - `Centre` or `C` re-centres and resumes following.
   - When the inside market is off-screen, a strip at the top or bottom shows the best bid and offer; clicking it
     centres.
-- **Toolbar**: two rows that don't wrap. Instrument, quantity, Queue (an icon toggle) and Cancel all; then trade mode,
-  the Follow switch and Centre.
+- **Header** (where you are in the book): instrument and spread, the Follow switch, Centre, and ⋯, the view menu:
+  **Queue** (the queue view) and **Keyboard help** (also `?`), which shows the key reference under the ladder.
+- **Footer** (how you trade): trade mode (Confirm / 1-click), quantity, and **Cancel all** with the number of my working
+  orders, disabled when there are none.
 - **Click-to-trade**: click a bid cell to buy a limit order at that price, or an ask cell to sell.
   - Modes: `confirm` (default; an inline confirm bar, Enter / Escape) or `one-click`.
-  - Set the quantity in the toolbar (default 100, rounded up to the lot size).
+  - Set the quantity in the footer (default 100, rounded up to the lot size).
 - **Amend**: drag an own order to another price. This calls `amendOrder` for each actionable order there. The keyboard
   path is `M`, then the arrows, then Enter.
 - **Cancel**:
@@ -87,7 +89,7 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
   - **Cancel all** calls `cancelAll` for the ric.
 - Amend and cancel apply only to NEW, PARTIALLY_FILLED and REPLACED orders (see `actionableOrders`). A drag changes the
   price, so the order goes to the back of the new level (only a same-price quantity decrease keeps queue priority).
-- **Queue view** (the **Queue** toggle, saved with the layout). Built from the order-by-order (L3) `bookOrders` table:
+- **Queue view** (**Queue** in the view menu, saved with the layout). Built from the order-by-order (L3) `bookOrders` table:
   - Each bid / ask bar is split into one segment per resting order, front of the queue next to the price. Your orders
     are drawn in the own-order colour. Small orders, and everything after 12 segments, merge into one lighter segment;
     your orders never merge.
@@ -129,8 +131,8 @@ Supports every `PriceLadderViewProps` prop except the data props (`bids`, `asks`
 | `clOrdIdPrefix` | `string` | `"LDR"` | A unique `clOrdId` is generated for each order. |
 | `onOrderEvent` | `(e: PriceLadderOrderEvent) => void` | – | Fires after each successful RPC, one of: `{ type: "create", request, response }`, `{ type: "amend", order, price, response }`, `{ type: "cancel", order, response }`, `{ type: "cancelAll", ric, account?, response }`. |
 | `onError` | `(error: TradingRpcError, action: PriceLadderAction) => void` | – | The error is parsed with `parseRpcError` (`reason`, `message`) and also shown in the status line. |
-| `enableQueue` | `boolean` | `true` | Offer the queue view (Queue toggle and `Q` panel). |
-| `showQueue` / `defaultShowQueue` / `onShowQueueChange` | `boolean` | `false` | The Queue toggle. Uncontrolled, it's saved with the layout when the ladder has an `id`. |
+| `enableQueue` | `boolean` | `true` | Offer the queue view (Queue in the view menu and the `Q` panel). |
+| `showQueue` / `defaultShowQueue` / `onShowQueueChange` | `boolean` | `false` | The queue view (Queue in the view menu). Uncontrolled, it's saved with the layout when the ladder has an `id`. |
 | `onQueuePanelChange` | `(open: boolean) => void` | – | The `Q` panel opened or closed. |
 
 Orders go through `sendTradingRpc` on the ladder's `parentOrders` viewport (`createOrder`, `amendOrder`,
@@ -157,7 +159,7 @@ behind a different data layer.
 | `onTrade` | `({ side, price, quantity }) => void` | |
 | `onAmendOrders`, `onCancelOrders` | `(orders: OwnOrder[], price) => void` | |
 | `onCancelAll` | `() => void` | The button is hidden when omitted and disabled when there are no own orders. |
-| `queues` | `ReadonlyMap<string, LadderQueue>` | Keyed by `ownOrdersKey(side, price)` (see `buildLadderQueues`). Without it the Queue toggle and `Q` panel are hidden. |
+| `queues` | `ReadonlyMap<string, LadderQueue>` | Keyed by `ownOrdersKey(side, price)` (see `buildLadderQueues`). Without it the Queue menu item and `Q` panel are hidden. |
 | `showQueue` / `defaultShowQueue` / `onShowQueueChange` | `boolean` | Queue bars and own queue position. Off by default. |
 | `queueUnavailableReason` | `string` | Shown in the status line while Queue is on (e.g. L3 off on the server). |
 | `onQueuePanelChange` | `(open: boolean) => void` | |
