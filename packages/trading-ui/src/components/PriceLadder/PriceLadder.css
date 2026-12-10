@@ -25,44 +25,68 @@
   min-width: 0;
 }
 
-.tradingPriceLadder-toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--salt-spacing-50);
-  padding: var(--salt-spacing-50) var(--salt-spacing-100);
-}
-
-/* two rows that never wrap: the end group sits at the right */
-.tradingPriceLadder-toolbarRow {
+.tradingPriceLadder-toolbar,
+.tradingPriceLadder-footer {
   align-items: center;
   display: flex;
+  flex: none;
   gap: var(--salt-spacing-100);
   min-width: 0;
+  padding: var(--salt-spacing-75) var(--salt-spacing-100);
   white-space: nowrap;
+}
+
+/* header: where you are in the book */
+.tradingPriceLadder-toolbar {
+  border-bottom: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--salt-separable-tertiary-borderColor);
+}
+
+/* footer: how you trade, under the prices you click */
+.tradingPriceLadder-footer {
+  border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--salt-separable-tertiary-borderColor);
 }
 
 .tradingPriceLadder-toolbarEnd {
   align-items: center;
   display: flex;
-  gap: var(--salt-spacing-50);
+  gap: var(--salt-spacing-100);
   margin-left: auto;
 }
 
-/* the panel is ~380px wide: keep both rows on one line */
-.tradingPriceLadder-toolbarEnd .saltButton {
-  --saltButton-padding: var(--salt-spacing-75);
+.tradingPriceLadder-spread {
+  color: var(--salt-content-secondary-foreground);
 }
 
-/* Cancel all and Centre end their rows: one width, so the right edge lines up */
-.tradingPriceLadder-endButton.saltButton {
-  min-width: 7.75em;
-}
-
-/* follow switch: label before the track (Salt puts it after), no wrap */
+/* follow switch: label before the track (Salt puts it after) */
 .tradingPriceLadder-follow.saltSwitch {
   flex-direction: row-reverse;
-  margin-inline-end: var(--salt-spacing-100);
+}
+
+.tradingPriceLadder-cancelAll.saltButton {
+  margin-left: auto;
+}
+
+/* view menu: a check column, then the label, then the key */
+.tradingPriceLadder-menuCheck {
+  gap: var(--salt-spacing-100);
+  min-width: 12em;
   white-space: nowrap;
+}
+
+.tradingPriceLadder-check {
+  color: var(--salt-content-accent-foreground, var(--salt-accent-foreground));
+  display: inline-block;
+  font-weight: var(--salt-text-fontWeight-strong);
+  width: 1em;
+}
+
+.tradingPriceLadder-menuKey {
+  color: var(--salt-content-secondary-foreground);
+  font: inherit;
+  margin-left: auto;
+  padding-left: var(--salt-spacing-200);
 }
 
 .tradingPriceLadder-gridArea {
@@ -108,13 +132,8 @@
   min-width: 4em;
 }
 
-.tradingPriceLadder-qtyLabel {
-  align-items: center;
-  display: flex;
-  gap: var(--salt-spacing-50);
-}
-
-.tradingPriceLadder-qtyInput {
+.tradingPriceLadder-qtyInput.saltInput {
+  flex: none;
   width: 7em;
 }
 
@@ -499,4 +518,20 @@
   position: absolute;
   white-space: nowrap;
   width: 1px;
+}
+
+/* Keyboard help (view menu or ?): the same text, shown */
+.tradingPriceLadder-help[data-visible] {
+  background: var(--salt-container-secondary-background);
+  border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--salt-separable-tertiary-borderColor);
+  clip: auto;
+  clip-path: none;
+  color: var(--salt-content-secondary-foreground);
+  flex: none;
+  height: auto;
+  padding: var(--salt-spacing-100);
+  position: static;
+  white-space: normal;
+  width: auto;
 }

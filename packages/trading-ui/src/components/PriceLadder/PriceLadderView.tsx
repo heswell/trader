@@ -11,6 +11,10 @@ import {
 import {
   Button,
   Input,
+  Menu,
+  MenuItem,
+  MenuPanel,
+  MenuTrigger,
   Switch,
   ToggleButton,
   ToggleButtonGroup,
@@ -455,35 +459,40 @@ const toMap = (levels: readonly LadderLevel[] | undefined) => {
   return map;
 };
 
-interface LadderToolbarProps {
+interface LadderHeaderProps {
   start: ReactNode;
   ric: string | undefined;
-  quantityText: string;
-  invalidQuantity: boolean;
-  onQuantityText: (e: ChangeEvent<HTMLInputElement>) => void;
-  tradeMode: PriceLadderTradeMode;
-  setTradeMode: (mode: PriceLadderTradeMode) => void;
+  /** Best ask − best bid, formatted; omitted without both sides. */
+  spreadText: string | undefined;
   /** Following the market (auto-centre). */
   autoCentre: boolean;
   setAutoCentre: (autoCentre: boolean) => void;
   /** Jump to mid and follow the market again. */
   recentre: () => void;
-  onCancelAll?: () => void;
-  cancelAllDisabled: boolean;
-  /** Show the Queue toggle. */
+  /** Offer the Queue view in the view menu. */
   queueAvailable: boolean;
   showQueue: boolean;
   setShowQueue: (showQueue: boolean) => void;
+  showHelp: boolean;
+  setShowHelp: (showHelp: boolean) => void;
 }
 
-const QueueIcon = () => (
+interface LadderFooterProps {
+  tradeMode: PriceLadderTradeMode;
+  setTradeMode: (mode: PriceLadderTradeMode) => void;
+  quantityText: string;
+  invalidQuantity: boolean;
+  onQuantityText: (e: ChangeEvent<HTMLInputElement>) => void;
+  onCancelAll?: () => void;
+  /** My working orders on this instrument. */
+  workingOrderCount: number;
+}
+
+const MoreIcon = () => (
   <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12">
-    <path
-      d="M1 2.5h10M1 6h10M1 9.5h10"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      fill="none"
-    />
+    <circle cx="2" cy="6" r="1.2" fill="currentColor" />
+    <circle cx="6" cy="6" r="1.2" fill="currentColor" />
+    <circle cx="10" cy="6" r="1.2" fill="currentColor" />
   </svg>
 );
 
@@ -507,112 +516,150 @@ const CentreIcon = () => (
 );
 
 /**
- * Memoized: the ladder re-renders on every depth / price tick, the toolbar's
- * Salt components only when its own props change. Two rows that never wrap:
- * instrument, quantity, view options and Cancel all; then trade mode and the
- * centring controls (follow status, Centre).
+ * Memoized: the ladder re-renders on every depth / price tick, the header's
+ * Salt components only when its own props change. Where you are in the book:
+ * instrument and spread, Follow and Centre, and the view menu (Queue,
+ * keyboard help).
  */
-const LadderToolbar = memo(function LadderToolbar({
+const LadderHeader = memo(function LadderHeader({
   autoCentre,
-  cancelAllDisabled,
-  invalidQuantity,
-  onCancelAll,
-  onQuantityText,
-  quantityText,
   queueAvailable,
   recentre,
   ric,
   setAutoCentre,
+  setShowHelp,
   setShowQueue,
-  setTradeMode,
+  showHelp,
   showQueue,
+  spreadText,
   start,
-  tradeMode,
-}: LadderToolbarProps) {
+}: LadderHeaderProps) {
   return (
     <div className={`${classBase}-toolbar`}>
-      <div className={`${classBase}-toolbarRow`}>
-        {start}
-        <span className={`${classBase}-ric`}>{ric ?? ""}</span>
-        <span className={`${classBase}-qtyLabel`}>
-          <span aria-hidden>Qty</span>
-          <Input
-            className={`${classBase}-qtyInput`}
-            inputProps={{
-              "aria-label": "Order quantity",
-              inputMode: "numeric",
-              "aria-invalid": invalidQuantity || undefined,
-            }}
-            value={quantityText}
-            onChange={onQuantityText}
-            validationStatus={invalidQuantity ? "error" : undefined}
-          />
-        </span>
-        <span className={`${classBase}-toolbarEnd`}>
-          {queueAvailable ? (
-            <Tooltip content="Show the order queue at each price (Q opens the queue panel)">
-              <ToggleButton
-                aria-label="Queue"
-                className={`${classBase}-queueToggle`}
-                selected={showQueue}
-                value="queue"
-                onChange={() => setShowQueue(!showQueue)}
-              >
-                <QueueIcon />
-              </ToggleButton>
-            </Tooltip>
-          ) : null}
-          {onCancelAll ? (
-            <Button
-              appearance="bordered"
-              className={`${classBase}-endButton`}
-              sentiment="negative"
-              onClick={onCancelAll}
-              disabled={cancelAllDisabled}
-            >
-              Cancel all
-            </Button>
-          ) : null}
-        </span>
-      </div>
-      <div className={`${classBase}-toolbarRow`}>
-        <ToggleButtonGroup
-          aria-label="Trade mode"
-          value={tradeMode}
-          onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
-            setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
+      {start}
+      <span className={`${classBase}-ric`}>{ric ?? ""}</span>
+      {spreadText !== undefined ? (
+        <span className={`${classBase}-spread`}>spread {spreadText}</span>
+      ) : null}
+      <span className={`${classBase}-toolbarEnd`}>
+        <Tooltip
+          content={
+            autoCentre
+              ? "Following the market. Scrolling, or L, turns it off"
+              : "Not following. Turn on (L) to follow the market"
           }
         >
-          <ToggleButton value="confirm">Confirm</ToggleButton>
-          <ToggleButton value="one-click">1-click</ToggleButton>
-        </ToggleButtonGroup>
-        <span className={`${classBase}-toolbarEnd`}>
-          <Tooltip
-            content={
-              autoCentre
-                ? "Following the market. Scrolling, or L, turns it off"
-                : "Not following. Turn on (L) to follow the market"
-            }
-          >
-            <Switch
-              className={`${classBase}-follow`}
-              checked={autoCentre}
-              label="Follow"
-              onChange={(e) => setAutoCentre(e.target.checked)}
-            />
-          </Tooltip>
-          <Button
-            appearance={autoCentre ? "bordered" : "solid"}
-            className={`${classBase}-endButton`}
-            sentiment="accented"
-            onClick={recentre}
-            aria-label="Centre (C)"
-          >
-            <CentreIcon />
-            Centre
-          </Button>
-        </span>
-      </div>
+          <Switch
+            className={`${classBase}-follow`}
+            checked={autoCentre}
+            label="Follow"
+            onChange={(e) => setAutoCentre(e.target.checked)}
+          />
+        </Tooltip>
+        <Button
+          appearance="bordered"
+          className={`${classBase}-centre`}
+          sentiment="accented"
+          onClick={recentre}
+          aria-label="Centre (C)"
+        >
+          <CentreIcon />
+          Centre
+        </Button>
+        <Menu>
+          <MenuTrigger>
+            <Button
+              appearance="transparent"
+              aria-label="View options"
+              className={`${classBase}-more`}
+            >
+              <MoreIcon />
+            </Button>
+          </MenuTrigger>
+          <MenuPanel>
+            {queueAvailable ? (
+              <MenuItem
+                role="menuitemcheckbox"
+                aria-checked={showQueue}
+                className={`${classBase}-menuCheck`}
+                onClick={() => setShowQueue(!showQueue)}
+              >
+                <span className={`${classBase}-check`} aria-hidden>
+                  {showQueue ? "✓" : ""}
+                </span>
+                Queue
+              </MenuItem>
+            ) : null}
+            <MenuItem
+              role="menuitemcheckbox"
+              aria-checked={showHelp}
+              className={`${classBase}-menuCheck`}
+              onClick={() => setShowHelp(!showHelp)}
+            >
+              <span className={`${classBase}-check`} aria-hidden>
+                {showHelp ? "✓" : ""}
+              </span>
+              Keyboard help
+              <kbd className={`${classBase}-menuKey`}>?</kbd>
+            </MenuItem>
+          </MenuPanel>
+        </Menu>
+      </span>
+    </div>
+  );
+});
+
+/**
+ * How you trade: trade mode, quantity, and Cancel all with the number of my
+ * working orders. Memoized like the header.
+ */
+const LadderFooter = memo(function LadderFooter({
+  invalidQuantity,
+  onCancelAll,
+  onQuantityText,
+  quantityText,
+  setTradeMode,
+  tradeMode,
+  workingOrderCount,
+}: LadderFooterProps) {
+  return (
+    <div className={`${classBase}-footer`}>
+      <ToggleButtonGroup
+        aria-label="Trade mode"
+        value={tradeMode}
+        onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
+          setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
+        }
+      >
+        <ToggleButton value="confirm">Confirm</ToggleButton>
+        <ToggleButton value="one-click">1-click</ToggleButton>
+      </ToggleButtonGroup>
+      <Input
+        bordered
+        className={`${classBase}-qtyInput`}
+        startAdornment={<span aria-hidden>Qty</span>}
+        inputProps={{
+          "aria-label": "Order quantity",
+          inputMode: "numeric",
+          "aria-invalid": invalidQuantity || undefined,
+        }}
+        value={quantityText}
+        onChange={onQuantityText}
+        validationStatus={invalidQuantity ? "error" : undefined}
+      />
+      {onCancelAll ? (
+        <Button
+          appearance="bordered"
+          className={`${classBase}-cancelAll`}
+          sentiment="negative"
+          onClick={onCancelAll}
+          disabled={workingOrderCount === 0}
+        >
+          {workingOrderCount > 0
+            ? `Cancel all (${workingOrderCount})`
+            : "Cancel all"}
+        </Button>
+      ) : null}
     </div>
   );
 });
@@ -817,6 +864,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       onShowQueueChange,
     );
     const [queuePanel, setQueuePanelState] = useState(false);
+    const [showHelp, setShowHelp] = useState(false);
     const setQueuePanel = useCallback(
       (open: boolean) => {
         setQueuePanelState(open);
@@ -932,6 +980,16 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       (p: number) => formatPrice(p, priceFormat ?? {}),
       [priceFormat],
     );
+    const spreadText =
+      bestBid !== undefined && bestAsk !== undefined && bestAsk > bestBid
+        ? fmt(bestAsk - bestBid)
+        : undefined;
+    const workingOrderCount = useMemo(() => {
+      let n = 0;
+      if (ownOrders)
+        for (const level of ownOrders.values()) n += level.orders.length;
+      return n;
+    }, [ownOrders]);
 
     // the reference moves with every tick: read it at call time so recentre
     // (a toolbar prop) stays stable
@@ -1164,6 +1222,9 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         case "L":
           setAutoCentre(!autoCentre);
           break;
+        case "?":
+          setShowHelp(!showHelp);
+          break;
         case "q":
         case "Q":
           if (queueAvailable) setQueuePanel(!queuePanel);
@@ -1382,22 +1443,18 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         data-queue={(queueAvailable && showQueue) || undefined}
         ref={ref}
       >
-        <LadderToolbar
+        <LadderHeader
           autoCentre={autoCentre}
-          cancelAllDisabled={!ownOrders || ownOrders.size === 0}
-          invalidQuantity={invalidQuantity}
-          onCancelAll={onCancelAll}
-          onQuantityText={handleQuantity}
-          quantityText={quantityText}
           queueAvailable={queueAvailable}
           recentre={recentre}
           ric={ric}
           setAutoCentre={setAutoCentre}
+          setShowHelp={setShowHelp}
           setShowQueue={setShowQueue}
-          setTradeMode={setTradeMode}
+          showHelp={showHelp}
           showQueue={showQueue}
+          spreadText={spreadText}
           start={toolbarStart}
-          tradeMode={tradeMode}
         />
         {pending ? (
           <fieldset
@@ -1514,14 +1571,27 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
                     ? queueUnavailableReason
                     : undefined))}
         </output>
-        <div id={helpId} className={`${classBase}-help`}>
+        <LadderFooter
+          invalidQuantity={invalidQuantity}
+          onCancelAll={onCancelAll}
+          onQuantityText={handleQuantity}
+          quantityText={quantityText}
+          setTradeMode={setTradeMode}
+          tradeMode={tradeMode}
+          workingOrderCount={workingOrderCount}
+        />
+        <div
+          id={helpId}
+          className={`${classBase}-help`}
+          data-visible={showHelp || undefined}
+        >
           Up and down arrows move the price cursor, left and right change
           column. B buys and S sells at the cursor price, Enter on the bid or
           ask column trades. Delete cancels my orders at the cursor price. M
           picks up my orders to move them, then arrows and Enter amend. The
           ladder follows the market; scrolling turns Follow off. C centres and
           follows again, L turns Follow on or off. Q shows the queue of orders
-          at the cursor price.
+          at the cursor price. ? shows or hides this help.
         </div>
       </div>
     );

@@ -28,7 +28,7 @@ Following / Paused status chip (a `ToggleButton`), which read as a button you ha
 | Band | Re-centre when mid is more than 2 ticks from the centre row, then put mid back on the centre row. |
 | Under the pointer | No re-centre while the pointer is over the price rows or a confirm is open; catch up when it leaves. |
 | Follow off | Any scroll turns the switch off. Kept until the switch, Centre or `L`; a new instrument follows again. |
-| Centre | Primary button when Follow is off: jumps to mid and turns Follow back on. |
+| Centre | Jumps to mid and turns Follow back on. One style always (outlined): an action, not a state. |
 | Off-screen market | Edge strip at the top or bottom with the best bid and offer; clicking it does what Centre does. |
 | Queue | Icon toggle beside Cancel all, with the view options. One toolbar row, no wrapping. |
 
@@ -59,6 +59,20 @@ A Compact view option, beside Queue and saved with the layout, shows only prices
 
 Status: proposed, not built.
 
+## Toolbar: each control where it belongs
+
+Seven unrelated controls shared two cramped rows. Split by purpose:
+
+- **Header**: where you are in the book and how to get back. Instrument and spread, the Follow switch, Centre, and ⋯.
+- **Footer**: how you trade. Confirm / 1-click, Qty, Cancel all (with the count of working orders).
+- **⋯ view menu**: Queue (`Q`), Compact rows, Keyboard help; saved with the layout.
+
+Salt components in the Vuu theme as built. An earlier pass (one shared style for every control in the same two rows)
+was rejected: the problem was too many unrelated controls together, not their styling.
+
+Status: approved 2026-12-10, built on the #172 branch (`LadderHeader`, `LadderFooter`). Compact rows join the ⋯ menu
+when they are built. Queue has no key in the menu: `Q` opens the queue panel, not the view.
+
 ## Boards
 
 - `Main.dc.html` (1720×1240): before #170, Follow on, Follow off after scrolling.
@@ -69,3 +83,5 @@ Status: proposed, not built.
   the largest level merged, my place shown as `#3·900`); and `Q`, the panel of orders at the cursor price.
 - `Compact.dc.html` (1720×1180): every tick versus compact on the same AAPL-like book, and a gap opened to
   every tick for trading at a price that isn't shown.
+- `Toolbar.dc.html` (1900×880): the toolbar as built (#172); header / footer split, following and Follow off; the ⋯
+  view menu.
