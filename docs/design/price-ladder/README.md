@@ -70,7 +70,7 @@ Seven unrelated controls shared two cramped rows. Split by purpose:
 Salt components in the Vuu theme as built. An earlier pass (one shared style for every control in the same two rows)
 was rejected: the problem was too many unrelated controls together, not their styling.
 
-Status: approved 2026-12-10, built on the #172 branch (`LadderHeader`, `LadderFooter`). Compact rows join the ⋯ menu
+Status: approved 2026-12-10, built after #172 (`LadderHeader`, `LadderFooter`). Compact rows join the ⋯ menu
 when they are built. Queue has no key in the menu: `Q` opens the queue panel, not the view.
 
 ## Boards
