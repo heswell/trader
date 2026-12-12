@@ -74,9 +74,16 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
   - `Centre` or `C` re-centres and resumes following.
   - When the inside market is off-screen, a strip at the top or bottom shows the best bid and offer; clicking it
     centres.
-- **Mid**: the prices between the best bid and offer are tinted, and a dashed line crosses the whole ladder at the mid:
-  through its row when the mid is a price (broken at the number), or between two rows when it isn't. The header adds
+- **Mid**: the prices between the best bid and offer are tinted, and a dashed line crosses the ladder at the mid, broken at
+  the price column: through its row when the mid is a price, or between two rows when it isn't. It is a single line
+  that glides to its new place, in step with the rows. The line moves once
+  the mid has stayed away for 300 ms (`MID_DWELL_MS`), or at once when the bid or offer reaches it or the ladder re-centres, so a mid that jumps
+  and comes straight back doesn't look like two lines. The header adds
   the value when the panel is at least 460 px wide.
+- **Quantities beyond the depth levels**: the exchange publishes 10 levels a side, so a price with my order can drop out
+  of the data while the order still rests. The bid / ask cell then shows the order-by-order total when the queue is on,
+  else my own quantity as a minimum (`300+`). Bars are relative to the largest level published on either side, so they
+  rescale when another level changes.
 - **Compact rows** (in the view menu, off by default, saved with the layout): rows only for prices with resting size or
   my orders, for sparse or wide books.
   - A thin **gap row** says how many empty prices were left out between two levels. A **spread row** stands in for the
@@ -89,8 +96,8 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
     under a click. The gap says what it is holding back ("3 ticks · +1 level").
 - **Header** (where you are in the book): instrument and spread, the Follow switch, Centre, and ⋯, the view menu:
   **Queue** (the queue view), **Compact rows** and **Keyboard help** (also `?`), which shows the key reference under the ladder.
-- **Footer** (how you trade): trade mode (Confirm / 1-click), quantity, and **Cancel all** with the number of my working
-  orders, disabled when there are none.
+- **Footer** (how you trade): trade mode (Confirm / 1-click), quantity, and **Cancel all** with the number of working
+  orders it would cancel, disabled when there are none.
 - **Click-to-trade**: click a bid cell to buy a limit order at that price, or an ask cell to sell.
   - Modes: `confirm` (default; an inline confirm bar, Enter / Escape) or `one-click`.
   - Set the quantity in the footer (default 100, rounded up to the lot size).
@@ -99,7 +106,10 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
 - **Cancel**:
   - Double-click an own-order cell, or press `Delete` at the cursor, to cancel every own order at that level. If the
     cursor is on an own-order column, only that side is cancelled.
-  - **Cancel all** calls `cancelAll` for the ric.
+  - **Cancel all** asks first, with the blotter's prompt (focus starts on **Keep orders**), then calls `cancelAll` for
+    the ric and account. With an account the server cancels every working order on it in that instrument: untriggered
+    stops and algo orders, which the ladder doesn't show, and orders other traders placed. The button and the prompt
+    count those too, and the prompt says how many someone else placed. Changing instrument closes the prompt.
 - Amend and cancel apply only to NEW, PARTIALLY_FILLED and REPLACED orders (see `actionableOrders`). A drag changes the
   price, so the order goes to the back of the new level (only a same-price quantity decrease keeps queue priority).
 - **Queue view** (**Queue** in the view menu, saved with the layout). Built from the order-by-order (L3) `bookOrders` table:
@@ -172,7 +182,8 @@ behind a different data layer.
 | `status`, `statusKind` | `ReactNode`, `"info" \| "error"` | Status line in a live region. |
 | `onTrade` | `({ side, price, quantity }) => void` | |
 | `onAmendOrders`, `onCancelOrders` | `(orders: OwnOrder[], price) => void` | |
-| `onCancelAll` | `() => void` | The button is hidden when omitted and disabled when there are no own orders. |
+| `onCancelAll` | `() => void` | The button is hidden when omitted and disabled when there is nothing to cancel. Confirm here: the view doesn't ask (`PriceLadder` does). |
+| `cancelAllCount` | `number` | Orders Cancel all would cancel, shown on the button. Default: the own orders in the ladder. |
 | `queues` | `ReadonlyMap<string, LadderQueue>` | Keyed by `ownOrdersKey(side, price)` (see `buildLadderQueues`). Without it the Queue menu item and `Q` panel are hidden. |
 | `showQueue` / `defaultShowQueue` / `onShowQueueChange` | `boolean` | Queue bars and own queue position. Off by default. |
 | `queueUnavailableReason` | `string` | Shown in the status line while Queue is on (e.g. L3 off on the server). |

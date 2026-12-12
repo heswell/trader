@@ -52,6 +52,7 @@
 
 /* footer: how you trade, under the prices you click */
 .tradingPriceLadder-footer {
+  container-type: inline-size;
   border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
     var(--salt-separable-tertiary-borderColor);
 }
@@ -86,6 +87,7 @@
 }
 
 .tradingPriceLadder-cancelAll.saltButton {
+  flex: none;
   margin-left: auto;
 }
 
@@ -154,8 +156,18 @@
 }
 
 .tradingPriceLadder-qtyInput.saltInput {
-  flex: none;
-  width: 7em;
+  flex: 0 1 7em;
+  min-width: 7em;
+  width: auto;
+}
+
+/* narrow: tighter buttons, so a long quantity still shows in full next to
+   "Cancel all (12)" */
+@container (max-width: 440px) {
+  .tradingPriceLadder-footer .saltToggleButton.saltToggleButton,
+  .tradingPriceLadder-cancelAll.saltButton.saltButton {
+    padding-inline: var(--salt-spacing-75);
+  }
 }
 
 .tradingPriceLadder-confirm {
@@ -203,7 +215,8 @@
   user-select: none;
 }
 
-.tradingPriceLadder-grid[data-columns="6"] {
+.tradingPriceLadder-grid[data-columns="6"],
+.tradingPriceLadder-midLine[data-columns="6"] {
   --tradingPriceLadder-columns: minmax(3em, 1fr) minmax(4em, 1.2fr)
     minmax(5em, 1fr) minmax(4em, 1.2fr) minmax(3em, 1fr) minmax(4em, 1fr);
 }
@@ -422,6 +435,12 @@
   position: relative;
 }
 
+/* "300+": out of flow, so the digits don't move when it comes and goes */
+.tradingPriceLadder-atLeast {
+  left: 100%;
+  position: absolute;
+}
+
 /* queue view: the bar split into one segment per order, front of the
    queue next to the price */
 .tradingPriceLadder-queue {
@@ -562,35 +581,62 @@
   background: none;
 }
 
-/* the mid line, drawn by the row it is in so it slides with the prices:
-   along the lower edge when the mid is between two prices, or through the
-   middle of an (empty) row, broken at the price, when it is on one */
-.tradingPriceLadder-row[data-mid] {
-  position: relative;
-}
-
-.tradingPriceLadder-row[data-mid]::after,
-.tradingPriceLadder-row[data-mid="on"]::before {
-  border-top: var(--tradingPriceLadder-midLine);
-  content: "";
+/* the mid line: one element with one shape (always broken at the price
+   column), which glides to where the mid is in step with the rows' slide
+   (SCROLL_MS), so a move never reads as a second line */
+.tradingPriceLadder-midLine {
+  display: grid;
+  grid-template-columns: var(--tradingPriceLadder-columns);
+  height: 0;
   left: 0;
   pointer-events: none;
   position: absolute;
   right: 0;
+  top: 0;
+  transition: transform 180ms ease-out;
 }
 
-.tradingPriceLadder-row[data-mid="below"]::after {
+@media (prefers-reduced-motion: reduce) {
+  .tradingPriceLadder-midLine {
+    transition: none;
+  }
+}
+
+/* in an opened spread (compact) the row it is in draws it: rows there scroll
+   and vary in height */
+.tradingPriceLadder[data-compact] .tradingPriceLadder-row[data-mid] {
+  position: relative;
+}
+
+.tradingPriceLadder[data-compact] .tradingPriceLadder-row[data-mid]::before,
+.tradingPriceLadder[data-compact] .tradingPriceLadder-row[data-mid]::after {
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: calc(50% - 1px);
+}
+
+.tradingPriceLadder[data-compact]
+  .tradingPriceLadder-row[data-mid="below"]::before,
+.tradingPriceLadder[data-compact]
+  .tradingPriceLadder-row[data-mid="below"]::after {
   bottom: 0;
+  top: auto;
 }
 
-.tradingPriceLadder-row[data-mid="on"]::before {
+.tradingPriceLadder-midLine::before,
+.tradingPriceLadder-midLine::after,
+.tradingPriceLadder[data-compact] .tradingPriceLadder-row[data-mid]::before,
+.tradingPriceLadder[data-compact] .tradingPriceLadder-row[data-mid]::after {
+  border-top: var(--tradingPriceLadder-midLine);
+  content: "";
   grid-column: 1 / 3;
-  top: calc(50% - 1px);
+  pointer-events: none;
 }
 
-.tradingPriceLadder-row[data-mid="on"]::after {
+.tradingPriceLadder-midLine::after,
+.tradingPriceLadder[data-compact] .tradingPriceLadder-row[data-mid]::after {
   grid-column: 4 / -1;
-  top: calc(50% - 1px);
 }
 
 /* last traded: a marker only, so a fast-moving LTP doesn't read as the

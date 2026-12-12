@@ -85,12 +85,14 @@ spread is one tick.
 - **A · Line**: a thin line across the ladder, broken at the price column. It covers nothing, since the
   mid is always on an empty price or on the edge between two rows.
 - **B · Spread band** (chosen): tint the prices between bid and offer, with a dashed line at the mid across the whole
-  ladder as in A (first drawn only in the price column). The line breaks at the price when the mid is on one. In compact
+  ladder as in A (first drawn only in the price column). The line is always broken at the price column. In compact
   rows the spread row carries the tint and the line.
 - **C · Pointer**: a small ◀ opposite the ▶ last trade. Quiet, but easy to confuse with it.
 - **D · Bracket**: joins the bid to the offer inside the price column, with a notch at the mid. The most to decode.
 
-Status: B chosen 2026-12-12, with A's full-width line, and built.
+Status: B chosen 2026-12-12, with A's full-width line, and built. The line waits 300 ms for a move to last: on a wide
+AAPL.OQ spread the mid jumped about 10 times a second, which read as two lines. For the same reason it is one element that glides,
+and always broken at the price: full between prices and split on them looked like two different lines.
 
 ## Boards
 
