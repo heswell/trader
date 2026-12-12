@@ -423,6 +423,10 @@ describe("PriceLadderView", () => {
       );
     const { container, rerender } = render(view(98, 102));
     expect(marked()).toEqual(["100 on"]);
+    const line = container.querySelector(
+      ".tradingPriceLadder-midLine",
+    ) as HTMLElement;
+    const before = line.style.transform;
     // mid 100.5 and back
     rerender(view(99, 102));
     expect(marked()).toEqual(["100 on"]);
@@ -433,6 +437,21 @@ describe("PriceLadderView", () => {
     rerender(view(99, 102));
     await act(() => new Promise((r) => setTimeout(r, MID_DWELL_MS + 50)));
     expect(marked()).toEqual(["100.5 on"]);
+    // one line, which moves rather than being redrawn elsewhere
+    expect(
+      container.querySelectorAll(".tradingPriceLadder-midLine"),
+    ).toHaveLength(1);
+    expect(
+      container.querySelector(".tradingPriceLadder-midLine") === line,
+    ).toBe(true);
+    expect(line.style.transform).not.toBe(before);
+    // a re-centre takes the mid with it: no wait
+    rerender(view(98.5, 102.5));
+    expect(marked()).toEqual(["100.5 on"]);
+    rerender(view(99, 103));
+    expect(marked()).toEqual(["100.5 on"]);
+    fireEvent.click(screen.getByRole("button", { name: /^Centre/ }));
+    expect(marked()).toEqual(["101 on"]);
     // the bid trades through the line: at once
     rerender(view(101, 102));
     expect(marked()).toEqual(["101.5 on"]);

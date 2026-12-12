@@ -74,9 +74,10 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
   - `Centre` or `C` re-centres and resumes following.
   - When the inside market is off-screen, a strip at the top or bottom shows the best bid and offer; clicking it
     centres.
-- **Mid**: the prices between the best bid and offer are tinted, and a dashed line crosses the whole ladder at the mid:
-  through its row when the mid is a price (broken at the number), or between two rows when it isn't. The line moves once
-  the mid has stayed away for 300 ms (`MID_DWELL_MS`), or at once when the bid or offer reaches it, so a mid that jumps
+- **Mid**: the prices between the best bid and offer are tinted, and a dashed line crosses the ladder at the mid, broken at
+  the price column: through its row when the mid is a price, or between two rows when it isn't. It is a single line
+  that glides to its new place, in step with the rows. The line moves once
+  the mid has stayed away for 300 ms (`MID_DWELL_MS`), or at once when the bid or offer reaches it or the ladder re-centres, so a mid that jumps
   and comes straight back doesn't look like two lines. The header adds
   the value when the panel is at least 460 px wide.
 - **Quantities beyond the depth levels**: the exchange publishes 10 levels a side, so a price with my order can drop out

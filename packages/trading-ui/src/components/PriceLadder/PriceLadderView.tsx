@@ -1099,6 +1099,8 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     const [measuredRows, setMeasuredRows] = useState<number>();
     const [rowHeight, setRowHeight] = useState(FALLBACK_ROW_HEIGHT);
     const [bodyHeight, setBodyHeight] = useState(0);
+    /** Height of the column headings, above the first row. */
+    const [bodyTop, setBodyTop] = useState(0);
     useLayoutEffect(() => {
       const body = bodyRef.current;
       if (!body) return;
@@ -1108,6 +1110,8 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         const measuredRow = row?.offsetHeight || FALLBACK_ROW_HEIGHT;
         setRowHeight(measuredRow);
         setBodyHeight(height);
+        const grid = body.parentElement?.getBoundingClientRect();
+        if (grid) setBodyTop(body.getBoundingClientRect().top - grid.top);
         if (rowCountProp === undefined && height > 0) {
           setMeasuredRows(Math.max(5, Math.floor(height / measuredRow)));
         }
@@ -1233,7 +1237,12 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       ? midMark(tickSchedule, bestBid, liveSpreadTicks)
       : undefined;
     const [settledMid, setSettledMid] = useState<MidMark>();
+    // a re-centre moves every row anyway: take the mid with it, or the line
+    // would ride away with the old price and come back
+    const [midCentre, setMidCentre] = useState(effectiveCentre);
+    if (midCentre !== effectiveCentre) setMidCentre(effectiveCentre);
     const midHolds =
+      midCentre === effectiveCentre &&
       settledMid !== undefined &&
       liveMid !== undefined &&
       midMarkInSpread(
@@ -1989,6 +1998,18 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           });
         });
 
+    // the mid line, over the tick rows (compact has the spread row instead)
+    const midSlot =
+      compact || midRowKey === undefined
+        ? -1
+        : prices.findIndex((price) => priceKey(price) === midRowKey);
+    const midTop =
+      midSlot < 0
+        ? undefined
+        : bodyTop +
+          (midSlot + (shownMid?.at === "on" ? 0.5 : 1)) * rowHeight -
+          1;
+
     const sideText = (side: Side) => (side === Side.Buy ? "Buy" : "Sell");
 
     // the queue panel follows the cursor: its column picks the side, the
@@ -2179,6 +2200,16 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
               )}
             </tbody>
           </table>
+          {midTop !== undefined && !message ? (
+            <div
+              // a new instrument starts in place
+              key={ric}
+              aria-hidden
+              className={`${classBase}-midLine`}
+              data-columns={visibleColumns.length}
+              style={{ transform: `translateY(${midTop}px)` }}
+            />
+          ) : null}
           {edge ? (
             <button
               type="button"
