@@ -52,6 +52,7 @@
 
 /* footer: how you trade, under the prices you click */
 .tradingPriceLadder-footer {
+  container-type: inline-size;
   border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
     var(--salt-separable-tertiary-borderColor);
 }
@@ -86,6 +87,7 @@
 }
 
 .tradingPriceLadder-cancelAll.saltButton {
+  flex: none;
   margin-left: auto;
 }
 
@@ -154,8 +156,18 @@
 }
 
 .tradingPriceLadder-qtyInput.saltInput {
-  flex: none;
-  width: 7em;
+  flex: 0 1 7em;
+  min-width: 7em;
+  width: auto;
+}
+
+/* narrow: tighter buttons, so a long quantity still shows in full next to
+   "Cancel all (12)" */
+@container (max-width: 440px) {
+  .tradingPriceLadder-footer .saltToggleButton.saltToggleButton,
+  .tradingPriceLadder-cancelAll.saltButton.saltButton {
+    padding-inline: var(--salt-spacing-75);
+  }
 }
 
 .tradingPriceLadder-confirm {
@@ -420,6 +432,12 @@
 
 .tradingPriceLadder-qty {
   position: relative;
+}
+
+/* "300+": out of flow, so the digits don't move when it comes and goes */
+.tradingPriceLadder-atLeast {
+  left: 100%;
+  position: absolute;
 }
 
 /* queue view: the bar split into one segment per order, front of the

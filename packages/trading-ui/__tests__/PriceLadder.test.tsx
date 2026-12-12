@@ -1,15 +1,18 @@
 import { afterAll, afterEach, describe, expect, mock, test } from "bun:test";
 import {
   OrdStatus,
+  OrdType,
   Side,
   stepTicks,
   tickScheduleOf,
+  TimeInForce,
 } from "@heswell/trading-schemas";
 import {
   createTradingTestData,
   setCurrentUser,
 } from "@heswell/trading-test-data";
 import { createTradingLocalServer } from "@heswell/trading-test-data/react";
+import { AuthenticationProvider, type User } from "@vuu-ui/core";
 import {
   act,
   cleanup,
@@ -25,12 +28,14 @@ import {
   ladderPrices,
   ladderReferencePrice,
   insideMarketOffScreen,
+  type LadderQueues,
   needsRecentre,
   priceLandmark,
   RECENTRE_DWELL_MS,
   type OwnOrder,
   type OwnOrdersAtPrice,
   ownOrdersKey,
+  MID_DWELL_MS,
   OPEN_GAP_MAX_ROWS,
   PriceLadder,
   type PriceLadderOrderEvent,
@@ -402,6 +407,90 @@ describe("PriceLadderView", () => {
     expect(container.querySelectorAll("[data-mid]")).toHaveLength(0);
   });
 
+  test("the mid line ignores a jump that comes straight back, and follows one that lasts", async () => {
+    const view = (bid: number, ask: number) => (
+      <PriceLadderView
+        ric="TEST.L"
+        tickSchedule={schedule}
+        rowCount={21}
+        bids={[{ price: bid, size: 10 }]}
+        asks={[{ price: ask, size: 10 }]}
+      />
+    );
+    const marked = () =>
+      [...container.querySelectorAll<HTMLElement>("[data-mid]")].map(
+        (row) => `${row.dataset.price} ${row.dataset.mid}`,
+      );
+    const { container, rerender } = render(view(98, 102));
+    expect(marked()).toEqual(["100 on"]);
+    // mid 100.5 and back
+    rerender(view(99, 102));
+    expect(marked()).toEqual(["100 on"]);
+    rerender(view(98, 102));
+    await act(() => new Promise((r) => setTimeout(r, MID_DWELL_MS + 50)));
+    expect(marked()).toEqual(["100 on"]);
+    // and for good
+    rerender(view(99, 102));
+    await act(() => new Promise((r) => setTimeout(r, MID_DWELL_MS + 50)));
+    expect(marked()).toEqual(["100.5 on"]);
+    // the bid trades through the line: at once
+    rerender(view(101, 102));
+    expect(marked()).toEqual(["101.5 on"]);
+  });
+
+  test("my order keeps its market quantity when its price is beyond the depth levels", () => {
+    const mine = ownOrder({
+      side: Side.Sell,
+      price: 103,
+      quantity: 300,
+      leavesQty: 300,
+    });
+    const own = (order: OwnOrder) =>
+      new Map([
+        [
+          ownOrdersKey(Side.Sell, 103),
+          { side: Side.Sell, price: 103, quantity: 300, orders: [order] },
+        ],
+      ]);
+    const view = (levels: typeof asks, order = mine, queues?: LadderQueues) => (
+      <PriceLadderView
+        tickSchedule={schedule}
+        rowCount={15}
+        bids={bids}
+        asks={levels}
+        ownOrders={own(order)}
+        queues={queues}
+      />
+    );
+    const askCell = () =>
+      rowAt(container, 103)?.querySelector("[data-col=ask]");
+    const { container, rerender } = render(
+      view([...asks, { price: 103, size: 800 }]),
+    );
+    expect(askCell()?.textContent).toBe("800");
+    // pushed out of the published levels: at least mine is there
+    rerender(view(asks));
+    expect(askCell()?.textContent).toBe("300+");
+    expect(askCell()?.getAttribute("aria-label")).toContain("300 or more");
+    // the order-by-order book knows the whole level
+    rerender(
+      view(
+        asks,
+        mine,
+        new Map([
+          [
+            ownOrdersKey(Side.Sell, 103),
+            { side: Side.Sell, price: 103, orders: [], total: 800 },
+          ],
+        ]),
+      ),
+    );
+    expect(askCell()?.textContent).toBe("800");
+    // not acknowledged yet: not in the market
+    rerender(view(asks, { ...mine, status: OrdStatus.PendingNew }));
+    expect(askCell()?.textContent).toBe("");
+  });
+
   describe("compact rows", () => {
     const sparseBids = [
       { price: 100, size: 500 },
@@ -757,16 +846,18 @@ describe("PriceLadder (local data)", () => {
     const events: PriceLadderOrderEvent[] = [];
     const errors: TradingRpcError[] = [];
     render(
-      <PriceLadder
-        ric={book.ric}
-        account="ACC-US-01"
-        rowCount={41}
-        defaultTradeMode="one-click"
-        defaultAutoCentre={false}
-        defaultQuantity={1_000_000}
-        onOrderEvent={(e) => events.push(e)}
-        onError={(e) => errors.push(e)}
-      />,
+      <AuthenticationProvider mode="local" user={{ userName: "admin" } as User}>
+        <PriceLadder
+          ric={book.ric}
+          account="ACC-US-01"
+          rowCount={41}
+          defaultTradeMode="one-click"
+          defaultAutoCentre={false}
+          defaultQuantity={1_000_000}
+          onOrderEvent={(e) => events.push(e)}
+          onError={(e) => errors.push(e)}
+        />
+      </AuthenticationProvider>,
       { wrapper: Wrapper },
     );
     await waitFor(() => {
@@ -796,9 +887,51 @@ describe("PriceLadder (local data)", () => {
       tick();
       expect(cell(resting, "ownBuy")?.textContent).toBe("100");
     });
-    // Cancel all counts my working orders
-    fireEvent.click(screen.getByRole("button", { name: "Cancel all (1)" }));
-    await waitFor(() => expect(events.at(-1)?.type).toBe("cancelAll"));
+    // someone else's order on the account, and a stop the ladder doesn't
+    // show: cancelAll cancels both, so they count
+    const other = testData.omsService.engine.createOrder(
+      {
+        account: "ACC-US-01",
+        ric: book.ric,
+        side: Side.Buy,
+        ordType: OrdType.Stop,
+        quantity: 100,
+        stopPrice: stepTicks(book.topOfBook().ask, book.schedule, 50),
+        timeInForce: TimeInForce.Day,
+      },
+      { user: "someone-else" },
+    );
+    expect(other.ok).toBe(true);
+    const button = await waitFor(() => {
+      tick();
+      return screen.getByRole("button", { name: "Cancel all (2)" });
+    });
+    const cancelled = () => events.some((e) => e.type === "cancelAll");
+
+    fireEvent.click(button);
+    const dialog = await waitFor(() => screen.getByRole("dialog"));
+    expect(dialog.textContent).toContain(
+      `all 2 working orders in ${book.ric} on account ACC-US-01`,
+    );
+    expect(dialog.textContent).toContain("1 was placed by someone else.");
+    expect(dialog.textContent).not.toContain("every instrument");
+    fireEvent.click(screen.getByRole("button", { name: "Keep orders" }));
+    await waitFor(() =>
+      expect(screen.queryAllByRole("dialog")).toHaveLength(0),
+    );
+    expect(cancelled()).toBe(false);
+
+    fireEvent.click(button);
+    fireEvent.click(
+      await waitFor(() =>
+        screen.getByRole("button", { name: "Cancel 2 orders" }),
+      ),
+    );
+    await waitFor(() => expect(cancelled()).toBe(true));
+    const event = events.find((e) => e.type === "cancelAll");
+    expect(event?.type === "cancelAll" && event.response.orderIds).toHaveLength(
+      2,
+    );
   });
 
   test("is view-only without an account", async () => {

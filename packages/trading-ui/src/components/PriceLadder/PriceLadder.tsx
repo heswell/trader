@@ -42,6 +42,8 @@ import {
   isInactivePhase,
   tradingPhaseText,
 } from "../../utils/marketData";
+import { CancelAllPrompt } from "../OrderBlotter/CancelAllPrompt";
+import { useWorkingOrderSummary } from "../OrderBlotter/useWorkingOrderSummary";
 import { PanelLinkGroupSelector } from "../LinkGroupSelector";
 import {
   type LadderTradeIntent,
@@ -80,6 +82,7 @@ export interface PriceLadderProps
       PriceLadderViewProps,
       | "asks"
       | "bids"
+      | "cancelAllCount"
       | "last"
       | "lotSize"
       | "onAmendOrders"
@@ -190,7 +193,7 @@ const toRpcError = (err: unknown, rpcName: RpcName) =>
  * `ric`), plus the user's working orders from the OMS. Click-to-trade sends
  * `createOrder` (LIMIT, own clOrdId); dragging own orders sends
  * `amendOrder`; Delete / double-click sends `cancelOrder`; Cancel all sends
- * `cancelAll`. Results are reported through `onOrderEvent` / `onError`.
+ * `cancelAll` once confirmed. Results are reported through `onOrderEvent` / `onError`.
  */
 export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
   function PriceLadder(
@@ -235,6 +238,17 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
       levels: Math.max(1, Math.min(levels, 10)),
     });
     const own = useOwnWorkingOrders(ric, { account });
+    // what cancelAll would cancel: more than the orders resting in the ladder
+    const cancellable = useWorkingOrderSummary({
+      account,
+      enabled: !!ric,
+      ric,
+    });
+    // the instrument and account the open Cancel all prompt is about
+    const [confirmingCancelAll, setConfirmingCancelAll] = useState<{
+      ric: string;
+      account?: string;
+    }>();
     const [savedShowQueue, saveShowQueue] = useComponentSetting(
       "ladderQueue",
       defaultShowQueue,
@@ -463,6 +477,19 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
       }
     }, [ric, account, dataSource, fail, connectionState]);
 
+    const askCancelAll = useCallback(() => {
+      if (ric) setConfirmingCancelAll({ ric, account });
+    }, [ric, account]);
+    const keepOrders = useCallback(() => setConfirmingCancelAll(undefined), []);
+    // never confirm for an instrument the prompt didn't name
+    if (
+      confirmingCancelAll &&
+      (confirmingCancelAll.ric !== ric ||
+        confirmingCancelAll.account !== account)
+    ) {
+      setConfirmingCancelAll(undefined);
+    }
+
     // a stable element, so the memoized ladder toolbar skips tick renders
     const toolbarStart = useMemo(
       () =>
@@ -488,42 +515,58 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
           : undefined;
 
     return (
-      <PriceLadderView
-        {...props}
-        {...staleProps}
-        className={cx(props.className, staleProps.className)}
-        data-connection-state={connectionState}
-        asks={asks}
-        bids={bids}
-        compact={compactProp ?? savedCompact}
-        onCompactChange={handleCompactChange}
-        data-phase={phase}
-        disabledReason={disabledReason}
-        last={instrument?.last || undefined}
-        lotSize={instrument?.lotSize || 1}
-        onAmendOrders={handleAmendOrders}
-        onCancelAll={handleCancelAll}
-        onCancelOrders={handleCancelOrders}
-        onTrade={handleTrade}
-        onQueuePanelChange={handleQueuePanelChange}
-        onShowQueueChange={handleShowQueueChange}
-        ownOrders={own.byPrice}
-        queues={enableQueue ? queue.queues : undefined}
-        queueUnavailableReason={queueUnavailableReason}
-        showQueue={showQueue}
-        priceFormat={priceFormat}
-        ref={ref}
-        referencePrice={instrument?.close || instrument?.refPrice || undefined}
-        data-link-group={linkGroup}
-        ric={ric}
-        showVolume={showVolume}
-        status={status?.text}
-        statusKind={status?.kind}
-        tickSchedule={tickSchedule}
-        toolbarStart={toolbarStart}
-        tradedVolume={tradedVolume}
-        tradingEnabled={canTrade}
-      />
+      <>
+        <PriceLadderView
+          {...props}
+          {...staleProps}
+          className={cx(props.className, staleProps.className)}
+          data-connection-state={connectionState}
+          asks={asks}
+          bids={bids}
+          compact={compactProp ?? savedCompact}
+          onCompactChange={handleCompactChange}
+          data-phase={phase}
+          disabledReason={disabledReason}
+          last={instrument?.last || undefined}
+          lotSize={instrument?.lotSize || 1}
+          onAmendOrders={handleAmendOrders}
+          cancelAllCount={cancellable.count}
+          onCancelAll={askCancelAll}
+          onCancelOrders={handleCancelOrders}
+          onTrade={handleTrade}
+          onQueuePanelChange={handleQueuePanelChange}
+          onShowQueueChange={handleShowQueueChange}
+          ownOrders={own.byPrice}
+          queues={enableQueue ? queue.queues : undefined}
+          queueUnavailableReason={queueUnavailableReason}
+          showQueue={showQueue}
+          priceFormat={priceFormat}
+          ref={ref}
+          referencePrice={
+            instrument?.close || instrument?.refPrice || undefined
+          }
+          data-link-group={linkGroup}
+          ric={ric}
+          showVolume={showVolume}
+          status={status?.text}
+          statusKind={status?.kind}
+          tickSchedule={tickSchedule}
+          toolbarStart={toolbarStart}
+          tradedVolume={tradedVolume}
+          tradingEnabled={canTrade}
+        />
+        {confirmingCancelAll ? (
+          <CancelAllPrompt
+            {...confirmingCancelAll}
+            onCancel={keepOrders}
+            onConfirm={() => {
+              keepOrders();
+              void handleCancelAll();
+            }}
+            summary={cancellable}
+          />
+        ) : null}
+      </>
     );
   },
 );

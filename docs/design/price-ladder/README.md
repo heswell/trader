@@ -90,7 +90,8 @@ spread is one tick.
 - **C · Pointer**: a small ◀ opposite the ▶ last trade. Quiet, but easy to confuse with it.
 - **D · Bracket**: joins the bid to the offer inside the price column, with a notch at the mid. The most to decode.
 
-Status: B chosen 2026-12-12, with A's full-width line, and built.
+Status: B chosen 2026-12-12, with A's full-width line, and built. The line waits 300 ms for a move to last: on a wide
+AAPL.OQ spread the mid jumped about 10 times a second, which read as two lines.
 
 ## Boards
 

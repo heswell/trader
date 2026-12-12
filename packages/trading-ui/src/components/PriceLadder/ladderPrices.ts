@@ -68,6 +68,43 @@ export const RECENTRE_BAND_TICKS = 2;
  */
 export const RECENTRE_DWELL_MS = 750;
 
+/** Where the mid line is drawn: through a price, or under it. */
+export interface MidMark {
+  price: number;
+  at: "on" | "below";
+}
+
+/**
+ * How long the mid must stay away from its line before the line moves. On a
+ * wide spread the mid can jump a few ticks and back many times a second,
+ * which looks like two lines.
+ */
+export const MID_DWELL_MS = 300;
+
+/** The exact place of the mid, or undefined without a spread. */
+export const midMark = (
+  schedule: TickSchedule,
+  bestBid: number | undefined,
+  spreadTicks: number,
+): MidMark | undefined =>
+  bestBid === undefined || !(spreadTicks > 0)
+    ? undefined
+    : {
+        price: stepTicks(bestBid, schedule, Math.ceil(spreadTicks / 2)),
+        at: spreadTicks % 2 === 0 ? "on" : "below",
+      };
+
+/** True while the line is between the best bid and offer, off their sizes. */
+export const midMarkInSpread = (
+  { price, at }: MidMark,
+  schedule: TickSchedule,
+  bestBid: number,
+  bestAsk: number,
+) =>
+  at === "on"
+    ? price > bestBid && price < bestAsk
+    : price <= bestAsk && stepTicks(price, schedule, -1) >= bestBid;
+
 /**
  * True when `reference` is more than `bandTicks` rows from the centre row,
  * i.e. following should move the ladder (and put mid back on the centre row).

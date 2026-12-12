@@ -3,6 +3,7 @@
 // biome-ignore-all lint/a11y/useSemanticElements: table role=grid is the APG data grid pattern
 // biome-ignore-all lint/a11y/noNoninteractiveElementToInteractiveRole: table role=grid is the APG data grid pattern
 import {
+  OrdStatus,
   roundToLot,
   Side,
   stepTicks,
@@ -64,6 +65,10 @@ import {
   insideMarketOffScreen,
   ladderPrices,
   ladderReferencePrice,
+  MID_DWELL_MS,
+  type MidMark,
+  midMark,
+  midMarkInSpread,
   needsRecentre,
   priceLandmark,
   RECENTRE_DWELL_MS,
@@ -148,6 +153,11 @@ export interface PriceLadderViewProps
   /** Cancel every own order for the instrument. Hidden when omitted. */
   onCancelAll?: () => void;
   /**
+   * Orders Cancel all would cancel, shown on the button. Default: the own
+   * orders in the ladder, which leaves out e.g. stops that haven't triggered.
+   */
+  cancelAllCount?: number;
+  /**
    * Order-by-order queues, keyed by `ownOrdersKey(side, price)`. Without
    * it the Queue toggle and the Q panel are hidden.
    */
@@ -205,6 +215,9 @@ interface LadderRowProps {
   priceText: string;
   bidQty: number;
   askQty: number;
+  /** The quantity is my orders' only: the book data doesn't reach here. */
+  bidAtLeast?: boolean;
+  askAtLeast?: boolean;
   ownBuyQty: number;
   ownBuyCount: number;
   ownSellQty: number;
@@ -316,6 +329,28 @@ export const compactQuantity = (qty: number) => {
   return `${m < 10 ? Number(m.toFixed(1)) : Math.round(m)}M`;
 };
 
+const AT_LEAST_TEXT =
+  "my orders only: this price is beyond the levels the market data covers";
+
+const isResting = (o: OwnOrder) => o.status !== OrdStatus.PendingNew;
+
+/**
+ * Market quantity at a price. Depth covers only the best levels, so a price
+ * with my order can drop out of it while the order still rests: use the
+ * order-by-order book if there is one, else my own quantity as a minimum.
+ */
+const marketQuantity = (
+  depth: number | undefined,
+  queue: LadderQueue | undefined,
+  own: OwnOrdersAtPrice | undefined,
+): { qty: number; atLeast?: boolean } => {
+  if (depth !== undefined) return { qty: depth };
+  if (queue) return { qty: queue.total };
+  let qty = 0;
+  for (const o of own?.orders ?? []) if (isResting(o)) qty += o.leavesQty;
+  return qty > 0 ? { qty, atLeast: true } : { qty: 0 };
+};
+
 const orderCount = (n: number) => `${n} order${n === 1 ? "" : "s"}`;
 
 const ordinal = (n: number) => {
@@ -381,6 +416,8 @@ const LadderRow = memo(function LadderRow({
   priceText,
   bidQty,
   askQty,
+  bidAtLeast,
+  askAtLeast,
   ownBuyQty,
   ownBuyCount,
   ownSellQty,
@@ -496,13 +533,23 @@ const LadderRow = memo(function LadderRow({
         "bid",
         <>
           {bar(bidQty, bidQueue)}
-          <span className={`${classBase}-qty`}>{qtyText(bidQty)}</span>
+          <span
+            className={`${classBase}-qty`}
+            title={bidAtLeast ? AT_LEAST_TEXT : undefined}
+          >
+            {qtyText(bidQty)}
+            {bidAtLeast ? (
+              <span className={`${classBase}-atLeast`}>+</span>
+            ) : null}
+          </span>
         </>,
         {
           "data-side": Side.Buy,
           "aria-label": bidQueue
             ? `bid ${qtyText(bidQty)}${queueLabel(bidQueue)}`
-            : undefined,
+            : bidAtLeast
+              ? `bid ${qtyText(bidQty)} or more, ${AT_LEAST_TEXT}`
+              : undefined,
         },
       )}
       {cell("price", priceText, {
@@ -512,13 +559,23 @@ const LadderRow = memo(function LadderRow({
         "ask",
         <>
           {bar(askQty, askQueue)}
-          <span className={`${classBase}-qty`}>{qtyText(askQty)}</span>
+          <span
+            className={`${classBase}-qty`}
+            title={askAtLeast ? AT_LEAST_TEXT : undefined}
+          >
+            {qtyText(askQty)}
+            {askAtLeast ? (
+              <span className={`${classBase}-atLeast`}>+</span>
+            ) : null}
+          </span>
         </>,
         {
           "data-side": Side.Sell,
           "aria-label": askQueue
             ? `ask ${qtyText(askQty)}${queueLabel(askQueue)}`
-            : undefined,
+            : askAtLeast
+              ? `ask ${qtyText(askQty)} or more, ${AT_LEAST_TEXT}`
+              : undefined,
         },
       )}
       {cell(
@@ -861,6 +918,9 @@ const midPriceText = (
   });
 };
 
+const sameMid = (a: MidMark | undefined, b: MidMark | undefined) =>
+  a?.price === b?.price && a?.at === b?.at;
+
 /** Compact: the gap shown as every tick, and what closes it again. */
 interface OpenGap {
   high: number;
@@ -953,6 +1013,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       onAmendOrders,
       onAutoCentreChange,
       onCancelAll,
+      cancelAllCount,
       onCancelOrders,
       onQuantityChange,
       onTrade,
@@ -1166,14 +1227,35 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         : undefined;
     // The row that draws the mid line: through the row when the mid is a
     // price, else along the edge with the row below. The compact spread row
-    // shows it instead when there is one.
-    const midRowKey =
-      tickSchedule && bestBid !== undefined && liveSpreadTicks > 0
-        ? priceKey(
-            stepTicks(bestBid, tickSchedule, Math.ceil(liveSpreadTicks / 2)),
-          )
-        : undefined;
-    const midMark = liveSpreadTicks % 2 === 0 ? "on" : "below";
+    // shows it instead when there is one. The line waits for the mid to stay
+    // moved (MID_DWELL_MS), unless the market has moved past it.
+    const liveMid = tickSchedule
+      ? midMark(tickSchedule, bestBid, liveSpreadTicks)
+      : undefined;
+    const [settledMid, setSettledMid] = useState<MidMark>();
+    const midHolds =
+      settledMid !== undefined &&
+      liveMid !== undefined &&
+      midMarkInSpread(
+        settledMid,
+        tickSchedule as TickSchedule,
+        bestBid as number,
+        bestAsk as number,
+      );
+    const shownMid = midHolds ? settledMid : liveMid;
+    if (!midHolds && !sameMid(settledMid, liveMid)) setSettledMid(liveMid);
+    const midMoved = !sameMid(shownMid, liveMid);
+    const liveMidRef = useRef(liveMid);
+    liveMidRef.current = liveMid;
+    useEffect(() => {
+      if (!midMoved) return;
+      const timer = setTimeout(
+        () => setSettledMid(liveMidRef.current),
+        MID_DWELL_MS,
+      );
+      return () => clearTimeout(timer);
+    }, [midMoved]);
+    const midRowKey = shownMid && priceKey(shownMid.price);
     const workingOrderCount = useMemo(() => {
       let n = 0;
       if (ownOrders)
@@ -1393,8 +1475,18 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       if (index < 0) return;
       const shift = index - (SCROLL_BUFFER_ROWS + centreIndex(rowCount));
       if (shift === 0 || Math.abs(shift) > SCROLL_BUFFER_ROWS) return;
+      // still sliding: carry on from where the rows are, or they would jump
+      const matrix = getComputedStyle(body.children[0]).transform;
+      const sliding = Number(
+        matrix.match(/^matrix\((?:[^,]+,){5}([^)]+)/)?.[1],
+      );
+      const limit = SCROLL_BUFFER_ROWS * rowHeight;
+      const start = Math.max(
+        -limit,
+        Math.min(limit, (sliding || 0) - shift * rowHeight),
+      );
       const keyframes = [
-        { transform: `translateY(${-shift * rowHeight}px)` },
+        { transform: `translateY(${start}px)` },
         { transform: "translateY(0)" },
       ];
       for (const row of body.children) {
@@ -1803,6 +1895,10 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       const key = priceKey(price);
       const ownBuy = ownOrders?.get(ownOrdersKey(Side.Buy, price));
       const ownSell = ownOrders?.get(ownOrdersKey(Side.Sell, price));
+      const bidQueue = queues?.get(ownOrdersKey(Side.Buy, price));
+      const askQueue = queues?.get(ownOrdersKey(Side.Sell, price));
+      const bid = marketQuantity(bidMap.get(key), bidQueue, ownBuy);
+      const ask = marketQuantity(askMap.get(key), askQueue, ownSell);
       const cursorCol = !buffer && cursorKey === key ? (cursor?.col ?? -1) : -1;
       if (cursorCol >= 0) {
         activeDescendant = cellId(gridId, slot, COLUMNS[cursorCol]);
@@ -1816,8 +1912,10 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           slot={slot}
           price={price}
           priceText={price > 0 ? fmt(price) : ""}
-          bidQty={bidMap.get(key) ?? 0}
-          askQty={askMap.get(key) ?? 0}
+          bidQty={bid.qty}
+          askQty={ask.qty}
+          bidAtLeast={bid.atLeast}
+          askAtLeast={ask.atLeast}
           ownBuyQty={ownBuy?.quantity ?? 0}
           ownBuyCount={ownBuy?.orders.length ?? 0}
           ownSellQty={ownSell?.quantity ?? 0}
@@ -1837,16 +1935,12 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
             price > bestBid &&
             price < bestAsk
           }
-          mid={key === midRowKey && !spreadRowShown ? midMark : undefined}
+          mid={key === midRowKey && !spreadRowShown ? shownMid?.at : undefined}
           cursorCol={cursorCol}
           dropTarget={key === dropKey && key !== movingKey}
           moving={key === movingKey}
-          bidQueue={
-            showQueue ? queues?.get(ownOrdersKey(Side.Buy, price)) : undefined
-          }
-          askQueue={
-            showQueue ? queues?.get(ownOrdersKey(Side.Sell, price)) : undefined
-          }
+          bidQueue={showQueue ? bidQueue : undefined}
+          askQueue={showQueue ? askQueue : undefined}
         />
       );
     };
@@ -2125,7 +2219,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           quantityText={quantityText}
           setTradeMode={setTradeMode}
           tradeMode={tradeMode}
-          workingOrderCount={workingOrderCount}
+          workingOrderCount={cancelAllCount ?? workingOrderCount}
         />
         <div
           id={helpId}
