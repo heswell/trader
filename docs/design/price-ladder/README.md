@@ -28,7 +28,7 @@ Following / Paused status chip (a `ToggleButton`), which read as a button you ha
 | Band | Re-centre when mid is more than 2 ticks from the centre row, then put mid back on the centre row. |
 | Under the pointer | No re-centre while the pointer is over the price rows or a confirm is open; catch up when it leaves. |
 | Follow off | Any scroll turns the switch off. Kept until the switch, Centre or `L`; a new instrument follows again. |
-| Centre | Primary button when Follow is off: jumps to mid and turns Follow back on. |
+| Centre | Jumps to mid and turns Follow back on. One style always (outlined): an action, not a state. |
 | Off-screen market | Edge strip at the top or bottom with the best bid and offer; clicking it does what Centre does. |
 | Queue | Icon toggle beside Cancel all, with the view options. One toolbar row, no wrapping. |
 
@@ -45,7 +45,7 @@ second and the shaded last price made the whole ladder look like it was moving:
 
 The boards show these; the "before #170" column keeps the old styling.
 
-## Proposed: compact rows
+## Compact rows
 
 For sparse or wide books (AAPL.OQ in the simulator: 1-cent ticks, a 15-tick spread), most tick rows are empty.
 A Compact view option, beside Queue and saved with the layout, shows only prices with resting size or my orders.
@@ -57,7 +57,40 @@ A Compact view option, beside Queue and saved with the layout, shows only prices
   B / S on a closed gap does nothing and says so.
 - Open questions: switch on automatically for sparse books (proposed: no); traded volume only on level rows.
 
-Status: proposed, not built.
+Status: built 2026-12-12. Added while building: rows hold still under the pointer, and the gap says how many new
+levels it is holding back.
+
+## Toolbar: each control where it belongs
+
+Seven unrelated controls shared two cramped rows. Split by purpose:
+
+- **Header**: where you are in the book and how to get back. Instrument and spread, the Follow switch, Centre, and ⋯.
+- **Footer**: how you trade. Confirm / 1-click, Qty, Cancel all (solid red as in the order blotter, with the count
+  of working orders).
+- **⋯ view menu**: Queue (`Q`), Compact rows, Keyboard help; saved with the layout.
+
+Salt components in the Vuu theme as built. An earlier pass (one shared style for every control in the same two rows)
+was rejected: the problem was too many unrelated controls together, not their styling.
+
+Status: approved 2026-12-10, built after #172 (`LadderHeader`, `LadderFooter`). Compact rows joined the ⋯ menu
+2026-12-12. Queue has no key in the menu: `Q` opens the queue panel, not the view.
+
+## Showing the mid: spread band and line
+
+Nothing marked the mid, though it is what the ladder centres on. It falls on a price when the spread is an even
+number of ticks and between two prices when it is odd, so a mark sits at its exact height. The value
+joins the spread in the header when the panel is at least 460 px wide: a label beside the mark covers sizes when the
+spread is one tick.
+
+- **A · Line**: a thin line across the ladder, broken at the price column. It covers nothing, since the
+  mid is always on an empty price or on the edge between two rows.
+- **B · Spread band** (chosen): tint the prices between bid and offer, with a dashed line at the mid across the whole
+  ladder as in A (first drawn only in the price column). The line breaks at the price when the mid is on one. In compact
+  rows the spread row carries the tint and the line.
+- **C · Pointer**: a small ◀ opposite the ▶ last trade. Quiet, but easy to confuse with it.
+- **D · Bracket**: joins the bid to the offer inside the price column, with a notch at the mid. The most to decode.
+
+Status: B chosen 2026-12-12, with A's full-width line, and built.
 
 ## Boards
 
@@ -69,3 +102,6 @@ Status: proposed, not built.
   the largest level merged, my place shown as `#3·900`); and `Q`, the panel of orders at the cursor price.
 - `Compact.dc.html` (1720×1180): every tick versus compact on the same AAPL-like book, and a gap opened to
   every tick for trading at a price that isn't shown.
+- `Toolbar.dc.html` (1900×880): the toolbar as built (#172); header / footer split, following and Follow off; the ⋯
+  view menu.
+- `Mid.dc.html` (1760×1240): four ways to show the mid, each with a 2-tick, a 1-tick and a 9-tick spread.

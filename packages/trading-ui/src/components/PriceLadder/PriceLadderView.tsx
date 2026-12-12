@@ -11,6 +11,10 @@ import {
 import {
   Button,
   Input,
+  Menu,
+  MenuItem,
+  MenuPanel,
+  MenuTrigger,
   Switch,
   ToggleButton,
   ToggleButtonGroup,
@@ -55,12 +59,15 @@ import {
 } from "../../utils/formatting";
 import {
   centreIndex,
+  type CompactLadderRow,
+  compactLadderRows,
   insideMarketOffScreen,
   ladderPrices,
   ladderReferencePrice,
   needsRecentre,
   priceLandmark,
   RECENTRE_DWELL_MS,
+  ticksBetween,
 } from "./ladderPrices";
 import priceLadderCss from "./PriceLadder.css";
 
@@ -151,6 +158,14 @@ export interface PriceLadderViewProps
   showQueue?: boolean;
   defaultShowQueue?: boolean;
   onShowQueueChange?: (showQueue: boolean) => void;
+  /**
+   * Compact: rows only for prices with orders (mine included), with the empty
+   * prices between them folded into gap rows. Controlled, with
+   * `onCompactChange`.
+   */
+  compact?: boolean;
+  defaultCompact?: boolean;
+  onCompactChange?: (compact: boolean) => void;
   /** The Q panel opened or closed. */
   onQueuePanelChange?: (open: boolean) => void;
 }
@@ -212,7 +227,78 @@ interface LadderRowProps {
   askQueue?: LadderQueue;
   /** Off-screen row, shown only while the ladder slides. */
   buffer?: boolean;
+  /** Compact: an empty price of an open gap. */
+  open?: boolean;
+  /** The mid is at this price, or between it and the price below. */
+  mid?: "on" | "below";
 }
+
+interface GapRowProps {
+  id: string;
+  index: number;
+  kind: "gap" | "spread";
+  high: number;
+  low: number;
+  ticks: number;
+  /** Mid, on the spread row. */
+  midText?: string;
+  /** The last trade, when it was at a price this row hides. */
+  lastText?: string;
+  /** Levels that appeared in here while the rows were held still. */
+  newLevels: number;
+  cursor: boolean;
+}
+
+const tickCount = (n: number) => `${n} tick${n === 1 ? "" : "s"}`;
+
+/** Compact: the prices left out between two levels, or the spread. */
+const GapRow = memo(function GapRow({
+  id,
+  index,
+  kind,
+  high,
+  low,
+  ticks,
+  midText,
+  lastText,
+  newLevels,
+  cursor,
+}: GapRowProps) {
+  const canOpen = ticks > 1;
+  const text =
+    kind === "spread"
+      ? `spread ${tickCount(ticks)}${midText ? ` · mid ${midText}` : ""}`
+      : tickCount(ticks - 1);
+  return (
+    <tr
+      aria-rowindex={index + 2}
+      className={`${classBase}-gap`}
+      data-kind={kind}
+      data-high={high}
+      data-low={low}
+      data-can-open={canOpen || undefined}
+      data-cursor-row={cursor || undefined}
+    >
+      <td
+        id={id}
+        colSpan={COLUMNS.length}
+        title={canOpen ? "Show every price here" : undefined}
+      >
+        {lastText !== undefined ? (
+          <span className={`${classBase}-gapLast`}>
+            <span aria-hidden>▶</span> <span>{lastText}</span>
+          </span>
+        ) : null}
+        <span className={`${classBase}-gapText`}>
+          {text}
+          {newLevels > 0
+            ? ` · +${newLevels} level${newLevels === 1 ? "" : "s"}`
+            : ""}
+        </span>
+      </td>
+    </tr>
+  );
+});
 
 const cellId = (gridId: string, slot: number, col: PriceLadderColumn) =>
   `${gridId}-${slot}-${col}`;
@@ -313,6 +399,8 @@ const LadderRow = memo(function LadderRow({
   bidQueue,
   askQueue,
   buffer,
+  open,
+  mid,
 }: LadderRowProps) {
   const cell = (
     col: PriceLadderColumn,
@@ -385,6 +473,8 @@ const LadderRow = memo(function LadderRow({
       data-ltp={ltp || undefined}
       data-spread={inSpread || undefined}
       data-landmark={landmark}
+      data-open={open || undefined}
+      data-mid={mid}
       data-drop-target={dropTarget || undefined}
       data-moving={moving || undefined}
       data-cursor-row={cursorCol >= 0 || undefined}
@@ -455,35 +545,44 @@ const toMap = (levels: readonly LadderLevel[] | undefined) => {
   return map;
 };
 
-interface LadderToolbarProps {
+interface LadderHeaderProps {
   start: ReactNode;
   ric: string | undefined;
-  quantityText: string;
-  invalidQuantity: boolean;
-  onQuantityText: (e: ChangeEvent<HTMLInputElement>) => void;
-  tradeMode: PriceLadderTradeMode;
-  setTradeMode: (mode: PriceLadderTradeMode) => void;
+  /** Best ask − best bid, formatted; omitted without both sides. */
+  spreadText: string | undefined;
+  /** Mid, formatted; omitted without both sides. */
+  midText: string | undefined;
   /** Following the market (auto-centre). */
   autoCentre: boolean;
   setAutoCentre: (autoCentre: boolean) => void;
   /** Jump to mid and follow the market again. */
   recentre: () => void;
-  onCancelAll?: () => void;
-  cancelAllDisabled: boolean;
-  /** Show the Queue toggle. */
+  /** Offer the Queue view in the view menu. */
   queueAvailable: boolean;
   showQueue: boolean;
   setShowQueue: (showQueue: boolean) => void;
+  compact: boolean;
+  setCompact: (compact: boolean) => void;
+  showHelp: boolean;
+  setShowHelp: (showHelp: boolean) => void;
 }
 
-const QueueIcon = () => (
+interface LadderFooterProps {
+  tradeMode: PriceLadderTradeMode;
+  setTradeMode: (mode: PriceLadderTradeMode) => void;
+  quantityText: string;
+  invalidQuantity: boolean;
+  onQuantityText: (e: ChangeEvent<HTMLInputElement>) => void;
+  onCancelAll?: () => void;
+  /** My working orders on this instrument. */
+  workingOrderCount: number;
+}
+
+const MoreIcon = () => (
   <svg aria-hidden="true" viewBox="0 0 12 12" width="12" height="12">
-    <path
-      d="M1 2.5h10M1 6h10M1 9.5h10"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      fill="none"
-    />
+    <circle cx="2" cy="6" r="1.2" fill="currentColor" />
+    <circle cx="6" cy="6" r="1.2" fill="currentColor" />
+    <circle cx="10" cy="6" r="1.2" fill="currentColor" />
   </svg>
 );
 
@@ -507,112 +606,167 @@ const CentreIcon = () => (
 );
 
 /**
- * Memoized: the ladder re-renders on every depth / price tick, the toolbar's
- * Salt components only when its own props change. Two rows that never wrap:
- * instrument, quantity, view options and Cancel all; then trade mode and the
- * centring controls (follow status, Centre).
+ * Memoized: the ladder re-renders on every depth / price tick, the header's
+ * Salt components only when its own props change. Where you are in the book:
+ * instrument and spread, Follow and Centre, and the view menu (Queue,
+ * Compact rows, keyboard help).
  */
-const LadderToolbar = memo(function LadderToolbar({
+const LadderHeader = memo(function LadderHeader({
   autoCentre,
-  cancelAllDisabled,
-  invalidQuantity,
-  onCancelAll,
-  onQuantityText,
-  quantityText,
+  compact,
+  midText,
   queueAvailable,
   recentre,
   ric,
   setAutoCentre,
+  setCompact,
+  setShowHelp,
   setShowQueue,
-  setTradeMode,
+  showHelp,
   showQueue,
+  spreadText,
   start,
-  tradeMode,
-}: LadderToolbarProps) {
+}: LadderHeaderProps) {
   return (
     <div className={`${classBase}-toolbar`}>
-      <div className={`${classBase}-toolbarRow`}>
-        {start}
-        <span className={`${classBase}-ric`}>{ric ?? ""}</span>
-        <span className={`${classBase}-qtyLabel`}>
-          <span aria-hidden>Qty</span>
-          <Input
-            className={`${classBase}-qtyInput`}
-            inputProps={{
-              "aria-label": "Order quantity",
-              inputMode: "numeric",
-              "aria-invalid": invalidQuantity || undefined,
-            }}
-            value={quantityText}
-            onChange={onQuantityText}
-            validationStatus={invalidQuantity ? "error" : undefined}
-          />
-        </span>
-        <span className={`${classBase}-toolbarEnd`}>
-          {queueAvailable ? (
-            <Tooltip content="Show the order queue at each price (Q opens the queue panel)">
-              <ToggleButton
-                aria-label="Queue"
-                className={`${classBase}-queueToggle`}
-                selected={showQueue}
-                value="queue"
-                onChange={() => setShowQueue(!showQueue)}
-              >
-                <QueueIcon />
-              </ToggleButton>
-            </Tooltip>
-          ) : null}
-          {onCancelAll ? (
-            <Button
-              appearance="bordered"
-              className={`${classBase}-endButton`}
-              sentiment="negative"
-              onClick={onCancelAll}
-              disabled={cancelAllDisabled}
-            >
-              Cancel all
-            </Button>
-          ) : null}
-        </span>
-      </div>
-      <div className={`${classBase}-toolbarRow`}>
-        <ToggleButtonGroup
-          aria-label="Trade mode"
-          value={tradeMode}
-          onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
-            setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
+      {start}
+      <span className={`${classBase}-ric`}>{ric ?? ""}</span>
+      {spreadText !== undefined ? (
+        <span className={`${classBase}-spread`}>spread {spreadText}</span>
+      ) : null}
+      {midText !== undefined ? (
+        <span className={`${classBase}-mid`}>mid {midText}</span>
+      ) : null}
+      <span className={`${classBase}-toolbarEnd`}>
+        <Tooltip
+          content={
+            autoCentre
+              ? "Following the market. Scrolling, or L, turns it off"
+              : "Not following. Turn on (L) to follow the market"
           }
         >
-          <ToggleButton value="confirm">Confirm</ToggleButton>
-          <ToggleButton value="one-click">1-click</ToggleButton>
-        </ToggleButtonGroup>
-        <span className={`${classBase}-toolbarEnd`}>
-          <Tooltip
-            content={
-              autoCentre
-                ? "Following the market. Scrolling, or L, turns it off"
-                : "Not following. Turn on (L) to follow the market"
-            }
-          >
-            <Switch
-              className={`${classBase}-follow`}
-              checked={autoCentre}
-              label="Follow"
-              onChange={(e) => setAutoCentre(e.target.checked)}
-            />
-          </Tooltip>
-          <Button
-            appearance={autoCentre ? "bordered" : "solid"}
-            className={`${classBase}-endButton`}
-            sentiment="accented"
-            onClick={recentre}
-            aria-label="Centre (C)"
-          >
-            <CentreIcon />
-            Centre
-          </Button>
-        </span>
-      </div>
+          <Switch
+            className={`${classBase}-follow`}
+            checked={autoCentre}
+            label="Follow"
+            onChange={(e) => setAutoCentre(e.target.checked)}
+          />
+        </Tooltip>
+        <Button
+          appearance="bordered"
+          className={`${classBase}-centre`}
+          sentiment="accented"
+          onClick={recentre}
+          aria-label="Centre (C)"
+        >
+          <CentreIcon />
+          Centre
+        </Button>
+        <Menu>
+          <MenuTrigger>
+            <Button
+              appearance="transparent"
+              aria-label="View options"
+              className={`${classBase}-more`}
+            >
+              <MoreIcon />
+            </Button>
+          </MenuTrigger>
+          <MenuPanel>
+            {queueAvailable ? (
+              <MenuItem
+                role="menuitemcheckbox"
+                aria-checked={showQueue}
+                className={`${classBase}-menuCheck`}
+                onClick={() => setShowQueue(!showQueue)}
+              >
+                <span className={`${classBase}-check`} aria-hidden>
+                  {showQueue ? "✓" : ""}
+                </span>
+                Queue
+              </MenuItem>
+            ) : null}
+            <MenuItem
+              role="menuitemcheckbox"
+              aria-checked={compact}
+              className={`${classBase}-menuCheck`}
+              onClick={() => setCompact(!compact)}
+            >
+              <span className={`${classBase}-check`} aria-hidden>
+                {compact ? "✓" : ""}
+              </span>
+              Compact rows
+            </MenuItem>
+            <MenuItem
+              role="menuitemcheckbox"
+              aria-checked={showHelp}
+              className={`${classBase}-menuCheck`}
+              onClick={() => setShowHelp(!showHelp)}
+            >
+              <span className={`${classBase}-check`} aria-hidden>
+                {showHelp ? "✓" : ""}
+              </span>
+              Keyboard help
+              <kbd className={`${classBase}-menuKey`}>?</kbd>
+            </MenuItem>
+          </MenuPanel>
+        </Menu>
+      </span>
+    </div>
+  );
+});
+
+/**
+ * How you trade: trade mode, quantity, and Cancel all with the number of my
+ * working orders. Memoized like the header.
+ */
+const LadderFooter = memo(function LadderFooter({
+  invalidQuantity,
+  onCancelAll,
+  onQuantityText,
+  quantityText,
+  setTradeMode,
+  tradeMode,
+  workingOrderCount,
+}: LadderFooterProps) {
+  return (
+    <div className={`${classBase}-footer`}>
+      <ToggleButtonGroup
+        aria-label="Trade mode"
+        value={tradeMode}
+        onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
+          setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
+        }
+      >
+        <ToggleButton value="confirm">Confirm</ToggleButton>
+        <ToggleButton value="one-click">1-click</ToggleButton>
+      </ToggleButtonGroup>
+      <Input
+        bordered
+        className={`${classBase}-qtyInput`}
+        startAdornment={<span aria-hidden>Qty</span>}
+        inputProps={{
+          "aria-label": "Order quantity",
+          inputMode: "numeric",
+          "aria-invalid": invalidQuantity || undefined,
+        }}
+        value={quantityText}
+        onChange={onQuantityText}
+        validationStatus={invalidQuantity ? "error" : undefined}
+      />
+      {onCancelAll ? (
+        <Button
+          appearance="solid"
+          className={`${classBase}-cancelAll`}
+          sentiment="negative"
+          onClick={onCancelAll}
+          disabled={workingOrderCount === 0}
+        >
+          {workingOrderCount > 0
+            ? `Cancel all (${workingOrderCount})`
+            : "Cancel all"}
+        </Button>
+      ) : null}
     </div>
   );
 });
@@ -693,6 +847,50 @@ const QueuePanel = ({ side, priceText, queue, now }: QueuePanelProps) => {
   );
 };
 
+/** The mid, with one more decimal than prices when it is between two ticks. */
+const midPriceText = (
+  mid: number,
+  priceText: string,
+  betweenTicks: boolean,
+) => {
+  const decimals =
+    (priceText.split(".")[1]?.length ?? 0) + (betweenTicks ? 1 : 0);
+  return mid.toLocaleString("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+};
+
+/** Compact: the gap shown as every tick, and what closes it again. */
+interface OpenGap {
+  high: number;
+  low: number;
+  /** Closes when the pointer leaves the prices, or the cursor leaves the gap. */
+  via: "pointer" | "cursor";
+}
+
+interface CompactLevels {
+  ric: string | undefined;
+  prices: number[];
+  bestBid: number | undefined;
+  bestAsk: number | undefined;
+}
+
+const compactRowKey = (row: CompactLadderRow) =>
+  row.kind === "price"
+    ? `price${priceKey(row.price)}`
+    : row.kind === "spread"
+      ? "spread"
+      : `gap${priceKey(row.high)}`;
+
+/** The row showing `price`: its own, or the gap that hides it. */
+const compactRowAt = (rows: readonly CompactLadderRow[], price: number) =>
+  rows.findIndex((row) =>
+    row.kind === "price"
+      ? priceKey(row.price) === priceKey(price)
+      : row.ticks > 1 && price > row.low && price < row.high,
+  );
+
 const ladderMessage = (
   tickSchedule: TickSchedule | undefined,
   centre: number | undefined,
@@ -765,6 +963,9 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       queues,
       queueUnavailableReason,
       defaultShowQueue = false,
+      compact: compactProp,
+      defaultCompact = false,
+      onCompactChange,
       onShowQueueChange,
       onQueuePanelChange,
       showQueue: showQueueProp,
@@ -816,7 +1017,13 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       defaultShowQueue,
       onShowQueueChange,
     );
+    const [compact, setCompact] = useControlled(
+      compactProp,
+      defaultCompact,
+      onCompactChange,
+    );
     const [queuePanel, setQueuePanelState] = useState(false);
+    const [showHelp, setShowHelp] = useState(false);
     const setQueuePanel = useCallback(
       (open: boolean) => {
         setQueuePanelState(open);
@@ -830,6 +1037,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     const bodyRef = useRef<HTMLTableSectionElement>(null);
     const [measuredRows, setMeasuredRows] = useState<number>();
     const [rowHeight, setRowHeight] = useState(FALLBACK_ROW_HEIGHT);
+    const [bodyHeight, setBodyHeight] = useState(0);
     useLayoutEffect(() => {
       const body = bodyRef.current;
       if (!body) return;
@@ -838,6 +1046,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         const row = body.querySelector<HTMLElement>(`.${classBase}-row`);
         const measuredRow = row?.offsetHeight || FALLBACK_ROW_HEIGHT;
         setRowHeight(measuredRow);
+        setBodyHeight(height);
         if (rowCountProp === undefined && height > 0) {
           setMeasuredRows(Math.max(5, Math.floor(height / measuredRow)));
         }
@@ -870,6 +1079,8 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     const [drag, setDrag] = useState<DragState>();
     const [dropPrice, setDropPrice] = useState<number>();
     const [pending, setPending] = useState<LadderTradeIntent>();
+    const [openGap, setOpenGap] = useState<OpenGap>();
+    const [gapHint, setGapHint] = useState(false);
     const effectiveCentre = centre ?? reference;
     // the visible rows, plus hidden buffer rows above and below to slide in
     const allPrices = useMemo(
@@ -893,11 +1104,15 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     // when the hold ends. Follow off keeps the centre until scrolled / re-centred.
     const [pointerOnPrices, setPointerOnPrices] = useState(false);
     const holdCentre = pointerOnPrices || pending !== undefined;
-    const following = autoCentre && !holdCentre && !drag;
+    const held = holdCentre || drag !== undefined;
+    const following = autoCentre && !held;
     // outside the band: follow after RECENTRE_DWELL_MS (see the effect below);
     // about to lose the inside market: follow now
     const outsideBand =
-      following && reference !== undefined && needsRecentre(prices, reference);
+      !compact &&
+      following &&
+      reference !== undefined &&
+      needsRecentre(prices, reference);
     if (
       reference !== undefined &&
       !drag &&
@@ -917,6 +1132,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       setDrag(undefined);
       setDropPrice(undefined);
       setPending(undefined);
+      setOpenGap(undefined);
     }
     // a new instrument follows the market again
     const followRic = useRef(ric);
@@ -932,6 +1148,226 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       (p: number) => formatPrice(p, priceFormat ?? {}),
       [priceFormat],
     );
+    const spreadText =
+      bestBid !== undefined && bestAsk !== undefined && bestAsk > bestBid
+        ? fmt(bestAsk - bestBid)
+        : undefined;
+    const liveSpreadTicks =
+      tickSchedule && bestBid !== undefined && bestAsk !== undefined
+        ? ticksBetween(bestAsk, bestBid, tickSchedule)
+        : 0;
+    const midText =
+      tickSchedule && liveSpreadTicks > 0
+        ? midPriceText(
+            ((bestBid as number) + (bestAsk as number)) / 2,
+            fmt(bestBid as number),
+            liveSpreadTicks % 2 === 1,
+          )
+        : undefined;
+    // The row that draws the mid line: through the row when the mid is a
+    // price, else along the edge with the row below. The compact spread row
+    // shows it instead when there is one.
+    const midRowKey =
+      tickSchedule && bestBid !== undefined && liveSpreadTicks > 0
+        ? priceKey(
+            stepTicks(bestBid, tickSchedule, Math.ceil(liveSpreadTicks / 2)),
+          )
+        : undefined;
+    const midMark = liveSpreadTicks % 2 === 0 ? "on" : "below";
+    const workingOrderCount = useMemo(() => {
+      let n = 0;
+      if (ownOrders)
+        for (const level of ownOrders.values()) n += level.orders.length;
+      return n;
+    }, [ownOrders]);
+
+    // Compact rows. Like the centre, they are held still under the pointer
+    // (and while a confirm or a drag is open): a level that came or went would
+    // move every price below it under a click. Sizes still update.
+    const liveLevels = useMemo((): CompactLevels | undefined => {
+      if (!compact) return undefined;
+      const byKey = new Map<number, number>();
+      for (const l of bids ?? []) byKey.set(priceKey(l.price), l.price);
+      for (const l of asks ?? []) byKey.set(priceKey(l.price), l.price);
+      for (const l of ownOrders?.values() ?? []) {
+        byKey.set(priceKey(l.price), l.price);
+      }
+      return {
+        ric,
+        prices: [...byKey.values()].sort((a, b) => b - a),
+        bestBid,
+        bestAsk,
+      };
+    }, [compact, bids, asks, ownOrders, ric, bestBid, bestAsk]);
+    const shownLevels = useRef(liveLevels);
+    if (
+      !held ||
+      !liveLevels ||
+      shownLevels.current?.ric !== ric ||
+      !shownLevels.current?.prices.length
+    ) {
+      shownLevels.current = liveLevels;
+    }
+    const levels = shownLevels.current;
+    const compactRows = useMemo(
+      () =>
+        levels && tickSchedule
+          ? compactLadderRows(tickSchedule, {
+              levels: levels.prices,
+              bestBid: levels.bestBid,
+              bestAsk: levels.bestAsk,
+              open: openGap,
+            })
+          : undefined,
+      [levels, tickSchedule, openGap],
+    );
+    const compactKey = compactRows?.map(compactRowKey).join();
+    // the row that stays in the middle: the spread, else nearest the mid
+    const anchorIndex = useMemo(() => {
+      if (!compactRows || reference === undefined) return -1;
+      const spread = compactRows.findIndex((row) => row.kind === "spread");
+      if (spread >= 0) return spread;
+      let nearest = -1;
+      let distance = Number.POSITIVE_INFINITY;
+      compactRows.forEach((row, i) => {
+        if (row.kind !== "price") return;
+        const d = Math.abs(row.price - reference);
+        if (d < distance) {
+          nearest = i;
+          distance = d;
+        }
+      });
+      return nearest;
+    }, [compactRows, reference]);
+    const defaultCursorPrice = compact
+      ? reference
+      : prices[centreIndex(prices.length)];
+    const cursorRow =
+      compactRows && cursor ? compactRowAt(compactRows, cursor.price) : -1;
+    const cursorGap =
+      cursorRow >= 0 && compactRows?.[cursorRow].kind !== "price"
+        ? (compactRows?.[cursorRow] as Exclude<
+            CompactLadderRow,
+            { kind: "price" }
+          >)
+        : undefined;
+
+    // opened with the pointer: close it once the pointer has left the prices
+    // (closing it sooner would move the rows under the pointer)
+    useEffect(() => {
+      if (openGap?.via === "pointer" && !held) setOpenGap(undefined);
+    }, [openGap, held]);
+    useEffect(() => {
+      if (!compact) setOpenGap(undefined);
+    }, [compact]);
+
+    // where the inside market is when it is scrolled out of view
+    const [compactEdge, setCompactEdge] = useState<"above" | "below">();
+    const updateCompactEdge = useCallback(() => {
+      const body = bodyRef.current;
+      const row = body?.children[anchorIndex] as HTMLElement | undefined;
+      if (!compact || !body || !row || body.clientHeight === 0) {
+        setCompactEdge(undefined);
+        return;
+      }
+      const top = row.offsetTop - body.scrollTop;
+      setCompactEdge(
+        top + row.offsetHeight <= 0
+          ? "above"
+          : top >= body.clientHeight
+            ? "below"
+            : undefined,
+      );
+    }, [compact, anchorIndex]);
+
+    // The compact body scrolls. Following keeps the anchor row in the middle;
+    // otherwise the first row in view that is still there keeps its place.
+    // Rows that moved slide to where they now are.
+    const rowTops = useRef<Map<string, number>>(new Map());
+    useLayoutEffect(() => {
+      const body = bodyRef.current;
+      if (!body || compactKey === undefined || !compactRows) {
+        rowTops.current = new Map();
+        // the tick rows don't scroll
+        if (body?.scrollTop) body.scrollTop = 0;
+        updateCompactEdge();
+        return;
+      }
+      const before = rowTops.current;
+      const scrollBefore = body.scrollTop;
+      const elements = [...body.children] as HTMLElement[];
+      const tops = new Map(
+        compactRows.map((row, i) => [
+          compactRowKey(row),
+          elements[i]?.offsetTop ?? 0,
+        ]),
+      );
+      rowTops.current = tops;
+      const anchor = elements[anchorIndex];
+      if (following && anchor) {
+        body.scrollTop =
+          anchor.offsetTop + anchor.offsetHeight / 2 - bodyHeight / 2;
+      } else {
+        for (const [key, top] of before) {
+          const now = tops.get(key);
+          if (top < scrollBefore || now === undefined) continue;
+          if (now !== top) body.scrollTop = scrollBefore + now - top;
+          break;
+        }
+      }
+      updateCompactEdge();
+      if (
+        held ||
+        targetWindow?.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+      const scrolled = body.scrollTop - scrollBefore;
+      compactRows.forEach((row, i) => {
+        const element = elements[i];
+        const key = compactRowKey(row);
+        const from = before.get(key);
+        if (from === undefined || typeof element?.animate !== "function") {
+          return;
+        }
+        const shift = from - ((tops.get(key) ?? 0) - scrolled);
+        if (Math.abs(shift) < 1 || Math.abs(shift) > bodyHeight) return;
+        for (const running of element.getAnimations()) running.finish();
+        element.animate(
+          [
+            { transform: `translateY(${shift}px)` },
+            { transform: "translateY(0)" },
+          ],
+          { duration: SCROLL_MS, easing: "ease-out" },
+        );
+      });
+    }, [
+      anchorIndex,
+      bodyHeight,
+      compactKey,
+      compactRows,
+      following,
+      held,
+      targetWindow,
+      updateCompactEdge,
+    ]);
+
+    // keep a keyboard move in view; having to scroll for it stops following
+    const cursorMoved = useRef(false);
+    useLayoutEffect(() => {
+      if (!cursorMoved.current) return;
+      cursorMoved.current = false;
+      const body = bodyRef.current;
+      const row = body?.children[cursorRow] as HTMLElement | undefined;
+      if (!body || !row) return;
+      const top = row.offsetTop;
+      const bottom = top + row.offsetHeight;
+      if (top < body.scrollTop) body.scrollTop = top;
+      else if (bottom > body.scrollTop + body.clientHeight) {
+        body.scrollTop = bottom - body.clientHeight;
+      } else return;
+      setAutoCentre(false);
+    }, [cursorRow, setAutoCentre]);
 
     // the reference moves with every tick: read it at call time so recentre
     // (a toolbar prop) stays stable
@@ -945,7 +1381,9 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       const from = slideFrom.current;
       slideFrom.current = effectiveCentre;
       const body = bodyRef.current;
-      if (!body || from === undefined || from === effectiveCentre) return;
+      if (compact || !body || from === undefined || from === effectiveCentre) {
+        return;
+      }
       if (
         targetWindow?.matchMedia?.("(prefers-reduced-motion: reduce)").matches
       ) {
@@ -964,7 +1402,14 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         for (const running of row.getAnimations()) running.finish();
         row.animate(keyframes, { duration: SCROLL_MS, easing: "ease-out" });
       }
-    }, [effectiveCentre, allPrices, rowCount, rowHeight, targetWindow]);
+    }, [
+      compact,
+      effectiveCentre,
+      allPrices,
+      rowCount,
+      rowHeight,
+      targetWindow,
+    ]);
 
     useEffect(() => {
       if (!outsideBand) return;
@@ -1049,6 +1494,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       return () => doc.removeEventListener("pointerup", end);
     }, [drag, targetWindow]);
 
+    const openedGap = useRef(false);
     const rowPrice = (target: EventTarget | null) => {
       const row = (target as HTMLElement | null)?.closest?.<HTMLElement>(
         `.${classBase}-row`,
@@ -1059,7 +1505,39 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       (target as HTMLElement | null)?.closest?.<HTMLElement>("[data-col]")
         ?.dataset.col as PriceLadderColumn | undefined;
 
+    const gapAt = (target: EventTarget | null): OpenGap | undefined => {
+      const row = (target as HTMLElement | null)?.closest?.<HTMLElement>(
+        `.${classBase}-gap`,
+      );
+      if (!row) return undefined;
+      return {
+        high: Number(row.dataset.high),
+        low: Number(row.dataset.low),
+        via: pointerOnPrices ? "pointer" : "cursor",
+      };
+    };
+    const openGapAt = (gap: OpenGap, price: number) => {
+      if (!tickSchedule) return;
+      if (ticksBetween(gap.high, gap.low, tickSchedule) < 2) return;
+      setOpenGap(gap);
+      setGapHint(false);
+      setCursor({ price, col: cursor?.col ?? priceCol });
+      if (drag?.via === "keyboard") setDropPrice(price);
+    };
+
     const handleClick = (e: MouseEvent) => {
+      // the second click of a double click on a gap lands on the price that
+      // opened under it: don't trade there
+      const openedByThisClick = openedGap.current && e.detail > 1;
+      openedGap.current = false;
+      if (openedByThisClick) return;
+      const gap = gapAt(e.target);
+      if (gap && tickSchedule) {
+        openedGap.current = true;
+        openGapAt(gap, stepTicks(gap.high, tickSchedule, -1));
+        return;
+      }
+      setGapHint(false);
       const price = rowPrice(e.target);
       const col = cellCol(e.target);
       if (price === undefined || !col) return;
@@ -1092,7 +1570,8 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     const handlePointerOver = (e: PointerEvent) => {
       if (drag?.via !== "pointer") return;
       const price = rowPrice(e.target);
-      if (price !== undefined) setDropPrice(price);
+      // a closed gap has no one price to drop on
+      if (price !== undefined || gapAt(e.target)) setDropPrice(price);
     };
     const handlePointerUp = (e: PointerEvent) => {
       if (drag?.via !== "pointer") return;
@@ -1100,12 +1579,53 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     };
     const handleWheel = (e: WheelEvent) => {
       if (e.deltaY === 0) return;
-      scrollBy(e.deltaY > 0 ? -WHEEL_TICKS : WHEEL_TICKS);
+      // compact rows scroll natively
+      if (compact) setAutoCentre(false);
+      else scrollBy(e.deltaY > 0 ? -WHEEL_TICKS : WHEEL_TICKS);
     };
 
+    // compact: by row, stopping on gaps that can be opened
+    const moveCompactCursor = (steps: number) => {
+      if (!tickSchedule || !compactRows) return;
+      const stops = compactRows.filter(
+        (row) => row.kind === "price" || row.ticks > 1,
+      );
+      const from = cursor?.price ?? reference;
+      if (from === undefined || stops.length === 0) return;
+      let index = compactRowAt(stops, from);
+      if (index < 0) {
+        index = stops.findIndex(
+          (row) => (row.kind === "price" ? row.price : row.low) < from,
+        );
+        if (index < 0) index = stops.length - 1;
+      }
+      const row = stops[Math.max(0, Math.min(stops.length - 1, index - steps))];
+      const next =
+        row.kind === "price"
+          ? row.price
+          : stepTicks(row.high, tickSchedule, -1);
+      cursorMoved.current = true;
+      setGapHint(false);
+      setCursor({ price: next, col: cursor?.col ?? priceCol });
+      if (drag?.via === "keyboard") {
+        setDropPrice(row.kind === "price" ? next : undefined);
+      }
+      if (
+        openGap?.via === "cursor" &&
+        (next >= openGap.high || next <= openGap.low)
+      ) {
+        setOpenGap(
+          pointerOnPrices ? { ...openGap, via: "pointer" } : undefined,
+        );
+      }
+    };
     const moveCursor = (ticks: number) => {
       if (!tickSchedule) return;
-      const from = cursor?.price ?? prices[centreIndex(prices.length)];
+      if (compact) {
+        moveCompactCursor(ticks);
+        return;
+      }
+      const from = cursor?.price ?? defaultCursorPrice;
       if (from === undefined) return;
       const next = stepTicks(from, tickSchedule, ticks);
       setCursor({ price: next, col: cursor?.col ?? priceCol });
@@ -1120,15 +1640,32 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         0,
         Math.min(visibleColumns.length - 1, current + delta),
       );
-      const price = cursor?.price ?? prices[centreIndex(prices.length)];
+      const price = cursor?.price ?? defaultCursorPrice;
       if (price !== undefined) setCursor({ price, col: next });
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLTableElement>) => {
       if (e.target !== e.currentTarget) return;
-      const price = cursor?.price ?? prices[centreIndex(prices.length)];
+      const price = cursor?.price ?? defaultCursorPrice;
       const col = COLUMNS[cursor?.col ?? priceCol];
       let handled = true;
+      // a closed gap has no one price to act on: open it, or say how
+      if (cursorGap && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const opens = (e.key === "Enter" || e.key === " ") && !pending;
+        if (opens && price !== undefined) {
+          openGapAt(
+            { high: cursorGap.high, low: cursorGap.low, via: "cursor" },
+            price,
+          );
+        } else if (/^([bsm]|Delete|Backspace)$/i.test(e.key)) {
+          setGapHint(true);
+        }
+        if (opens || /^([bsm]|Delete|Backspace)$/i.test(e.key)) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+      }
       switch (e.key) {
         case "ArrowUp":
           moveCursor(e.shiftKey ? 5 : 1);
@@ -1163,6 +1700,9 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         case "l":
         case "L":
           setAutoCentre(!autoCentre);
+          break;
+        case "?":
+          setShowHelp(!showHelp);
           break;
         case "q":
         case "Q":
@@ -1219,6 +1759,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
             setDrag(undefined);
             setDropPrice(undefined);
           } else if (pending) setPending(undefined);
+          else if (openGap && !pointerOnPrices) setOpenGap(undefined);
           else if (queuePanel) setQueuePanel(false);
           else handled = false;
           break;
@@ -1232,7 +1773,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     };
     const handleFocus = (e: FocusEvent<HTMLTableElement>) => {
       if (e.target === e.currentTarget && !cursor) {
-        const price = prices[centreIndex(prices.length)];
+        const price = defaultCursorPrice;
         if (price !== undefined) setCursor({ price, col: priceCol });
       }
     };
@@ -1251,9 +1792,14 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
     const movingKey = drag ? priceKey(drag.fromPrice) : undefined;
     let activeDescendant: string | undefined;
 
-    const rows = allPrices.map((price, index) => {
-      const slot = index - SCROLL_BUFFER_ROWS;
-      const buffer = slot < 0 || slot >= prices.length;
+    const spreadRowShown =
+      compactRows?.some((row) => row.kind === "spread") ?? false;
+    const renderRow = (
+      price: number,
+      slot: number,
+      rowKey: string | number,
+      { buffer = false, open }: { buffer?: boolean; open?: boolean } = {},
+    ) => {
       const key = priceKey(price);
       const ownBuy = ownOrders?.get(ownOrdersKey(Side.Buy, price));
       const ownSell = ownOrders?.get(ownOrdersKey(Side.Sell, price));
@@ -1263,10 +1809,9 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       }
       return (
         <LadderRow
-          // rows are recycled by slot (position), prices scroll through them
-          // biome-ignore lint/suspicious/noArrayIndexKey: slot identity is intended
-          key={index}
+          key={rowKey}
           buffer={buffer}
+          open={open}
           gridId={gridId}
           slot={slot}
           price={price}
@@ -1292,6 +1837,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
             price > bestBid &&
             price < bestAsk
           }
+          mid={key === midRowKey && !spreadRowShown ? midMark : undefined}
           cursorCol={cursorCol}
           dropTarget={key === dropKey && key !== movingKey}
           moving={key === movingKey}
@@ -1303,16 +1849,62 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           }
         />
       );
-    });
+    };
+    const hides = (row: { high: number; low: number }, price: number) =>
+      price > row.low && price < row.high;
+    const rows = compactRows
+      ? compactRows.map((row, index) => {
+          const rowKey = compactRowKey(row);
+          if (row.kind === "price") {
+            return renderRow(row.price, index, rowKey, { open: row.open });
+          }
+          const id = `${gridId}-gap-${index}`;
+          if (index === cursorRow) activeDescendant = id;
+          return (
+            <GapRow
+              key={rowKey}
+              id={id}
+              index={index}
+              kind={row.kind}
+              high={row.high}
+              low={row.low}
+              ticks={
+                row.kind === "spread" && liveSpreadTicks > 0
+                  ? liveSpreadTicks
+                  : row.ticks
+              }
+              midText={row.kind === "spread" ? midText : undefined}
+              lastText={
+                last !== undefined && hides(row, last) ? fmt(last) : undefined
+              }
+              newLevels={
+                held
+                  ? (liveLevels?.prices.filter((p) => hides(row, p)).length ??
+                    0)
+                  : 0
+              }
+              cursor={index === cursorRow}
+            />
+          );
+        })
+      : // rows are recycled by slot (position), prices scroll through them
+        allPrices.map((price, index) => {
+          const slot = index - SCROLL_BUFFER_ROWS;
+          return renderRow(price, slot, index, {
+            buffer: slot < 0 || slot >= prices.length,
+          });
+        });
 
     const sideText = (side: Side) => (side === Side.Buy ? "Buy" : "Sell");
 
     // the queue panel follows the cursor: its column picks the side, the
     // price column picks the side of the book the price is on
-    const message = ladderMessage(tickSchedule, effectiveCentre, ric);
+    const message =
+      ladderMessage(tickSchedule, effectiveCentre, ric) ??
+      (compactRows?.length === 0 ? "No orders at any price" : null);
     let panel: ReactNode = null;
     if (queuePanel && queueAvailable && !message) {
-      const price = cursor?.price ?? prices[centreIndex(prices.length)];
+      const price = cursor?.price ?? defaultCursorPrice;
       if (price !== undefined) {
         const col = COLUMNS[cursor?.col ?? priceCol];
         const side =
@@ -1344,7 +1936,13 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       const bottom = prices[prices.length - 1];
       const low = bestBid ?? bestAsk ?? reference;
       const high = bestAsk ?? bestBid ?? reference;
-      const side = low > top ? "above" : high < bottom ? "below" : undefined;
+      const side = compact
+        ? compactEdge
+        : low > top
+          ? "above"
+          : high < bottom
+            ? "below"
+            : undefined;
       if (side) {
         const parts = [
           bestBid !== undefined ? `bid ${fmt(bestBid)}` : undefined,
@@ -1380,24 +1978,24 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         data-auto-centre={autoCentre || undefined}
         data-dragging={drag ? drag.via : undefined}
         data-queue={(queueAvailable && showQueue) || undefined}
+        data-compact={compact || undefined}
         ref={ref}
       >
-        <LadderToolbar
+        <LadderHeader
           autoCentre={autoCentre}
-          cancelAllDisabled={!ownOrders || ownOrders.size === 0}
-          invalidQuantity={invalidQuantity}
-          onCancelAll={onCancelAll}
-          onQuantityText={handleQuantity}
-          quantityText={quantityText}
           queueAvailable={queueAvailable}
           recentre={recentre}
           ric={ric}
+          compact={compact}
+          midText={midText}
           setAutoCentre={setAutoCentre}
+          setCompact={setCompact}
+          setShowHelp={setShowHelp}
           setShowQueue={setShowQueue}
-          setTradeMode={setTradeMode}
+          showHelp={showHelp}
           showQueue={showQueue}
+          spreadText={spreadText}
           start={toolbarStart}
-          tradeMode={tradeMode}
         />
         {pending ? (
           <fieldset
@@ -1430,7 +2028,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
             role="grid"
             aria-label={`Price ladder ${ric ?? ""}`.trim()}
             aria-describedby={helpId}
-            aria-rowcount={prices.length + 1}
+            aria-rowcount={(compactRows ?? prices).length + 1}
             aria-colcount={visibleColumns.length}
             aria-activedescendant={activeDescendant}
             aria-busy={message ? true : undefined}
@@ -1463,11 +2061,15 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
               ref={bodyRef}
               style={
                 {
-                  "--tradingPriceLadder-bufferOffset": `${-SCROLL_BUFFER_ROWS * rowHeight}px`,
+                  "--tradingPriceLadder-bufferOffset": compact
+                    ? undefined
+                    : `${-SCROLL_BUFFER_ROWS * rowHeight}px`,
+                  "--tradingPriceLadder-halfBody": `${bodyHeight / 2}px`,
                 } as CSSProperties
               }
               onPointerEnter={() => setPointerOnPrices(true)}
               onPointerLeave={() => setPointerOnPrices(false)}
+              onScroll={compact ? updateCompactEdge : undefined}
             >
               {message ? (
                 <tr>
@@ -1507,21 +2109,37 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
             ? `Moving ${sideText(drag.side).toLowerCase()} orders from ${fmt(drag.fromPrice)}${dropPrice !== undefined ? ` to ${fmt(dropPrice)}` : ""}: Enter to amend, Escape to cancel`
             : pending
               ? "Enter to confirm, Escape to cancel"
-              : !tradingEnabled && disabledReason
-                ? disabledReason
-                : (status ??
-                  ((showQueue || queuePanel) && queueAvailable
-                    ? queueUnavailableReason
-                    : undefined))}
+              : gapHint && cursorGap
+                ? "Open the gap (Enter) to pick a price"
+                : !tradingEnabled && disabledReason
+                  ? disabledReason
+                  : (status ??
+                    ((showQueue || queuePanel) && queueAvailable
+                      ? queueUnavailableReason
+                      : undefined))}
         </output>
-        <div id={helpId} className={`${classBase}-help`}>
+        <LadderFooter
+          invalidQuantity={invalidQuantity}
+          onCancelAll={onCancelAll}
+          onQuantityText={handleQuantity}
+          quantityText={quantityText}
+          setTradeMode={setTradeMode}
+          tradeMode={tradeMode}
+          workingOrderCount={workingOrderCount}
+        />
+        <div
+          id={helpId}
+          className={`${classBase}-help`}
+          data-visible={showHelp || undefined}
+        >
           Up and down arrows move the price cursor, left and right change
           column. B buys and S sells at the cursor price, Enter on the bid or
           ask column trades. Delete cancels my orders at the cursor price. M
           picks up my orders to move them, then arrows and Enter amend. The
           ladder follows the market; scrolling turns Follow off. C centres and
           follows again, L turns Follow on or off. Q shows the queue of orders
-          at the cursor price.
+          at the cursor price. In compact rows, Enter on a gap shows every price
+          in it. ? shows or hides this help.
         </div>
       </div>
     );

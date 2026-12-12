@@ -14,6 +14,13 @@
     --trading-own-order,
     var(--salt-status-info-foreground-informative)
   );
+  /* the mid: a dashed line, and a tint over the prices inside the spread */
+  --tradingPriceLadder-midLine: 1.5px dashed
+    var(--trading-mid, var(--salt-status-warning-foreground-decorative));
+  --tradingPriceLadder-spreadBand: var(
+    --trading-spread-band,
+    color-mix(in srgb, var(--salt-status-warning-background) 50%, transparent)
+  );
   background: var(--salt-container-primary-background);
   color: var(--salt-content-primary-foreground);
   display: flex;
@@ -25,44 +32,82 @@
   min-width: 0;
 }
 
-.tradingPriceLadder-toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--salt-spacing-50);
-  padding: var(--salt-spacing-50) var(--salt-spacing-100);
-}
-
-/* two rows that never wrap: the end group sits at the right */
-.tradingPriceLadder-toolbarRow {
+.tradingPriceLadder-toolbar,
+.tradingPriceLadder-footer {
   align-items: center;
   display: flex;
+  flex: none;
   gap: var(--salt-spacing-100);
   min-width: 0;
+  padding: var(--salt-spacing-75) var(--salt-spacing-100);
   white-space: nowrap;
+}
+
+/* header: where you are in the book */
+.tradingPriceLadder-toolbar {
+  container-type: inline-size;
+  border-bottom: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--salt-separable-tertiary-borderColor);
+}
+
+/* footer: how you trade, under the prices you click */
+.tradingPriceLadder-footer {
+  border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--salt-separable-tertiary-borderColor);
 }
 
 .tradingPriceLadder-toolbarEnd {
   align-items: center;
   display: flex;
-  gap: var(--salt-spacing-50);
+  gap: var(--salt-spacing-100);
   margin-left: auto;
 }
 
-/* the panel is ~380px wide: keep both rows on one line */
-.tradingPriceLadder-toolbarEnd .saltButton {
-  --saltButton-padding: var(--salt-spacing-75);
+.tradingPriceLadder-spread {
+  color: var(--salt-content-secondary-foreground);
 }
 
-/* Cancel all and Centre end their rows: one width, so the right edge lines up */
-.tradingPriceLadder-endButton.saltButton {
-  min-width: 7.75em;
+/* the line shows where the mid is, so its value is only for a header with
+   room to spare */
+.tradingPriceLadder-mid {
+  display: none;
+  font-weight: var(--salt-text-fontWeight-strong);
 }
 
-/* follow switch: label before the track (Salt puts it after), no wrap */
+@container (min-width: 460px) {
+  .tradingPriceLadder-mid {
+    display: inline;
+  }
+}
+
+/* follow switch: label before the track (Salt puts it after) */
 .tradingPriceLadder-follow.saltSwitch {
   flex-direction: row-reverse;
-  margin-inline-end: var(--salt-spacing-100);
+}
+
+.tradingPriceLadder-cancelAll.saltButton {
+  margin-left: auto;
+}
+
+/* view menu: a check column, then the label, then the key */
+.tradingPriceLadder-menuCheck {
+  gap: var(--salt-spacing-100);
+  min-width: 12em;
   white-space: nowrap;
+}
+
+.tradingPriceLadder-check {
+  color: var(--salt-content-accent-foreground, var(--salt-accent-foreground));
+  display: inline-block;
+  font-weight: var(--salt-text-fontWeight-strong);
+  width: 1em;
+}
+
+.tradingPriceLadder-menuKey {
+  color: var(--salt-content-secondary-foreground);
+  font: inherit;
+  margin-left: auto;
+  padding-left: var(--salt-spacing-200);
 }
 
 .tradingPriceLadder-gridArea {
@@ -108,13 +153,8 @@
   min-width: 4em;
 }
 
-.tradingPriceLadder-qtyLabel {
-  align-items: center;
-  display: flex;
-  gap: var(--salt-spacing-50);
-}
-
-.tradingPriceLadder-qtyInput {
+.tradingPriceLadder-qtyInput.saltInput {
+  flex: none;
   width: 7em;
 }
 
@@ -188,6 +228,109 @@
    when the ladder re-centres */
 .tradingPriceLadder-body > .tradingPriceLadder-row:first-child {
   margin-top: var(--tradingPriceLadder-bufferOffset, 0);
+}
+
+/* compact: the rows scroll; half a view of space above and below lets the
+   spread sit in the middle however few levels there are */
+.tradingPriceLadder[data-compact] .tradingPriceLadder-body {
+  overflow-anchor: none;
+  overflow-y: auto;
+  position: relative;
+  scrollbar-width: none;
+}
+
+.tradingPriceLadder[data-compact] .tradingPriceLadder-body::before,
+.tradingPriceLadder[data-compact] .tradingPriceLadder-body::after {
+  content: "";
+  display: block;
+  height: var(--tradingPriceLadder-halfBody, 0);
+}
+
+/* compact: the empty prices left out between two levels */
+.tradingPriceLadder-gap {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--salt-container-secondary-background) 0 6px,
+    transparent 6px 10px
+  );
+  border-bottom: var(--salt-size-border) var(--salt-separable-borderStyle)
+    var(--salt-separable-tertiary-borderColor);
+  color: var(--salt-content-secondary-foreground);
+  display: block;
+  font-size: 0.85em;
+  height: calc(var(--tradingPriceLadder-rowHeight) * 0.65);
+}
+
+.tradingPriceLadder-gap > td {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  position: relative;
+  white-space: nowrap;
+}
+
+/* the last trade, at a price this row leaves out */
+.tradingPriceLadder-gapLast {
+  color: var(--salt-content-primary-foreground);
+  left: var(--salt-spacing-100);
+  position: absolute;
+}
+
+.tradingPriceLadder-gap[data-kind="spread"] {
+  background: var(--tradingPriceLadder-spreadBand);
+  font-size: inherit;
+  height: var(--tradingPriceLadder-rowHeight);
+}
+
+/* the spread row is where the mid is: its line runs either side of the text */
+.tradingPriceLadder-gap[data-kind="spread"] .tradingPriceLadder-gapText {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: var(--salt-spacing-100);
+}
+
+.tradingPriceLadder-gap[data-kind="spread"] .tradingPriceLadder-gapText::before,
+.tradingPriceLadder-gap[data-kind="spread"] .tradingPriceLadder-gapText::after {
+  border-top: var(--tradingPriceLadder-midLine);
+  content: "";
+  flex: 1;
+}
+
+.tradingPriceLadder-gap[data-kind="spread"] .tradingPriceLadder-gapLast {
+  padding-right: var(--salt-spacing-100);
+  position: static;
+}
+
+.tradingPriceLadder-gap[data-kind="spread"] > td {
+  padding-left: var(--salt-spacing-100);
+}
+
+.tradingPriceLadder-gap[data-kind="spread"]
+  > td:not(:has(.tradingPriceLadder-gapLast)) {
+  padding-left: 0;
+}
+
+.tradingPriceLadder-gap[data-can-open] {
+  cursor: pointer;
+}
+
+.tradingPriceLadder-gap[data-can-open]:hover {
+  background: var(--salt-selectable-background-hover);
+}
+
+.tradingPriceLadder-grid:focus-visible .tradingPriceLadder-gap[data-cursor-row],
+.tradingPriceLadder-grid:focus .tradingPriceLadder-gap[data-cursor-row] {
+  outline: var(--salt-focused-outline);
+  outline-offset: calc(-1 * var(--salt-focused-outlineWidth, 2px));
+}
+
+/* an empty price in an open gap */
+.tradingPriceLadder-row[data-open] {
+  background: var(--salt-container-secondary-background);
 }
 
 .tradingPriceLadder-header,
@@ -411,6 +554,45 @@
   color: var(--salt-content-secondary-foreground);
 }
 
+.tradingPriceLadder-row[data-spread] {
+  background: var(--tradingPriceLadder-spreadBand);
+}
+
+.tradingPriceLadder-row[data-spread] .tradingPriceLadder-price {
+  background: none;
+}
+
+/* the mid line, drawn by the row it is in so it slides with the prices:
+   along the lower edge when the mid is between two prices, or through the
+   middle of an (empty) row, broken at the price, when it is on one */
+.tradingPriceLadder-row[data-mid] {
+  position: relative;
+}
+
+.tradingPriceLadder-row[data-mid]::after,
+.tradingPriceLadder-row[data-mid="on"]::before {
+  border-top: var(--tradingPriceLadder-midLine);
+  content: "";
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+}
+
+.tradingPriceLadder-row[data-mid="below"]::after {
+  bottom: 0;
+}
+
+.tradingPriceLadder-row[data-mid="on"]::before {
+  grid-column: 1 / 3;
+  top: calc(50% - 1px);
+}
+
+.tradingPriceLadder-row[data-mid="on"]::after {
+  grid-column: 4 / -1;
+  top: calc(50% - 1px);
+}
+
 /* last traded: a marker only, so a fast-moving LTP doesn't read as the
    whole ladder moving; out of flow, so the price stays put */
 .tradingPriceLadder-row[data-ltp] .tradingPriceLadder-price::before {
@@ -499,4 +681,20 @@
   position: absolute;
   white-space: nowrap;
   width: 1px;
+}
+
+/* Keyboard help (view menu or ?): the same text, shown */
+.tradingPriceLadder-help[data-visible] {
+  background: var(--salt-container-secondary-background);
+  border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--salt-separable-tertiary-borderColor);
+  clip: auto;
+  clip-path: none;
+  color: var(--salt-content-secondary-foreground);
+  flex: none;
+  height: auto;
+  padding: var(--salt-spacing-100);
+  position: static;
+  white-space: normal;
+  width: auto;
 }

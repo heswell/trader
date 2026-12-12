@@ -197,9 +197,12 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
     {
       account,
       clOrdIdPrefix = "LDR",
+      compact: compactProp,
+      defaultCompact = false,
       defaultLinkGroup,
       defaultShowQueue = false,
       enableQueue = true,
+      onCompactChange,
       onQueuePanelChange,
       onShowQueueChange,
       showQueue: showQueueProp,
@@ -244,6 +247,18 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
         onShowQueueChange?.(next);
       },
       [saveShowQueue, onShowQueueChange],
+    );
+    const [savedCompact, saveCompact] = useComponentSetting(
+      "ladderCompact",
+      defaultCompact,
+      { persistKey: props.id ? `PriceLadder:${props.id}` : undefined },
+    );
+    const handleCompactChange = useCallback(
+      (next: boolean) => {
+        saveCompact(next);
+        onCompactChange?.(next);
+      },
+      [saveCompact, onCompactChange],
     );
     const [queuePanel, setQueuePanel] = useState(false);
     const handleQueuePanelChange = useCallback(
@@ -480,6 +495,8 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
         data-connection-state={connectionState}
         asks={asks}
         bids={bids}
+        compact={compactProp ?? savedCompact}
+        onCompactChange={handleCompactChange}
         data-phase={phase}
         disabledReason={disabledReason}
         last={instrument?.last || undefined}

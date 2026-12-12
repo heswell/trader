@@ -21,6 +21,7 @@ import {
 import type { ReactNode } from "react";
 import {
   centreIndex,
+  compactLadderRows,
   ladderPrices,
   ladderReferencePrice,
   insideMarketOffScreen,
@@ -30,6 +31,7 @@ import {
   type OwnOrder,
   type OwnOrdersAtPrice,
   ownOrdersKey,
+  OPEN_GAP_MAX_ROWS,
   PriceLadder,
   type PriceLadderOrderEvent,
   PriceLadderView,
@@ -106,6 +108,33 @@ describe("ladderPrices", () => {
     expect(priceLandmark(10.5, banded)).toBe("major");
     expect(priceLandmark(10.25, banded)).toBe("minor");
     expect(priceLandmark(10.05, banded)).toBeUndefined();
+  });
+});
+
+describe("compactLadderRows", () => {
+  const schedule = tickScheduleOf({ tickSize: 0.5 });
+  test("counts ticks across a tick band", () => {
+    const banded = tickScheduleOf({
+      tickSize: 0.01,
+      tickBands: "0:0.01;10:0.05",
+    });
+    // 9.98 9.99 10 10.05 10.1
+    expect(compactLadderRows(banded, { levels: [9.98, 10.1] })).toEqual([
+      { kind: "price", price: 10.1 },
+      { kind: "gap", high: 10.1, low: 9.98, ticks: 4 },
+      { kind: "price", price: 9.98 },
+    ]);
+  });
+
+  test("a very wide gap opens from both ends", () => {
+    const rows = compactLadderRows(schedule, {
+      levels: [100, 200],
+      open: { high: 200, low: 100 },
+    });
+    expect(rows.filter((r) => r.kind === "price")).toHaveLength(
+      OPEN_GAP_MAX_ROWS + 2,
+    );
+    expect(rows.filter((r) => r.kind === "gap")).toHaveLength(1);
   });
 });
 
@@ -341,6 +370,216 @@ describe("PriceLadderView", () => {
     expect(screen.queryByRole("button", { name: /Best bid/ })).toBeNull();
   });
 
+  const rowAt = (container: HTMLElement, price: number) =>
+    container.querySelector<HTMLElement>(`tr[data-price="${price}"]`);
+
+  test("marks the mid on its price, or on the edge between two prices", () => {
+    const props = {
+      ric: "TEST.L",
+      tickSchedule: schedule,
+      priceFormat: { priceDecimals: 2 },
+      rowCount: 9,
+    };
+    const { container, rerender } = render(
+      <PriceLadderView {...props} bids={bids} asks={asks} />,
+    );
+    // 100 / 101, two ticks: the mid is a price
+    expect(rowAt(container, 100.5)?.dataset.mid).toBe("on");
+    expect(screen.getByText("mid 100.50")).toBeTruthy();
+    // 100 / 100.5, one tick: between the two
+    rerender(
+      <PriceLadderView
+        {...props}
+        bids={bids}
+        asks={[{ price: 100.5, size: 10 }, ...asks]}
+      />,
+    );
+    expect(rowAt(container, 100.5)?.dataset.mid).toBe("below");
+    expect(container.querySelectorAll("[data-mid]")).toHaveLength(1);
+    expect(screen.getByText("mid 100.250")).toBeTruthy();
+    // one side only: no mid
+    rerender(<PriceLadderView {...props} bids={bids} asks={[]} />);
+    expect(container.querySelectorAll("[data-mid]")).toHaveLength(0);
+  });
+
+  describe("compact rows", () => {
+    const sparseBids = [
+      { price: 100, size: 500 },
+      { price: 98, size: 300 },
+    ];
+    const compactView = (props: Record<string, unknown> = {}) => (
+      <PriceLadderView
+        ric="TEST.L"
+        tickSchedule={schedule}
+        priceFormat={{ priceDecimals: 2 }}
+        bids={sparseBids}
+        asks={asks}
+        defaultCompact
+        {...props}
+      />
+    );
+    const shown = (container: HTMLElement) =>
+      [...container.querySelectorAll<HTMLElement>("tbody > tr")].map((row) =>
+        row.dataset.price !== undefined
+          ? Number(row.dataset.price)
+          : (row.textContent ?? ""),
+      );
+
+    test("is in the view menu, off by default", async () => {
+      const onCompactChange = mock((_: boolean) => undefined);
+      const { container } = render(
+        compactView({ defaultCompact: false, onCompactChange }),
+      );
+      expect(container.querySelectorAll("[data-kind=spread]")).toHaveLength(0);
+      fireEvent.click(screen.getByRole("button", { name: "View options" }));
+      const item = await screen.findByRole("menuitemcheckbox", {
+        name: /Compact rows/,
+      });
+      expect(item.getAttribute("aria-checked")).toBe("false");
+      fireEvent.click(item);
+      expect(onCompactChange).toHaveBeenCalledWith(true);
+      expect(container.querySelector("[data-kind=spread]")).toBeTruthy();
+    });
+
+    test("only prices with orders, mine included, with gaps and the spread marked", () => {
+      const mine = ownOrder({ price: 97 });
+      const { container } = render(
+        compactView({
+          last: 99,
+          ownOrders: new Map([
+            [
+              ownOrdersKey(Side.Buy, 97),
+              { side: Side.Buy, price: 97, quantity: 200, orders: [mine] },
+            ],
+          ]),
+        }),
+      );
+      expect(shown(container)).toEqual([
+        101.5,
+        101,
+        "spread 2 ticks · mid 100.50",
+        100,
+        // the last trade was at a price in here
+        "▶ 99.003 ticks",
+        98,
+        "1 tick",
+        97,
+      ]);
+      // the spread row has the mid line
+      expect(container.querySelector("[data-mid]")).toBeNull();
+    });
+
+    test("a click opens a gap without trading; it closes when the pointer leaves", () => {
+      const onTrade = mock((_: unknown) => undefined);
+      const { container } = render(
+        compactView({
+          onTrade,
+          defaultTradeMode: "one-click",
+          defaultQuantity: 100,
+        }),
+      );
+      const body = container.querySelector("tbody") as HTMLElement;
+      fireEvent.pointerEnter(body);
+      fireEvent.click(
+        container.querySelector("[data-kind=gap] td") as HTMLElement,
+      );
+      expect(shown(container)).toEqual([
+        101.5,
+        101,
+        "spread 2 ticks · mid 100.50",
+        100,
+        99.5,
+        99,
+        98.5,
+        98,
+      ]);
+      expect(rowAt(container, 99)?.dataset.open).toBe("true");
+      const bidCell = () =>
+        rowAt(container, 99)?.querySelector("[data-col=bid]") as HTMLElement;
+      // the second click of a double click on the gap must not trade
+      fireEvent.click(bidCell(), { detail: 2 });
+      expect(onTrade).not.toHaveBeenCalled();
+      fireEvent.click(bidCell(), { detail: 1 });
+      expect(onTrade).toHaveBeenCalledWith({
+        side: Side.Buy,
+        price: 99,
+        quantity: 100,
+      });
+      fireEvent.pointerLeave(body);
+      expect(rowAt(container, 99)).toBeNull();
+    });
+
+    test("keyboard: moves by row, B on a gap says how, Enter opens it", () => {
+      const onTrade = mock((_: unknown) => undefined);
+      const { container } = render(
+        compactView({
+          onTrade,
+          defaultTradeMode: "one-click",
+          defaultQuantity: 100,
+        }),
+      );
+      const grid = screen.getByRole("grid");
+      fireEvent.focus(grid);
+      const cursorRow = () =>
+        container.querySelector<HTMLElement>("[data-cursor-row]");
+      expect(cursorRow()?.dataset.kind).toBe("spread");
+      fireEvent.keyDown(grid, { key: "ArrowDown" });
+      expect(cursorRow()?.dataset.price).toBe("100");
+      fireEvent.keyDown(grid, { key: "ArrowDown" });
+      expect(cursorRow()?.dataset.kind).toBe("gap");
+      fireEvent.keyDown(grid, { key: "b" });
+      expect(onTrade).not.toHaveBeenCalled();
+      expect(
+        screen.getByText("Open the gap (Enter) to pick a price"),
+      ).toBeTruthy();
+      fireEvent.keyDown(grid, { key: "Enter" });
+      expect(cursorRow()?.dataset.price).toBe("99.5");
+      fireEvent.keyDown(grid, { key: "b" });
+      expect(onTrade).toHaveBeenCalledWith({
+        side: Side.Buy,
+        price: 99.5,
+        quantity: 100,
+      });
+      // leaving the gap closes it
+      fireEvent.keyDown(grid, { key: "ArrowUp" });
+      expect(cursorRow()?.dataset.price).toBe("100");
+      expect(rowAt(container, 99.5)).toBeNull();
+    });
+
+    test("rows hold still under the pointer, and catch up when it leaves", () => {
+      const { container, rerender } = render(compactView());
+      const body = container.querySelector("tbody") as HTMLElement;
+      const before = shown(container);
+      fireEvent.pointerEnter(body);
+      const more = [...sparseBids, { price: 99, size: 50 }].sort(
+        (a, b) => b.price - a.price,
+      );
+      rerender(compactView({ bids: more }));
+      expect(rowAt(container, 99)).toBeNull();
+      expect(shown(container)).toHaveLength(before.length);
+      expect(screen.getByText("3 ticks · +1 level")).toBeTruthy();
+      fireEvent.pointerLeave(body);
+      expect(rowAt(container, 99)).toBeTruthy();
+    });
+
+    test("an instrument change replaces the rows even under the pointer", () => {
+      const { container, rerender } = render(compactView());
+      fireEvent.pointerEnter(container.querySelector("tbody") as HTMLElement);
+      rerender(
+        compactView({
+          ric: "OTHER.L",
+          bids: [{ price: 50, size: 1 }],
+          asks: [{ price: 50.5, size: 1 }],
+        }),
+      );
+      expect(shown(container)).toEqual([
+        50.5,
+        "spread 1 tick · mid 50.250",
+        50,
+      ]);
+    });
+  });
+
   test("Delete cancels own orders at the cursor level; M + arrows + Enter amends", () => {
     const onCancelOrders = mock();
     const onAmendOrders = mock();
@@ -557,7 +796,8 @@ describe("PriceLadder (local data)", () => {
       tick();
       expect(cell(resting, "ownBuy")?.textContent).toBe("100");
     });
-    fireEvent.click(screen.getByRole("button", { name: "Cancel all" }));
+    // Cancel all counts my working orders
+    fireEvent.click(screen.getByRole("button", { name: "Cancel all (1)" }));
     await waitFor(() => expect(events.at(-1)?.type).toBe("cancelAll"));
   });
 

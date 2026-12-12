@@ -4,7 +4,7 @@
 
 Every export of `@heswell/trading-ui`: React components, hooks, providers, data access, instrument linking, connection state, notifications and utilities. Guides: [components](../components/README.md), [catalogue](components.md), [UI guide](../ui-guide.md), [getting started](../getting-started.md).
 
-Imports: `@heswell/trading-ui`. 765 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-ui`. 769 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
@@ -41,7 +41,7 @@ Imports: `@heswell/trading-ui`. 765 exports. Types are shown as written in the s
 - **components/PnlValue**: [PnlValue](#pnlvalue), [PnlValueProps](#pnlvalueprops)
 - **components/PositionsView**: [CurrencyTotals](#currencytotals), [POSITIONS_GROUP_BY](#positions_group_by), [PositionsGrouping](#positionsgrouping), [PositionsView](#positionsview), [PositionsViewProps](#positionsviewprops), [totalsByCurrency](#totalsbycurrency)
 - **components/PriceChart**: [PRICE_CHART_INTERVALS](#price_chart_intervals), [PriceChart](#pricechart), [PriceChartInterval](#pricechartinterval), [PriceChartProps](#pricechartprops)
-- **components/PriceLadder**: [centreIndex](#centreindex), [compactQuantity](#compactquantity), [insideMarketOffScreen](#insidemarketoffscreen), [LadderLevel](#ladderlevel), [ladderPrices](#ladderprices), [ladderReferencePrice](#ladderreferenceprice), [LadderTradeIntent](#laddertradeintent), [needsRecentre](#needsrecentre), [PRICE_LADDER_SOURCE](#price_ladder_source), [PriceLadder](#priceladder), [PriceLadderAction](#priceladderaction), [PriceLadderColumn](#priceladdercolumn), [PriceLadderOrderEvent](#priceladderorderevent), [PriceLadderProps](#priceladderprops), [PriceLadderTradeMode](#priceladdertrademode), [PriceLadderView](#priceladderview), [PriceLadderViewProps](#priceladderviewprops), [priceLandmark](#pricelandmark), [queuePositionText](#queuepositiontext), [QueueSegment](#queuesegment), [queueSegments](#queuesegments), [RECENTRE_BAND_TICKS](#recentre_band_ticks), [RECENTRE_DWELL_MS](#recentre_dwell_ms)
+- **components/PriceLadder**: [centreIndex](#centreindex), [CompactLadderRow](#compactladderrow), [compactLadderRows](#compactladderrows), [compactQuantity](#compactquantity), [insideMarketOffScreen](#insidemarketoffscreen), [LadderLevel](#ladderlevel), [ladderPrices](#ladderprices), [ladderReferencePrice](#ladderreferenceprice), [LadderTradeIntent](#laddertradeintent), [needsRecentre](#needsrecentre), [OPEN_GAP_MAX_ROWS](#open_gap_max_rows), [PRICE_LADDER_SOURCE](#price_ladder_source), [PriceLadder](#priceladder), [PriceLadderAction](#priceladderaction), [PriceLadderColumn](#priceladdercolumn), [PriceLadderOrderEvent](#priceladderorderevent), [PriceLadderProps](#priceladderprops), [PriceLadderTradeMode](#priceladdertrademode), [PriceLadderView](#priceladderview), [PriceLadderViewProps](#priceladderviewprops), [priceLandmark](#pricelandmark), [queuePositionText](#queuepositiontext), [QueueSegment](#queuesegment), [queueSegments](#queuesegments), [RECENTRE_BAND_TICKS](#recentre_band_ticks), [RECENTRE_DWELL_MS](#recentre_dwell_ms), [ticksBetween](#ticksbetween)
 - **components/ServerMetrics**: [formatDuration](#formatduration), [formatMetric](#formatmetric), [metricHistoryAxis](#metrichistoryaxis), [MetricHistoryChart](#metrichistorychart), [MetricHistoryChartProps](#metrichistorychartprops), [metricHistorySeries](#metrichistoryseries), [METRICS_COMPONENTS](#metrics_components), [MetricsGrid](#metricsgrid), [MetricsGridProps](#metricsgridprops), [MetricsProcessStrip](#metricsprocessstrip), [MetricsProcessStripProps](#metricsprocessstripprops), [MetricsSessionsGrid](#metricssessionsgrid), [MetricsSessionsGridProps](#metricssessionsgridprops), [MetricsTablesGrid](#metricstablesgrid), [MetricsTablesGridProps](#metricstablesgridprops), [PROCESS_CARDS](#process_cards), [SelectedMetric](#selectedmetric), [trendColumn](#trendcolumn)
 - **components/SideLabel**: [SideLabel](#sidelabel), [SideLabelProps](#sidelabelprops)
 - **components/SimInstrumentChart**: [SIM_FLOW_GROUPS](#sim_flow_groups), [SimInstrumentChart](#siminstrumentchart), [SimInstrumentChartProps](#siminstrumentchartprops)
@@ -7210,6 +7210,7 @@ Props: `PriceLadderProps`
 | `enableQueue?` | `boolean` | `true` | Offer the order-by-order queue view (EXCHANGE `bookOrders`): the Queue toggle and the Q panel. Default true. The Queue toggle is saved with the layout when the ladder has an `id`. |
 | `notify?` | `boolean` | `true` | Report new orders and failed requests to the TradingNotificationsProvider (if there is one; deduplicated with the order stream toasts by clOrdId). Default true. |
 | `quantity?` | `number` |  | Order quantity. Controlled, with `onQuantityChange`. (from `PriceLadderViewProps`) |
+| `compact?` | `boolean` |  | Compact: rows only for prices with orders (mine included), with the empty prices between them folded into gap rows. Controlled, with `onCompactChange`. (from `PriceLadderViewProps`) |
 | `toolbarStart?` | `ReactNode` |  | Content at the start of the toolbar (e.g. a LinkGroupSelector). (from `PriceLadderViewProps`) |
 | `showVolume?` | `boolean` | `false` | Show the traded-volume column. Default false. (from `PriceLadderViewProps`) |
 | `rowCount?` | `number` |  | Visible rows. Default: as many as fit the height (min 5). (from `PriceLadderViewProps`) |
@@ -7226,6 +7227,8 @@ Props: `PriceLadderProps`
 | `showQueue?` | `boolean` |  | Show queue bars and own queue position. Controlled, with `onShowQueueChange`. (from `PriceLadderViewProps`) |
 | `defaultShowQueue?` | `boolean` | `false` | (from `PriceLadderViewProps`) |
 | `onShowQueueChange?` | `(showQueue: boolean) => void` |  | (from `PriceLadderViewProps`) |
+| `defaultCompact?` | `boolean` | `false` | (from `PriceLadderViewProps`) |
+| `onCompactChange?` | `(compact: boolean) => void` |  | (from `PriceLadderViewProps`) |
 | `onQueuePanelChange?` | `(open: boolean) => void` |  | The Q panel opened or closed. (from `PriceLadderViewProps`) |
 | `linkGroup?` | `LinkGroupId` |  | Link group (channel) to join: e.g. "red", "green", or "unlinked". The initial group when the user can change it (`showLinkGroupSelector`); a later change of the prop is applied too. Default: the saved group, then `defaultLinkGroup`, then the inherited group. (from `LinkGroupProps`) |
 | `defaultLinkGroup?` | `LinkGroupId` |  | Group used when there is no `linkGroup` prop and nothing saved. (from `LinkGroupProps`) |
@@ -7236,7 +7239,7 @@ Also accepts the standard HTML attributes and `ref`.
 
 #### PriceLadderView
 
-*component* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L742)
+*component* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L940)
 
 Presentational price ladder (DOM): one row per tick around a centre price;
 columns own bids | bid qty | price | ask qty | own offers (| volume).
@@ -7284,6 +7287,9 @@ Props: `PriceLadderViewProps`
 | `showQueue?` | `boolean` |  | Show queue bars and own queue position. Controlled, with `onShowQueueChange`. |
 | `defaultShowQueue?` | `boolean` | `false` |  |
 | `onShowQueueChange?` | `(showQueue: boolean) => void` |  |  |
+| `compact?` | `boolean` |  | Compact: rows only for prices with orders (mine included), with the empty prices between them folded into gap rows. Controlled, with `onCompactChange`. |
+| `defaultCompact?` | `boolean` | `false` |  |
+| `onCompactChange?` | `(compact: boolean) => void` |  |  |
 | `onQueuePanelChange?` | `(open: boolean) => void` |  | The Q panel opened or closed. |
 
 Also accepts the standard HTML attributes and `ref`.
@@ -7300,9 +7306,21 @@ Index of the centre row of a ladder of `rowCount` rows.
 centreIndex(rowCount: number): number
 ```
 
+#### compactLadderRows
+
+*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L171)
+
+Rows of the compact ladder: a row per price in `levels`, a gap row where
+prices were left out, and a spread row between the best offer and bid.
+`open` (exclusive bounds) lists every tick of one gap.
+
+```ts
+compactLadderRows(schedule: TickSchedule, { levels, bestBid, bestAsk, open, }: { levels: readonly number[]; bestBid?: number; bestAsk?: number; open?: { high: number; low: number }; }): CompactLadderRow[]
+```
+
 #### compactQuantity
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L223)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L309)
 
 950, 1.2k, 12k, 1.5M: fits the narrow own-order cells.
 
@@ -7368,7 +7386,7 @@ priceLandmark(price: number, schedule: TickSchedule): "major" | "minor" | undefi
 
 #### queuePositionText
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L242)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L328)
 
 "3rd in queue, 900 ahead" (accessible / tooltip text).
 
@@ -7378,7 +7396,7 @@ queuePositionText(queue: LadderQueue | undefined): string | undefined
 
 #### queueSegments
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L264)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L350)
 
 Queue bar segments, front first. The user's orders always get their own
 segment; neighbouring small orders, and everything after MAX_SEGMENTS,
@@ -7388,7 +7406,27 @@ merge so a busy level stays readable.
 queueSegments(queue: LadderQueue, maxQty: number): QueueSegment[]
 ```
 
+#### ticksBetween
+
+*function* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L148)
+
+Ticks from `low` up to `high` (band-aware).
+
+```ts
+ticksBetween(high: number, low: number, schedule: TickSchedule): number
+```
+
 ### Constants (components/PriceLadder)
+
+#### OPEN_GAP_MAX_ROWS
+
+*const* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L145)
+
+The most prices an open gap shows; a wider one opens from both ends.
+
+```ts
+const OPEN_GAP_MAX_ROWS: 50
+```
 
 #### PRICE_LADDER_SOURCE
 
@@ -7424,7 +7462,7 @@ const RECENTRE_DWELL_MS: 750
 
 #### LadderLevel
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L72)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L79)
 
 A price level of one side of the book.
 
@@ -7435,7 +7473,7 @@ A price level of one side of the book.
 
 #### LadderTradeIntent
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L77)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L84)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -7451,13 +7489,13 @@ Props of [`PriceLadder`](#priceladder).
 
 #### PriceLadderViewProps
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L91)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L98)
 
 Props of [`PriceLadderView`](#priceladderview).
 
 #### QueueSegment
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L248)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L334)
 
 A queue bar segment: one order, or several small ones merged.
 
@@ -7468,6 +7506,33 @@ A queue bar segment: one order, or several small ones merged.
 | `count` | `number` |  | Orders in the segment (> 1 when merged). |
 
 ### Types (components/PriceLadder)
+
+#### CompactLadderRow
+
+*type* · [components/PriceLadder/ladderPrices.ts](../../packages/trading-ui/src/components/PriceLadder/ladderPrices.ts#L124)
+
+A row of the compact ladder, top (highest price) first.
+
+```ts
+type CompactLadderRow = | {
+      kind: "price";
+      price: number;
+      /** An empty price, shown because its gap is open. */
+      open?: boolean;
+    }
+  | {
+      /**
+       * `gap`: empty prices left out between two levels. `spread`: the best
+       * offer and bid are the neighbours; there even when it hides no price.
+       */
+      kind: "gap" | "spread";
+      /** The prices above and below (exclusive). */
+      high: number;
+      low: number;
+      /** Ticks from `low` to `high`: it hides `ticks - 1` prices. */
+      ticks: number;
+    }
+```
 
 #### PriceLadderAction
 
@@ -7482,7 +7547,7 @@ type PriceLadderAction = | { type: "create"; request: CreateOrderRequest }
 
 #### PriceLadderColumn
 
-*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L83)
+*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L90)
 
 ```ts
 type PriceLadderColumn = | "ownBuy"
@@ -7520,7 +7585,7 @@ type PriceLadderOrderEvent = | {
 
 #### PriceLadderTradeMode
 
-*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L69)
+*type* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L76)
 
 ```ts
 type PriceLadderTradeMode = "confirm" | "one-click"
