@@ -44,6 +44,13 @@
       "w": 1900,
       "h": 880,
       "title": "Toolbar: each control where it belongs"
+    },
+    "Mid.dc.html": {
+      "x": 0,
+      "y": 6220,
+      "w": 1760,
+      "h": 1240,
+      "title": "Showing the mid"
     }
   },
   "order": [
@@ -51,7 +58,8 @@
     "Behaviour.dc.html",
     "Queue.dc.html",
     "Compact.dc.html",
-    "Toolbar.dc.html"
+    "Toolbar.dc.html",
+    "Mid.dc.html"
   ],
   "notes": {},
   "designSystems": []

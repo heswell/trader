@@ -74,8 +74,21 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
   - `Centre` or `C` re-centres and resumes following.
   - When the inside market is off-screen, a strip at the top or bottom shows the best bid and offer; clicking it
     centres.
+- **Mid**: the prices between the best bid and offer are tinted, and a dashed line crosses the whole ladder at the mid:
+  through its row when the mid is a price (broken at the number), or between two rows when it isn't. The header adds
+  the value when the panel is at least 460 px wide.
+- **Compact rows** (in the view menu, off by default, saved with the layout): rows only for prices with resting size or
+  my orders, for sparse or wide books.
+  - A thin **gap row** says how many empty prices were left out between two levels. A **spread row** stands in for the
+    prices between bid and offer, with the mid, and stays in the middle while following. A last trade at a hidden price
+    shows in the row that hides it.
+  - Clicking a gap (or Enter on it) lists every price in it, for trading at one of them, until the pointer leaves the
+    prices or the cursor leaves the gap. `B`, `S`, `M` and Delete do nothing on a closed gap; the status line says how
+    to open it. A gap of more than 50 prices opens 25 from each end.
+  - Rows don't come or go while the pointer is over the prices, or during a confirm or a move, so a price never moves
+    under a click. The gap says what it is holding back ("3 ticks · +1 level").
 - **Header** (where you are in the book): instrument and spread, the Follow switch, Centre, and ⋯, the view menu:
-  **Queue** (the queue view) and **Keyboard help** (also `?`), which shows the key reference under the ladder.
+  **Queue** (the queue view), **Compact rows** and **Keyboard help** (also `?`), which shows the key reference under the ladder.
 - **Footer** (how you trade): trade mode (Confirm / 1-click), quantity, and **Cancel all** with the number of my working
   orders, disabled when there are none.
 - **Click-to-trade**: click a bid cell to buy a limit order at that price, or an ask cell to sell.
@@ -134,6 +147,7 @@ Supports every `PriceLadderViewProps` prop except the data props (`bids`, `asks`
 | `enableQueue` | `boolean` | `true` | Offer the queue view (Queue in the view menu and the `Q` panel). |
 | `showQueue` / `defaultShowQueue` / `onShowQueueChange` | `boolean` | `false` | The queue view (Queue in the view menu). Uncontrolled, it's saved with the layout when the ladder has an `id`. |
 | `onQueuePanelChange` | `(open: boolean) => void` | – | The `Q` panel opened or closed. |
+| `compact` / `defaultCompact` / `onCompactChange` | `boolean` | `false` | Compact rows. Uncontrolled, it's saved with the layout when the ladder has an `id`. |
 
 Orders go through `sendTradingRpc` on the ladder's `parentOrders` viewport (`createOrder`, `amendOrder`,
 `cancelOrder`, `cancelAll`). New orders are disabled while the phase is HALTED, CLOSED or POST_CLOSE.
@@ -163,6 +177,7 @@ behind a different data layer.
 | `showQueue` / `defaultShowQueue` / `onShowQueueChange` | `boolean` | Queue bars and own queue position. Off by default. |
 | `queueUnavailableReason` | `string` | Shown in the status line while Queue is on (e.g. L3 off on the server). |
 | `onQueuePanelChange` | `(open: boolean) => void` | |
+| `compact` / `defaultCompact` / `onCompactChange` | `boolean` | Rows only for prices with orders. Off by default. |
 
 ### Keyboard and accessibility
 
@@ -183,6 +198,7 @@ queue, 300 ahead") and own-order cells add your position.
 | `C` | Re-centre and resume following. |
 | `L` | Pause or resume following. |
 | `Q` | Open or close the queue panel for the cursor row. |
+| Enter on a gap (compact rows) | Show every price in the gap. Escape, or moving out of it, closes it. |
 | Escape | Cancel a pending confirm or move, or close the queue panel. |
 
 ### Performance
