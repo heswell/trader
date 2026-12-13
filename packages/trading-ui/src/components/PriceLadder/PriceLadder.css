@@ -86,6 +86,14 @@
   flex-direction: row-reverse;
 }
 
+/* vuu-theme's accent foreground is a dark teal in dark mode (2.7:1): the blue
+   of the own-order columns reads in both */
+.tradingPriceLadder-centre.saltButton {
+  --salt-actionable-accented-foreground: var(
+    --salt-status-info-foreground-informative
+  );
+}
+
 .tradingPriceLadder-cancelAll.saltButton {
   flex: none;
   margin-left: auto;
@@ -99,7 +107,7 @@
 }
 
 .tradingPriceLadder-check {
-  color: var(--salt-content-accent-foreground, var(--salt-accent-foreground));
+  color: var(--salt-status-info-foreground-informative);
   display: inline-block;
   font-weight: var(--salt-text-fontWeight-strong);
   width: 1em;
@@ -219,6 +227,18 @@
 .tradingPriceLadder-midLine[data-columns="6"] {
   --tradingPriceLadder-columns: minmax(3em, 1fr) minmax(4em, 1.2fr)
     minmax(5em, 1fr) minmax(4em, 1.2fr) minmax(3em, 1fr) minmax(4em, 1fr);
+}
+
+/* queue view: room for my place in the queue beside my quantity */
+.tradingPriceLadder[data-queue] {
+  --tradingPriceLadder-columns: minmax(3em, 1.5fr) minmax(4em, 1.05fr)
+    minmax(5em, 0.9fr) minmax(4em, 1.05fr) minmax(3em, 1.5fr);
+}
+
+.tradingPriceLadder[data-queue] .tradingPriceLadder-grid[data-columns="6"],
+.tradingPriceLadder[data-queue] .tradingPriceLadder-midLine[data-columns="6"] {
+  --tradingPriceLadder-columns: minmax(3em, 1.5fr) minmax(4em, 1.05fr)
+    minmax(5em, 0.9fr) minmax(4em, 1.05fr) minmax(3em, 1.5fr) minmax(4em, 1fr);
 }
 
 .tradingPriceLadder-grid:focus-visible {
@@ -483,14 +503,30 @@
   opacity: 1;
 }
 
+/* one line high and wrapping: without room for both, the size ahead wraps out
+   of sight and the place in the queue stays. The empty first item lets the
+   place wrap away too: cut short, #113 would read as 13 */
 .tradingPriceLadder-queuePos {
+  align-content: flex-start;
   color: var(--salt-content-secondary-foreground);
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   font-weight: var(--salt-text-fontWeight);
+  height: 1lh;
   margin-inline: var(--salt-spacing-50);
+  overflow: hidden;
+}
+
+.tradingPriceLadder-queuePos::before {
+  content: "";
+  height: 1lh;
 }
 
 /* before the diamond: "#3·900 ◆ 300" */
 .tradingPriceLadder-ownBuy .tradingPriceLadder-queuePos {
+  justify-content: flex-end;
+  margin-left: 0;
   order: -1;
 }
 

@@ -336,16 +336,19 @@ const isResting = (o: OwnOrder) => o.status !== OrdStatus.PendingNew;
 
 /**
  * Market quantity at a price. Depth covers only the best levels, so a price
- * with my order can drop out of it while the order still rests: use the
- * order-by-order book if there is one, else my own quantity as a minimum.
+ * with my order can drop out of it while the order still rests: beyond the
+ * published levels use the order-by-order book if there is one, else my own
+ * quantity as a minimum. Within them a missing price is empty, and the
+ * order-by-order book, which arrives separately, may not show that yet.
  */
 const marketQuantity = (
   depth: number | undefined,
   queue: LadderQueue | undefined,
   own: OwnOrdersAtPrice | undefined,
+  beyondDepth: boolean,
 ): { qty: number; atLeast?: boolean } => {
   if (depth !== undefined) return { qty: depth };
-  if (queue) return { qty: queue.total };
+  if (queue && beyondDepth) return { qty: queue.total };
   let qty = 0;
   for (const o of own?.orders ?? []) if (isResting(o)) qty += o.leavesQty;
   return qty > 0 ? { qty, atLeast: true } : { qty: 0 };
@@ -492,7 +495,8 @@ const LadderRow = memo(function LadderRow({
         className={`${classBase}-queuePos`}
         title={queuePositionText(queue)}
       >
-        #{queue.ownRank}·{compactQuantity(queue.ownAhead ?? 0)}
+        <span>#{queue.ownRank}</span>
+        <span>·{compactQuantity(queue.ownAhead ?? 0)}</span>
       </span>
     ) : null;
   const queueLabel = (queue: LadderQueue | undefined) =>
@@ -1886,6 +1890,9 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       for (const v of askMap.values()) max = Math.max(max, v);
       return max;
     }, [bidMap, askMap]);
+    // the worst published price on each side: depth says nothing beyond it
+    const lastBidKey = bidMap.size > 0 ? Math.min(...bidMap.keys()) : undefined;
+    const lastAskKey = askMap.size > 0 ? Math.max(...askMap.keys()) : undefined;
     const lastKey = last !== undefined ? priceKey(last) : undefined;
     const cursorKey = cursor ? priceKey(cursor.price) : undefined;
     const dropKey =
@@ -1904,10 +1911,23 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       const key = priceKey(price);
       const ownBuy = ownOrders?.get(ownOrdersKey(Side.Buy, price));
       const ownSell = ownOrders?.get(ownOrdersKey(Side.Sell, price));
-      const bidQueue = queues?.get(ownOrdersKey(Side.Buy, price));
-      const askQueue = queues?.get(ownOrdersKey(Side.Sell, price));
-      const bid = marketQuantity(bidMap.get(key), bidQueue, ownBuy);
-      const ask = marketQuantity(askMap.get(key), askQueue, ownSell);
+      const buyQueue = queues?.get(ownOrdersKey(Side.Buy, price));
+      const sellQueue = queues?.get(ownOrdersKey(Side.Sell, price));
+      const bid = marketQuantity(
+        bidMap.get(key),
+        buyQueue,
+        ownBuy,
+        lastBidKey === undefined || key < lastBidKey,
+      );
+      const ask = marketQuantity(
+        askMap.get(key),
+        sellQueue,
+        ownSell,
+        lastAskKey === undefined || key > lastAskKey,
+      );
+      // no quantity, no queue: its orders have gone and the L3 data lags
+      const bidQueue = bid.qty > 0 ? buyQueue : undefined;
+      const askQueue = ask.qty > 0 ? sellQueue : undefined;
       const cursorCol = !buffer && cursorKey === key ? (cursor?.col ?? -1) : -1;
       if (cursorCol >= 0) {
         activeDescendant = cellId(gridId, slot, COLUMNS[cursorCol]);
