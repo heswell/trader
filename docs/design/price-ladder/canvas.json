@@ -13,43 +13,43 @@
     "Main.dc.html": {
       "x": 0,
       "y": 0,
-      "w": 1720,
-      "h": 1240,
-      "title": "Ladder today, and Follow on / off as proposed"
+      "w": 1304,
+      "h": 1040,
+      "title": "The ladder"
     },
     "Behaviour.dc.html": {
       "x": 0,
-      "y": 1360,
-      "w": 1720,
-      "h": 1320,
-      "title": "How centring follows the market: pinned, today, proposed"
+      "y": 1160,
+      "w": 1676,
+      "h": 660,
+      "title": "How the ladder follows the market"
     },
     "Queue.dc.html": {
       "x": 0,
-      "y": 2800,
-      "w": 1720,
+      "y": 1940,
+      "w": 881,
       "h": 1000,
-      "title": "Queue view and the Q queue panel"
+      "title": "Queue view and panel"
     },
     "Compact.dc.html": {
       "x": 0,
-      "y": 3920,
-      "w": 1720,
-      "h": 1180,
-      "title": "Compact: only the prices with orders"
+      "y": 3060,
+      "w": 881,
+      "h": 1080,
+      "title": "Compact rows"
     },
     "Toolbar.dc.html": {
       "x": 0,
-      "y": 5220,
-      "w": 1900,
-      "h": 880,
-      "title": "Toolbar: each control where it belongs"
+      "y": 4260,
+      "w": 1400,
+      "h": 940,
+      "title": "Header, footer and prompts"
     },
     "Mid.dc.html": {
       "x": 0,
-      "y": 6220,
-      "w": 1760,
-      "h": 1240,
+      "y": 5320,
+      "w": 1304,
+      "h": 820,
       "title": "Showing the mid"
     }
   },
