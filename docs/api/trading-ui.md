@@ -7239,7 +7239,7 @@ Also accepts the standard HTML attributes and `ref`.
 
 #### PriceLadderView
 
-*component* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L1000)
+*component* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L1004)
 
 Presentational price ladder (DOM): one row per tick around a centre price;
 columns own bids | bid qty | price | ask qty | own offers (| volume).
@@ -7407,7 +7407,7 @@ priceLandmark(price: number, schedule: TickSchedule): "major" | "minor" | undefi
 
 #### queuePositionText
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L363)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L366)
 
 "3rd in queue, 900 ahead" (accessible / tooltip text).
 
@@ -7417,7 +7417,7 @@ queuePositionText(queue: LadderQueue | undefined): string | undefined
 
 #### queueSegments
 
-*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L385)
+*function* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L388)
 
 Queue bar segments, front first. The user's orders always get their own
 segment; neighbouring small orders, and everything after MAX_SEGMENTS,
@@ -7539,7 +7539,7 @@ Props of [`PriceLadderView`](#priceladderview).
 
 #### QueueSegment
 
-*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L369)
+*interface* · [components/PriceLadder/PriceLadderView.tsx](../../packages/trading-ui/src/components/PriceLadder/PriceLadderView.tsx#L372)
 
 A queue bar segment: one order, or several small ones merged.
 

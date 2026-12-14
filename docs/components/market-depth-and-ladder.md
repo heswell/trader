@@ -117,13 +117,15 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
     are drawn in the own-order colour. Small orders, and everything after 12 segments, merge into one lighter segment;
     your orders never merge.
   - The own-order cells show your place in the queue and the size ahead of you: `#3·900` is "3rd in queue, 900
-    ahead". With several orders at one price it's the one nearest the front.
+    ahead". With several orders at one price it's the one nearest the front. These columns are wider while Queue is on;
+    without room for both, the size ahead is left out first, then the place. `Q` always shows both.
   - `Q` opens a panel for the cursor row: each order's size, the size ahead of it and its age, yours highlighted. It
     follows the cursor; the cursor column picks the side, and on the price column the side the price is on.
   - Your orders are matched through the OMS: `childOrders.exchangeOrderId` of your working LIMIT orders equals
     `bookOrders.orderId`. The feed itself is anonymous.
   - The quantities stay the L2 `depth` sizes. The two tables arrive separately, so for up to one publish interval
-    (100 ms) the segments may not add up exactly to the number.
+    (100 ms) the segments may not add up exactly to the number. A price missing from the published levels is empty,
+    whatever the queue still says.
   - With `exchangeSim.bookOrders=0` the table is empty; turning Queue on then says "Order-by-order data isn't
     enabled on this server".
   - `bookOrders` and `childOrders` are only subscribed while the queue or the panel is showing.

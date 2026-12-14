@@ -28,6 +28,7 @@ import {
   ladderPrices,
   ladderReferencePrice,
   insideMarketOffScreen,
+  type LadderQueue,
   type LadderQueues,
   needsRecentre,
   priceLandmark,
@@ -508,6 +509,46 @@ describe("PriceLadderView", () => {
     // not acknowledged yet: not in the market
     rerender(view(asks, { ...mine, status: OrdStatus.PendingNew }));
     expect(askCell()?.textContent).toBe("");
+  });
+
+  test("a level that has gone from the depth isn't kept by a lagging queue", () => {
+    const queues: LadderQueues = new Map([
+      [
+        ownOrdersKey(Side.Sell, 101),
+        {
+          side: Side.Sell,
+          price: 101,
+          total: 400,
+          orders: [{ size: 400, own: false, orderId: "x" }],
+        } as unknown as LadderQueue,
+      ],
+    ]);
+    const view = (levels: typeof asks) => (
+      <PriceLadderView
+        tickSchedule={schedule}
+        rowCount={15}
+        bids={[{ price: 100, size: 500 }]}
+        asks={levels}
+        queues={queues}
+        defaultShowQueue
+      />
+    );
+    const askCell = () =>
+      rowAt(container, 101)?.querySelector("[data-col=ask]");
+    const segments = () =>
+      askCell()?.querySelectorAll(".tradingPriceLadder-segment").length;
+    const { container, rerender } = render(
+      view([
+        { price: 101, size: 400 },
+        { price: 102, size: 300 },
+      ]),
+    );
+    expect(askCell()?.textContent).toBe("400");
+    expect(segments()).toBe(1);
+    // lifted: the depth says so before the order-by-order book does
+    rerender(view([{ price: 102, size: 300 }]));
+    expect(askCell()?.textContent).toBe("");
+    expect(segments()).toBe(0);
   });
 
   describe("compact rows", () => {
