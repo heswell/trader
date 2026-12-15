@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Baskets as workspace panels, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#00457E}a:hover{color:#002B50}
+button,input{font:inherit;color:inherit}
+.g{--panel:#FFFFFF;--line:#EBEDEF;--split:#D5D9DD;--fg:#1F2329;--fg2:#4A525D;--fg3:#5B6470;--sel:#E8EEF6;--track:#E3E7EC;--field:#AEB6C1;--acc:#6D18BD;--accfg:#FFFFFF;--tg:#F5F7F8;--tgb:rgba(0,0,0,.18);--chip:#FFFFFF;--buy:#006B48;--sell:#B3261E;--neg:#B3261E;--negs:#C62828;--warn:#7A5200;--warnbg:#FFF3CC;--negbg:#FDF1F0;--ed:#2F6FD6;--bar:#3B82D9;--done:#1E7F45;--new:#2670C8;--part:#B07800;
+font-family:'Nunito Sans',system-ui,sans-serif;font-size:12px;color:var(--fg);background:var(--panel);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;box-sizing:border-box}
+.g.dark{--panel:#101820;--line:#232B33;--split:#313A42;--fg:#E6E8EB;--fg2:#B8BEC6;--fg3:#A3A9B1;--sel:#1E2C3D;--track:#30353C;--field:#5A636D;--acc:#B98AF0;--accfg:#101820;--tg:#1A2229;--tgb:rgba(255,255,255,.18);--chip:#101820;--buy:#4FC27A;--sell:#F0705F;--neg:#F0857A;--negs:#E5534B;--warn:#E8C063;--warnbg:#3A2F12;--negbg:#2E1E1E;--ed:#7FB2FF;--bar:#5B9BE6;--done:#4FC27A;--new:#7FB2FF;--part:#E0A63A}
+.g *{box-sizing:border-box}
+.hd{height:40px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.btn{height:24px;padding:0 12px;border-radius:6px;border:1px solid var(--field);background:transparent;font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.btn.neg{border-color:var(--neg);color:var(--neg)}
+.btn.foc{outline:2px dotted #00457E;outline-offset:2px}
+.tg{display:inline-flex;background:var(--tg);border:1px solid var(--tgb);border-radius:4px;padding:1px}
+.tg button{height:20px;padding:0 10px;border:1px solid transparent;border-radius:3px;background:transparent;font-size:11px;font-weight:600;color:var(--fg2)}
+.tg button[aria-pressed=true]{background:var(--chip);border-color:var(--tgb);color:var(--fg);font-weight:700}
+.f{height:24px;border:1px solid var(--field);border-radius:4px;background:var(--panel);padding:0 8px;font-size:12px}
+.sel{display:inline-flex;align-items:center;justify-content:space-between;gap:8px}
+.sel::after{content:"";width:5px;height:5px;border-right:1.4px solid var(--fg3);border-bottom:1.4px solid var(--fg3);transform:rotate(45deg) translate(-1px,-1px)}
+.t{font-size:12px;line-height:normal;color:var(--fg);width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.t th,.t td{height:26px;padding:0 8px;border-bottom:1px solid var(--line);text-align:left;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t thead th{height:28px;font-weight:700;color:var(--fg2)}
+.t .n{text-align:right}.mut{color:var(--fg3)}.buy{color:var(--buy);font-weight:700}
+.in{height:20px;width:100%;border:1px solid var(--field);border-radius:2px;background:var(--panel);padding:0 5px;text-align:right;font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.ft{height:30px;flex:none;display:flex;align-items:center;gap:16px;padding:0 10px;border-top:1px solid var(--line);color:var(--fg3);white-space:nowrap;margin-top:auto;background:var(--panel)}
+.kp{display:flex;flex-direction:column;gap:2px}.kp span{font-size:11px;color:var(--fg3)}.kp b{font-size:15px;font-weight:700}
+.it{display:block;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.trk{display:inline-block;height:4px;border-radius:2px;background:var(--track);overflow:hidden;vertical-align:middle;position:relative}.trk i{display:block;height:100%;background:var(--bar)}
+</style>
+</helmet>
+<div style="width:1280px;height:760px;background:#101820"><dc-import name="Panel" mode="dark" hint-size="1280px,760px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

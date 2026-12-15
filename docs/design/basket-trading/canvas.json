@@ -1,0 +1,98 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-13T09:00:00Z"
+  },
+  "title": "Basket trading",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 760,
+      "title": "1 \u00b7 Draft: weights, quantities and limit checks"
+    },
+    "MainDark.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 760,
+      "title": "1 \u00b7 Draft, dark"
+    },
+    "NewBasket.dc.html": {
+      "x": 0,
+      "y": 880,
+      "w": 1280,
+      "h": 760,
+      "title": "2 \u00b7 New basket from an index"
+    },
+    "EditWeights.dc.html": {
+      "x": 1360,
+      "y": 880,
+      "w": 1280,
+      "h": 760,
+      "title": "3 \u00b7 Weights changed: scale or keep as cash"
+    },
+    "CheckSend.dc.html": {
+      "x": 0,
+      "y": 1760,
+      "w": 1280,
+      "h": 760,
+      "title": "4 \u00b7 Check and send: over-limit line settled first"
+    },
+    "Live.dc.html": {
+      "x": 1360,
+      "y": 1760,
+      "w": 1280,
+      "h": 760,
+      "title": "5 \u00b7 Working: progress, slippage, retry"
+    },
+    "LiveDark.dc.html": {
+      "x": 1360,
+      "y": 2640,
+      "w": 1280,
+      "h": 760,
+      "title": "5 \u00b7 Working, dark"
+    },
+    "Panel.dc.html": {
+      "x": 0,
+      "y": 3520,
+      "w": 1280,
+      "h": 760,
+      "title": "6 \u00b7 Workspace panels: draft and working, narrow"
+    },
+    "PanelDark.dc.html": {
+      "x": 1360,
+      "y": 3520,
+      "w": 1280,
+      "h": 760,
+      "title": "6 \u00b7 Workspace panels, dark"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "MainDark.dc.html",
+    "NewBasket.dc.html",
+    "EditWeights.dc.html",
+    "CheckSend.dc.html",
+    "Live.dc.html",
+    "LiveDark.dc.html",
+    "Panel.dc.html",
+    "PanelDark.dc.html"
+  ],
+  "notes": {
+    "t": {
+      "x": 0,
+      "y": -300,
+      "text": "Basket trading: define, weight, send, follow",
+      "kind": "title1",
+      "maxW": 2640
+    }
+  },
+  "designSystems": []
+}
