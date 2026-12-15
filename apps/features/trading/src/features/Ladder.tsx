@@ -4,7 +4,7 @@ import {
   fillStyle,
   type PickerFeatureProps,
   ToolbarPicker,
-  useAccountToolbar,
+  useAccountSelector,
   useFeatureLinkGroup,
   withFeatureRoot,
 } from "./shared";
@@ -18,15 +18,19 @@ const Ladder = ({
     "PriceLadder:ladder",
     defaultLinkGroup,
   );
-  const { account, toolbar } = useAccountToolbar(
-    showInstrumentPicker && !followsActive ? (
-      <ToolbarPicker id="ladder-picker" linkGroup={linkGroup} />
-    ) : null,
-  );
+  // the book sits with the other order settings, in the ladder's footer
+  const { account, selector } = useAccountSelector();
   return (
-    <FeatureFrame toolbar={toolbar}>
+    <FeatureFrame
+      toolbar={
+        showInstrumentPicker && !followsActive ? (
+          <ToolbarPicker id="ladder-picker" linkGroup={linkGroup} />
+        ) : undefined
+      }
+    >
       <PriceLadder
         account={account}
+        footerContent={selector}
         defaultQuantity={100}
         id="ladder"
         linkGroup={linkGroup}

@@ -7,10 +7,18 @@ import {
   type CreateOrderResponse,
   OrdType,
   type RpcName,
+  Side,
   TimeInForce,
 } from "@heswell/trading-schemas";
 import cx from "clsx";
-import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { connectionBlockedReason } from "../OrderTicket/useOrderTicket";
 import { useStaleData } from "../StaleIndicator/useStaleData";
 import { sendTradingRpc, TradingRpcError } from "../../data/tradingRpc";
@@ -36,7 +44,7 @@ import {
   rpcRejectEvent,
   type TradingOrderEvent,
 } from "../../notifications/tradingOrderEvents";
-import { formatPrice } from "../../utils/formatting";
+import { formatPrice, formatQuantity } from "../../utils/formatting";
 import {
   instrumentTickSchedule,
   isInactivePhase,
@@ -187,6 +195,27 @@ const toRpcError = (err: unknown, rpcName: RpcName) =>
     ? err
     : new TradingRpcError(rpcName, `INTERNAL_ERROR: ${String(err)}`);
 
+/** How long a confirmation stays in the status line (an error stays). */
+export const STATUS_INFO_MS = 6_000;
+
+/** What an order's status means, as a word after what was done. */
+const statusWord = (status: OrdStatus) => {
+  switch (status) {
+    case OrdStatus.PendingNew:
+      return "sent";
+    case OrdStatus.New:
+      return "accepted";
+    case OrdStatus.Rejected:
+      return "rejected";
+    case OrdStatus.PartiallyFilled:
+      return "part filled";
+    case OrdStatus.Filled:
+      return "filled";
+    default:
+      return String(status).toLowerCase();
+  }
+};
+
 /**
  * Price ladder (depth of market) bound to live data: EXCHANGE depth,
  * instrumentPrices and (optionally) trades for the selected instrument (or
@@ -320,6 +349,23 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
       text: string;
       kind: "info" | "error";
     }>();
+    // a confirmation fades and goes; an error stays until the next action
+    useEffect(() => {
+      if (status?.kind !== "info") return;
+      const timer = setTimeout(() => setStatus(undefined), STATUS_INFO_MS);
+      return () => clearTimeout(timer);
+    }, [status]);
+    // a new message, even with the same text, starts its fade again
+    const statusSeq = useRef({ status, n: 0 });
+    if (statusSeq.current.status !== status) {
+      statusSeq.current = { status, n: statusSeq.current.n + 1 };
+    }
+    // about another instrument: not this one
+    const statusRic = useRef(ric);
+    if (statusRic.current !== ric) {
+      statusRic.current = ric;
+      if (status) setStatus(undefined);
+    }
     const notifications = useTradingNotifications();
     const notify = useCallback(
       (event: TradingOrderEvent) => {
@@ -369,7 +415,7 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
             { connectionState },
           );
           setStatus({
-            text: `${response.orderId} ${response.status}`,
+            text: `${side === Side.Buy ? "Buy" : "Sell"} ${formatQuantity(quantity)} ${ric} at ${fmt(price)} ${statusWord(response.status)} (${response.orderId})`,
             kind: "info",
           });
           callbacks.current.onOrderEvent?.({
@@ -394,6 +440,7 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
         clOrdIdPrefix,
         dataSource,
         fail,
+        fmt,
         connectionState,
       ],
     );
@@ -435,7 +482,7 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
                 { connectionState },
               );
               setStatus({
-                text: `${order.orderId} → ${fmt(price)} ${response.status}`,
+                text: `${order.side === Side.Buy ? "Buy" : "Sell"} ${formatQuantity(order.leavesQty)} ${order.ric} moved to ${fmt(price)}${response.status === OrdStatus.Rejected ? ": rejected" : ""} (${order.orderId})`,
                 kind: "info",
               });
               callbacks.current.onOrderEvent?.({
@@ -463,7 +510,7 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
           { connectionState },
         );
         setStatus({
-          text: `Cancelled ${response.orderIds.length} order(s)`,
+          text: `Cancelled ${response.orderIds.length} ${ric} order${response.orderIds.length === 1 ? "" : "s"}`,
           kind: "info",
         });
         callbacks.current.onOrderEvent?.({
@@ -548,7 +595,17 @@ export const PriceLadder = forwardRef<HTMLDivElement, PriceLadderProps>(
           data-link-group={linkGroup}
           ric={ric}
           showVolume={showVolume}
-          status={status?.text}
+          status={
+            status ? (
+              // a new message starts its fade again
+              <span
+                key={statusSeq.current.n}
+                className="tradingPriceLadder-statusText"
+              >
+                {status.text}
+              </span>
+            ) : undefined
+          }
           statusKind={status?.kind}
           tickSchedule={tickSchedule}
           toolbarStart={toolbarStart}

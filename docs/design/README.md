@@ -47,7 +47,7 @@ boards are now history, the code is the source of truth), **Superseded**.
 | --- | --- | --- | --- | --- |
 | Order ticket review (keyboard-first critique of current ticket) | Built | [page](https://claude.ai/artifact/DJyPP6tkJUnPJUMHPtkAWY) | [plan](https://claude.ai/artifact/D8tjXywxUAy7i94uyHne4F) | [order-ticket-review](order-ticket-review/README.md) |
 | Order ticket concept | Built | [page](https://claude.ai/artifact/MxNxyfCP55hoipn4bX9LHk) | [plan](https://claude.ai/artifact/D8tjXywxUAy7i94uyHne4F) | [order-ticket-concept](order-ticket-concept/README.md) |
-| Price ladder (following the market, header / footer, mid line, compact rows, queue view, Cancel all prompt; canvas holds the ladder as built only and is kept current) | Built (#170–#174) | [canvas](https://claude.ai/artifact/8M8CcNjsrJmJhhJ7WXNwQo) | | [price-ladder](price-ladder/README.md) |
+| Price ladder (following the market, header / footer, mid line, compact rows, queue view, Cancel all prompt; canvas holds the ladder as built only and is kept current) | Built (#170–#174); Following On \| Off, book in footer, orders beyond: building | [canvas](https://claude.ai/artifact/8M8CcNjsrJmJhhJ7WXNwQo) | | [price-ladder](price-ladder/README.md) |
 
 ## Orders, fills and blotters
 

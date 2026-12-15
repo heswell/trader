@@ -298,8 +298,10 @@ describe("PriceLadderView", () => {
     expect(onTrade).toHaveBeenCalledTimes(1);
     // scrolling turns Follow off; C re-centres and follows again; the switch
     // turns it back on too
-    const follow = () =>
-      screen.getByRole("switch", { name: "Follow" }) as HTMLInputElement;
+    const followOn = () => screen.getByRole("radio", { name: "On" });
+    const follow = () => ({
+      checked: followOn().getAttribute("aria-checked") === "true",
+    });
     expect(follow().checked).toBe(true);
     for (let i = 0; i < 8; i++) fireEvent.keyDown(g, { key: "ArrowUp" });
     expect(follow().checked).toBe(false);
@@ -308,7 +310,7 @@ describe("PriceLadderView", () => {
     expect(follow().checked).toBe(true);
     for (let i = 0; i < 8; i++) fireEvent.keyDown(g, { key: "ArrowUp" });
     expect(follow().checked).toBe(false);
-    fireEvent.click(follow());
+    fireEvent.click(followOn());
     expect(follow().checked).toBe(true);
   });
 
@@ -363,17 +365,74 @@ describe("PriceLadderView", () => {
     fireEvent.pointerLeave(body);
     expect(centreRow()).toBe("107.5");
     // Follow off: the market walks off the top, the edge strip says where it is
-    fireEvent.click(screen.getByRole("switch", { name: "Follow" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Off" }));
     rerender(view(111, 112));
     expect(centreRow()).toBe("107.5");
     const edge = screen.getByRole("button", { name: /Best bid .* above/ });
     fireEvent.click(edge);
     expect(centreRow()).toBe("111.5");
     expect(
-      (screen.getByRole("switch", { name: "Follow" }) as HTMLInputElement)
-        .checked,
+      screen.getByRole("radio", { name: "On" }).getAttribute("aria-checked") ===
+        "true",
     ).toBe(true);
     expect(screen.queryByRole("button", { name: /Best bid/ })).toBeNull();
+  });
+
+  test("my orders beyond the rows are marked at the edge, and a click goes there", () => {
+    const orders = [
+      ownOrder({ orderId: "O-1", side: Side.Sell, price: 110 }),
+      ownOrder({ orderId: "O-2", side: Side.Sell, price: 110 }),
+      ownOrder({ orderId: "O-3", side: Side.Buy, price: 90 }),
+      ownOrder({ orderId: "O-4", side: Side.Buy, price: 85 }),
+    ];
+    render(
+      <PriceLadderView
+        tickSchedule={schedule}
+        bids={bids}
+        asks={asks}
+        rowCount={11}
+        ownOrders={ownMap(orders)}
+      />,
+    );
+    expect(row(110)).toBeNull();
+    const above = screen.getByRole("button", {
+      name: "My offers (2) at 110.00 above",
+    });
+    expect(
+      screen.getByRole("button", {
+        name: "My bids (2), nearest 90.00 below",
+      }),
+    ).toBeTruthy();
+    fireEvent.click(above);
+    expect(cell(110, "ownSell")?.textContent).toBe("400 (2)");
+    expect(
+      screen.getByRole("radio", { name: "On" }).getAttribute("aria-checked") ===
+        "true",
+    ).toBe(false);
+    expect(screen.queryByRole("button", { name: /My offers/ })).toBeNull();
+    // the bids are further below now
+    expect(
+      screen.getByRole("button", { name: "My bids (2), nearest 90.00 below" }),
+    ).toBeTruthy();
+  });
+
+  test("one order beyond the rows; none inside them", () => {
+    render(
+      <PriceLadderView
+        tickSchedule={schedule}
+        bids={bids}
+        asks={asks}
+        rowCount={11}
+        ownOrders={ownMap([
+          ownOrder({ orderId: "O-1", side: Side.Sell, price: 110 }),
+          ownOrder({ orderId: "O-2", side: Side.Buy, price: 99.5 }),
+        ])}
+      />,
+    );
+    expect(
+      screen.getByRole("button", { name: "My offer at 110.00 above" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /below/ })).toBeNull();
   });
 
   const rowAt = (container: HTMLElement, price: number) =>
@@ -451,7 +510,8 @@ describe("PriceLadderView", () => {
     expect(marked()).toEqual(["100.5 on"]);
     rerender(view(99, 103));
     expect(marked()).toEqual(["100.5 on"]);
-    fireEvent.click(screen.getByRole("button", { name: /^Centre/ }));
+    // On again, while already on: centres now
+    fireEvent.click(screen.getByRole("radio", { name: "On" }));
     expect(marked()).toEqual(["101 on"]);
     // the bid trades through the line: at once
     rerender(view(101, 102));
@@ -876,6 +936,14 @@ describe("PriceLadder (local data)", () => {
       tick();
       expect(cell(price, "ownBuy")?.textContent).toBe("400");
     });
+    const statusLine = () =>
+      document.querySelector(".tradingPriceLadder-status")?.textContent ?? "";
+    // what was done, not just an order id and a status
+    expect(statusLine()).toMatch(
+      new RegExp(
+        `^Buy 400 ${book.ric.replace(".", "\\.")} at \\S+ (accepted|sent) \\(O-`,
+      ),
+    );
 
     // keyboard move one tick down = amendOrder
     const g = grid();
@@ -891,6 +959,7 @@ describe("PriceLadder (local data)", () => {
       expect(cell(target, "ownBuy")?.textContent).toBe("400");
       expect(cell(price, "ownBuy")?.textContent).toBe("");
     });
+    expect(statusLine()).toMatch(/^Buy 400 \S+ moved to \S+ \(O-/);
 
     // Delete at the cursor = cancelOrder
     fireEvent.click(cell(target, "ownBuy") as HTMLElement);

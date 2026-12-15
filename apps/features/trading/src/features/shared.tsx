@@ -164,17 +164,26 @@ export const withFeatureRoot = <P extends object>(
   return Feature;
 };
 
-/** An account dropdown + the selected account (for depth / ladder). */
-export const useAccountToolbar = (before?: ReactNode) => {
+/** An account dropdown + the selected account. */
+export const useAccountSelector = () => {
   const [account, setAccount, accounts] = useSelectedAccount();
+  const selector = (
+    <AccountSelector
+      accounts={accounts}
+      onChange={setAccount}
+      value={account}
+    />
+  );
+  return { account, selector };
+};
+
+/** An account dropdown + the selected account (for depth / chart). */
+export const useAccountToolbar = (before?: ReactNode) => {
+  const { account, selector } = useAccountSelector();
   const toolbar = (
     <>
       {before}
-      <AccountSelector
-        accounts={accounts}
-        onChange={setAccount}
-        value={account}
-      />
+      {selector}
     </>
   );
   return { account, toolbar };

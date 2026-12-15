@@ -53,6 +53,8 @@
 /* footer: how you trade, under the prices you click */
 .tradingPriceLadder-footer {
   container-type: inline-size;
+  flex-wrap: wrap;
+  row-gap: var(--salt-spacing-100);
   border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
     var(--salt-separable-tertiary-borderColor);
 }
@@ -81,17 +83,11 @@
   }
 }
 
-/* follow switch: label before the track (Salt puts it after) */
-.tradingPriceLadder-follow.saltSwitch {
-  flex-direction: row-reverse;
-}
-
-/* vuu-theme's accent foreground is a dark teal in dark mode (2.7:1): the blue
-   of the own-order columns reads in both */
-.tradingPriceLadder-centre.saltButton {
-  --salt-actionable-accented-foreground: var(
-    --salt-status-info-foreground-informative
-  );
+/* Following On | Off: its label beside it, like the footer's trade mode */
+.tradingPriceLadder-following {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--salt-spacing-75);
 }
 
 .tradingPriceLadder-cancelAll.saltButton {
@@ -153,7 +149,41 @@
   bottom: 0;
 }
 
-.tradingPriceLadder-edge:focus-visible {
+/* my orders priced beyond the rows; click to go to the nearest */
+.tradingPriceLadder-ownEdge {
+  background: var(--salt-status-info-background);
+  border: none;
+  border-block: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--salt-status-info-borderColor);
+  color: var(--salt-status-info-foreground-informative);
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--salt-text-fontWeight-strong);
+  height: var(--tradingPriceLadder-rowHeight);
+  left: 0;
+  padding: 0 var(--salt-spacing-100);
+  position: absolute;
+  right: 0;
+}
+
+.tradingPriceLadder-ownEdge[data-edge="above"] {
+  top: var(--tradingPriceLadder-rowHeight);
+}
+
+.tradingPriceLadder-ownEdge[data-edge="above"][data-stacked] {
+  top: calc(2 * var(--tradingPriceLadder-rowHeight));
+}
+
+.tradingPriceLadder-ownEdge[data-edge="below"] {
+  bottom: 0;
+}
+
+.tradingPriceLadder-ownEdge[data-edge="below"][data-stacked] {
+  bottom: var(--tradingPriceLadder-rowHeight);
+}
+
+.tradingPriceLadder-edge:focus-visible,
+.tradingPriceLadder-ownEdge:focus-visible {
   outline: var(--salt-focused-outline);
   outline-offset: calc(-1 * var(--salt-focused-outlineWidth, 2px));
 }
@@ -163,26 +193,133 @@
   min-width: 4em;
 }
 
-.tradingPriceLadder-qtyInput.saltInput {
-  flex: 0 1 7em;
-  min-width: 7em;
+/* every footer control is 24 px tall: the order settings' frame */
+.tradingPriceLadder-footer {
+  --tradingPriceLadder-controlHeight: calc(var(--salt-size-base) + 4px);
+}
+
+.tradingPriceLadder-footer .saltDropdown.saltDropdown,
+.tradingPriceLadder-cancelAll.saltButton.saltButton {
+  height: var(--tradingPriceLadder-controlHeight);
+  min-height: var(--tradingPriceLadder-controlHeight);
+}
+
+/* Quantity | Confirm | 1-click in one frame, the raised toggle group look:
+   a faint track with a hairline border */
+.tradingPriceLadder-orderSettings {
+  --tradingPriceLadder-frameColor: color-mix(
+    in srgb,
+    var(--salt-content-primary-foreground) 18%,
+    transparent
+  );
+  align-items: center;
+  background: var(--salt-container-secondary-background);
+  border: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--tradingPriceLadder-frameColor);
+  border-radius: 4px;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  gap: 1px;
+  height: var(--tradingPriceLadder-controlHeight);
+  padding: 1px;
+}
+
+.tradingPriceLadder-qtyInput.saltInput.saltInput {
+  border-radius: 3px;
+  flex: 1 1 5em;
+  height: 100%;
+  min-height: 0;
+  min-width: 4em;
+  width: 5em;
+}
+
+.tradingPriceLadder-tradeMode.saltToggleButtonGroup {
+  flex: 2 1 auto;
+}
+
+/* the book: as wide as its name, up to the room left */
+.tradingPriceLadder-footerContent {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 6em;
+}
+
+.tradingPriceLadder-footerContent .saltDropdown {
+  max-width: 16em;
+  min-width: 6em;
   width: auto;
 }
 
+/* The ladder's toggle groups (Following, trade mode) are tighter than the
+   theme's: its rule (.salt-theme.vuu-theme .saltToggleButtonGroup-horizontal
+   .saltToggleButton) would otherwise win */
+.tradingPriceLadder .saltToggleButtonGroup.saltToggleButtonGroup
+  .saltToggleButton.saltToggleButton {
+  padding-inline: var(--salt-spacing-100);
+}
+
+/* only takes effect in a narrow footer: book and trade mode on one row,
+   quantity and Cancel all on the next */
 /* narrow: tighter buttons, so a long quantity still shows in full next to
    "Cancel all (12)" */
 @container (max-width: 440px) {
-  .tradingPriceLadder-footer .saltToggleButton.saltToggleButton,
+  .tradingPriceLadder
+    .tradingPriceLadder-footer
+    .saltToggleButtonGroup.saltToggleButtonGroup
+    .saltToggleButton.saltToggleButton,
   .tradingPriceLadder-cancelAll.saltButton.saltButton {
     padding-inline: var(--salt-spacing-75);
   }
 }
 
+/* Too narrow for one row with the book (about 415 px): the order settings
+   across the top, then the book, taking the rest of its row, and Cancel all.
+   (The footer is the container, so it can't be styled from here: it always
+   wraps.) */
+@container (max-width: 415px) {
+  .tradingPriceLadder-orderSettings:has(~ .tradingPriceLadder-footerContent) {
+    flex: 1 1 100%;
+  }
+  .tradingPriceLadder-tradeMode .saltToggleButton {
+    flex: 1;
+  }
+  .tradingPriceLadder-footerContent {
+    flex: 1 1 auto;
+  }
+  .tradingPriceLadder-footerContent .saltDropdown {
+    max-width: none;
+    width: 100%;
+  }
+}
+
+/* narrow header: the group keeps its name for screen readers */
+@container (max-width: 340px) {
+  .tradingPriceLadder-following > span:first-child {
+    display: none;
+  }
+}
+
+/* the confirm covers the footer while an order waits: the footer keeps its
+   height, so the prices above don't move */
+.tradingPriceLadder-footerArea {
+  flex: none;
+  position: relative;
+}
+
+.tradingPriceLadder-footerArea[data-confirming] .tradingPriceLadder-footer {
+  visibility: hidden;
+}
+
 .tradingPriceLadder-confirm {
+  border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--salt-separable-tertiary-borderColor);
+  box-sizing: border-box;
+  inset: 0;
+  position: absolute;
   align-items: center;
   border-bottom: none;
   border-right: none;
-  border-top: none;
   margin: 0;
   background: var(--salt-container-secondary-background);
   border-left: var(--salt-size-indicator, 2px) var(--salt-borderStyle-solid)
@@ -749,6 +886,27 @@
   padding: 0 var(--salt-spacing-100);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* a confirmation fades out over its last second (STATUS_INFO_MS) */
+.tradingPriceLadder-status[data-kind="info"] .tradingPriceLadder-statusText {
+  animation: tradingPriceLadder-statusFade 6s linear forwards;
+}
+
+@keyframes tradingPriceLadder-statusFade {
+  0%,
+  83% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tradingPriceLadder-status[data-kind="info"] .tradingPriceLadder-statusText {
+    animation: none;
+  }
 }
 
 .tradingPriceLadder-status[data-kind="error"] {

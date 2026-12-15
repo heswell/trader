@@ -16,10 +16,8 @@ import {
   MenuItem,
   MenuPanel,
   MenuTrigger,
-  Switch,
   ToggleButton,
   ToggleButtonGroup,
-  Tooltip,
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
@@ -106,6 +104,11 @@ export interface PriceLadderViewProps
   ric?: string;
   /** Content at the start of the toolbar (e.g. a LinkGroupSelector). */
   toolbarStart?: ReactNode;
+  /**
+   * Content in the footer after the quantity and trade mode: what orders
+   * are placed with, e.g. the book (account) selector.
+   */
+  footerContent?: ReactNode;
   /** Price formatting (priceDecimals / tickSize / tickBands). */
   priceFormat?: PriceFormat;
   /** Tick schedule: the ladder has one row per tick. Required to render rows. */
@@ -637,6 +640,7 @@ interface LadderFooterProps {
   onCancelAll?: () => void;
   /** My working orders on this instrument. */
   workingOrderCount: number;
+  start?: ReactNode;
 }
 
 const MoreIcon = () => (
@@ -688,6 +692,7 @@ const LadderHeader = memo(function LadderHeader({
   spreadText,
   start,
 }: LadderHeaderProps) {
+  const followingId = useId();
   return (
     <div className={`${classBase}-toolbar`}>
       {start}
@@ -699,30 +704,31 @@ const LadderHeader = memo(function LadderHeader({
         <span className={`${classBase}-mid`}>mid {midText}</span>
       ) : null}
       <span className={`${classBase}-toolbarEnd`}>
-        <Tooltip
-          content={
-            autoCentre
-              ? "Following the market. Scrolling, or L, turns it off"
-              : "Not following. Turn on (L) to follow the market"
-          }
-        >
-          <Switch
-            className={`${classBase}-follow`}
-            checked={autoCentre}
-            label="Follow"
-            onChange={(e) => setAutoCentre(e.target.checked)}
-          />
-        </Tooltip>
-        <Button
-          appearance="bordered"
-          className={`${classBase}-centre`}
-          sentiment="accented"
-          onClick={recentre}
-          aria-label="Centre (C)"
-        >
-          <CentreIcon />
-          Centre
-        </Button>
+        {/* Following and centring are one thing: On goes back to the market
+            now and follows it (as C does, even when already on); Off stays
+            put (as scrolling or L does) */}
+        <span className={`${classBase}-following`}>
+          <span id={followingId}>Following</span>
+          <ToggleButtonGroup
+            aria-labelledby={followingId}
+            value={autoCentre ? "on" : "off"}
+            onChange={(e: SyntheticEvent<HTMLButtonElement>) => {
+              if (e.currentTarget.value === "off") setAutoCentre(false);
+              else recentre();
+            }}
+          >
+            <ToggleButton
+              value="on"
+              title="Go to the market and follow it (C)"
+              onClick={autoCentre ? recentre : undefined}
+            >
+              On
+            </ToggleButton>
+            <ToggleButton value="off" title="Stay where it is (L)">
+              Off
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </span>
         <Menu>
           <MenuTrigger>
             <Button
@@ -789,32 +795,43 @@ const LadderFooter = memo(function LadderFooter({
   setTradeMode,
   tradeMode,
   workingOrderCount,
+  start,
 }: LadderFooterProps) {
   return (
     <div className={`${classBase}-footer`}>
-      <ToggleButtonGroup
-        aria-label="Trade mode"
-        value={tradeMode}
-        onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
-          setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
-        }
-      >
-        <ToggleButton value="confirm">Confirm</ToggleButton>
-        <ToggleButton value="one-click">1-click</ToggleButton>
-      </ToggleButtonGroup>
-      <Input
-        bordered
-        className={`${classBase}-qtyInput`}
-        startAdornment={<span aria-hidden>Qty</span>}
-        inputProps={{
-          "aria-label": "Order quantity",
-          inputMode: "numeric",
-          "aria-invalid": invalidQuantity || undefined,
-        }}
-        value={quantityText}
-        onChange={onQuantityText}
-        validationStatus={invalidQuantity ? "error" : undefined}
-      />
+      {/* the next order: how much, and how it is sent, as one control */}
+      <div className={`${classBase}-orderSettings`}>
+        <Input
+          bordered
+          className={`${classBase}-qtyInput`}
+          placeholder="Quantity"
+          inputProps={{
+            "aria-label": "Order quantity",
+            inputMode: "numeric",
+            "aria-invalid": invalidQuantity || undefined,
+          }}
+          value={quantityText}
+          onChange={onQuantityText}
+          validationStatus={invalidQuantity ? "error" : undefined}
+        />
+        <ToggleButtonGroup
+          aria-label="Trade mode"
+          className={`${classBase}-tradeMode`}
+          // the frame is the order settings', not the group's (inline, as a
+          // host may style groups by ID)
+          style={{ background: "none", border: "none", padding: 0 }}
+          value={tradeMode}
+          onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
+            setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
+          }
+        >
+          <ToggleButton value="confirm">Confirm</ToggleButton>
+          <ToggleButton value="one-click">1-click</ToggleButton>
+        </ToggleButtonGroup>
+      </div>
+      {start ? (
+        <div className={`${classBase}-footerContent`}>{start}</div>
+      ) : null}
       {onCancelAll ? (
         <Button
           appearance="solid"
@@ -1040,6 +1057,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       showVolume = false,
       status,
       toolbarStart,
+      footerContent,
       statusKind = "info",
       tickSchedule,
       tradeMode: tradeModeProp,
@@ -2091,6 +2109,58 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         };
       }
     }
+    // my orders priced beyond the rows: say where the nearest is, click to
+    // go there. Compact rows already include every price I have an order at.
+    const beyond: {
+      side: "above" | "below";
+      text: string;
+      price: number;
+      orderSide: Side;
+    }[] = [];
+    if (!message && !compact && prices.length > 0 && ownOrders?.size) {
+      const top = prices[0];
+      const bottom = prices[prices.length - 1];
+      for (const side of ["above", "below"] as const) {
+        const levels = [...ownOrders.values()]
+          .filter(
+            (l) =>
+              l.orders.length > 0 &&
+              (side === "above" ? l.price > top : l.price < bottom),
+          )
+          .sort((a, b) =>
+            side === "above" ? a.price - b.price : b.price - a.price,
+          );
+        const nearest = levels[0];
+        if (!nearest) continue;
+        const count = levels.reduce((n, l) => n + l.orders.length, 0);
+        const noun = levels.some((l) => l.side !== nearest.side)
+          ? "order"
+          : nearest.side === Side.Buy
+            ? "bid"
+            : "offer";
+        const where =
+          levels.length === 1
+            ? ` at ${fmt(nearest.price)}`
+            : `, nearest ${fmt(nearest.price)}`;
+        beyond.push({
+          side,
+          price: nearest.price,
+          orderSide: nearest.side,
+          text:
+            count === 1
+              ? `My ${noun} at ${fmt(nearest.price)} ${side}`
+              : `My ${noun}s (${count})${where} ${side}`,
+        });
+      }
+    }
+    const goToOwn = (price: number, side: Side) => {
+      setAutoCentre(false);
+      setCentre(price);
+      setCursor({
+        price,
+        col: COLUMNS.indexOf(side === Side.Buy ? "ownBuy" : "ownSell"),
+      });
+    };
 
     const handleQuantity = useCallback(
       (e: ChangeEvent<HTMLInputElement>) => {
@@ -2132,31 +2202,6 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           spreadText={spreadText}
           start={toolbarStart}
         />
-        {pending ? (
-          <fieldset
-            className={`${classBase}-confirm`}
-            aria-label="Confirm order"
-            data-side={pending.side}
-          >
-            <span aria-live="assertive">
-              {sideText(pending.side)} {formatQuantity(pending.quantity)} {ric}{" "}
-              @ {fmt(pending.price)}?
-            </span>
-            <Button
-              appearance="solid"
-              sentiment={pending.side === Side.Buy ? "positive" : "negative"}
-              onClick={confirmPending}
-            >
-              {sideText(pending.side)}
-            </Button>
-            <Button
-              appearance="transparent"
-              onClick={() => setPending(undefined)}
-            >
-              Cancel
-            </Button>
-          </fieldset>
-        ) : null}
         <div className={`${classBase}-gridArea`}>
           <table
             className={`${classBase}-grid`}
@@ -2242,6 +2287,20 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
               {edge.text}
             </button>
           ) : null}
+          {beyond.map((b) => (
+            <button
+              key={b.side}
+              type="button"
+              className={`${classBase}-ownEdge`}
+              data-edge={b.side}
+              // inside the market strip when both are on this side
+              data-stacked={edge?.side === b.side || undefined}
+              onClick={() => goToOwn(b.price, b.orderSide)}
+              title={`Go to ${fmt(b.price)}; stops following`}
+            >
+              <span aria-hidden>{b.side === "above" ? "▲" : "▼"}</span> {b.text}
+            </button>
+          ))}
         </div>
         {panel}
         <output
@@ -2263,15 +2322,48 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
                       ? queueUnavailableReason
                       : undefined))}
         </output>
-        <LadderFooter
-          invalidQuantity={invalidQuantity}
-          onCancelAll={onCancelAll}
-          onQuantityText={handleQuantity}
-          quantityText={quantityText}
-          setTradeMode={setTradeMode}
-          tradeMode={tradeMode}
-          workingOrderCount={cancelAllCount ?? workingOrderCount}
-        />
+        {/* The confirm sits over the trading controls, at their height, so
+            nothing above it moves under the pointer */}
+        <div
+          className={`${classBase}-footerArea`}
+          data-confirming={pending ? true : undefined}
+        >
+          <LadderFooter
+            start={footerContent}
+            invalidQuantity={invalidQuantity}
+            onCancelAll={onCancelAll}
+            onQuantityText={handleQuantity}
+            quantityText={quantityText}
+            setTradeMode={setTradeMode}
+            tradeMode={tradeMode}
+            workingOrderCount={cancelAllCount ?? workingOrderCount}
+          />
+          {pending ? (
+            <fieldset
+              className={`${classBase}-confirm`}
+              aria-label="Confirm order"
+              data-side={pending.side}
+            >
+              <span aria-live="assertive">
+                {sideText(pending.side)} {formatQuantity(pending.quantity)}{" "}
+                {ric} @ {fmt(pending.price)}?
+              </span>
+              <Button
+                appearance="solid"
+                sentiment={pending.side === Side.Buy ? "positive" : "negative"}
+                onClick={confirmPending}
+              >
+                {sideText(pending.side)}
+              </Button>
+              <Button
+                appearance="transparent"
+                onClick={() => setPending(undefined)}
+              >
+                Cancel
+              </Button>
+            </fieldset>
+          ) : null}
+        </div>
         <div
           id={helpId}
           className={`${classBase}-help`}
