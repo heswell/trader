@@ -100,7 +100,10 @@ describe("portal host", () => {
     ]);
     expect(sections).toEqual([
       ["Workspaces", ["Trader", "New workspace"]],
-      ["Trading", ["Watchlist", "Orders", "Executions", "Price ladder"]],
+      [
+        "Trading",
+        ["Watchlist", "Orders", "Executions", "Price ladder", "Baskets"],
+      ],
       [
         "Market",
         [
@@ -126,7 +129,7 @@ describe("portal host", () => {
     // navIconUrl renders as a CSS mask (url('…')), one per entry
     expect(
       nav.querySelectorAll('.vuuPortalNav-icon [data-icon="custom"]'),
-    ).toHaveLength(21);
+    ).toHaveLength(22);
 
     const brand = nav.querySelector(".vuuPortalNav-brand") as HTMLElement;
     const brandLink = brand.querySelector(".vuuPortalNav-brandLink");
@@ -224,6 +227,7 @@ describe("portal host", () => {
           "Orders",
           "Executions",
           "Price ladder",
+          "Baskets",
           "Order ticket",
         ],
       },

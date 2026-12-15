@@ -18,6 +18,7 @@ export const COMPONENT_GUIDES: Record<string, string> = {
   LimitStateBadge: "docs/components/limits.md",
   UtilisationBar: "docs/components/limits.md",
   AccountSelector: "docs/components/selection-and-linking.md#accounts",
+  Baskets: "docs/components/baskets.md",
   ChangeCell: "docs/components/instrument-grid.md#cell-renderers",
   ConnectionBanner: "docs/components/notifications-and-connection.md",
   ConnectionStatusIndicator: "docs/components/notifications-and-connection.md",

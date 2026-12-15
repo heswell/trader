@@ -250,6 +250,54 @@ describe("basket drafts", () => {
     expect(rows.baskets.get(id)?.changedCount).toBe(0);
   });
 
+  test("equal weights: every name at the same weight, Index % kept", () => {
+    const { oms, rows, definition } = setup();
+    const id = create(oms, { weights: "equal" });
+    const constituents = definition("UK100").constituents;
+    const lines = [...rows.basketLines.values()].filter(
+      (r) => r.basketId === id,
+    );
+    const equal = 100 / constituents.length;
+    for (const line of lines) {
+      expect(Number(line.weightPct)).toBeCloseTo(equal, 3);
+      expect(line.edited).toBe(false);
+    }
+    const first = constituents[0];
+    expect(
+      Number(
+        rows.basketLines.get(basketLineKey(id, first.ric))?.indexWeightPct,
+      ),
+    ).toBeCloseTo(first.weight * 100, 3);
+    expect(Number(rows.baskets.get(id)?.weightPct)).toBeCloseTo(100, 1);
+    expect(totalValue(rows, id)).toBeLessThanOrEqual(10_000_000);
+  });
+
+  test("capQty cuts a line to at most that quantity; Reset to index clears it", () => {
+    const { oms, rows, definition } = setup();
+    const id = create(oms);
+    const [a] = definition("UK100").constituents;
+    const key = basketLineKey(id, a.ric);
+    const before = Number(rows.basketLines.get(key)?.quantity);
+    const lot = Number(rows.basketLines.get(key)?.lotSize);
+    const cap = Math.floor(before / 2) + 1;
+    const cashBefore = Number(rows.baskets.get(id)?.cashUsd);
+    ok(
+      handleBasketEditCell(
+        oms,
+        "basketLines",
+        { key, column: "capQty", data: cap },
+        alice,
+      ),
+    );
+    const cut = Number(rows.basketLines.get(key)?.quantity);
+    expect(cut).toBe(Math.floor(cap / lot) * lot);
+    expect(rows.basketLines.get(key)?.capQty).toBe(cap);
+    expect(Number(rows.baskets.get(id)?.cashUsd)).toBeGreaterThan(cashBefore);
+    ok(handleBasketRpc(oms, "resetBasketWeights", { basketId: id }, alice));
+    expect(rows.basketLines.get(key)?.capQty).toBe(0);
+    expect(Number(rows.basketLines.get(key)?.quantity)).toBe(before);
+  });
+
   test("addBasketLine: a name in the basket's currency, removed again by Reset", () => {
     // the first 10 names only, leaving other UK 100 books to add
     const { oms, rows, sim } = setup("UK100", (defs) =>

@@ -2222,6 +2222,12 @@ export const basketLines = defineTable({
         "Largest quantity that stays within the line's own limits (cut to it); 0 = no limit applies.",
     },
     {
+      name: "capQty",
+      dataType: "long",
+      description:
+        "The owner's cut: the line is never sized above it (rounded down to the lot); 0 = no cut.",
+    },
+    {
       name: "lineStatus",
       dataType: "string",
       description:
@@ -2275,6 +2281,7 @@ export const BASKET_LINE_EDITABLE_COLUMNS = Object.freeze([
   "weightPct",
   "leftOut",
   "strategy",
+  "capQty",
 ] as const);
 export type BasketLineEditableColumn =
   (typeof BASKET_LINE_EDITABLE_COLUMNS)[number];

@@ -9,6 +9,7 @@ export type TradingNavIcon =
   | "orders"
   | "executions"
   | "ladder"
+  | "baskets"
   | "ticket"
   | "depth"
   | "tape"
@@ -38,6 +39,8 @@ const NAV_ICON_SHAPES: Readonly<Record<TradingNavIcon, string>> = {
     '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>',
   ticket:
     '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h3"/><path d="M14 14.5l2 2 3.5-4"/>',
+  baskets:
+    '<path d="M3.5 9.5h17l-1.6 9.6a1.6 1.6 0 0 1-1.6 1.4H6.7a1.6 1.6 0 0 1-1.6-1.4z"/><path d="M8 9.5l3-5.5M16 9.5l-3-5.5"/><path d="M9.5 13.5v3.5M14.5 13.5v3.5"/>',
   ladder: '<path d="M7 3v18M17 3v18M7 7h10M7 11h10M7 15h10M7 19h10"/>',
   depth:
     '<path d="M3 20h18"/><path d="M3 17h3v-3h3v-3h3"/><path d="M21 17h-3v-4h-3v-3h-3"/>',

@@ -17,6 +17,7 @@ Roles are enforced by the OMS on every viewport and RPC; components only shape t
 | [AddLimitDialog](trading-ui.md#addlimitdialog) | `components/Limits` |  |  |  | `limit-setup-dialogs` | [guide](../components/limits.md) |
 | [ApplyLimitTemplateDialog](trading-ui.md#applylimittemplatedialog) | `components/Limits` |  |  |  | `limit-setup-dialogs` | [guide](../components/limits.md) |
 | [ApproveLimitChangesDialog](trading-ui.md#approvelimitchangesdialog) | `components/Limits` | `limitChanges` |  |  | `limit-setup-dialogs` | [guide](../components/limits.md) |
+| [Baskets](trading-ui.md#baskets) | `components/Baskets` | `basketConstituents`, `basketDefinitions`, `basketLinePrices`, `baskets` |  | AccountSelector, InstrumentLookup, InstrumentPicker, OrderStatusBadge, OrderTicket | `baskets-page`, `baskets-panels` | [guide](../components/baskets.md) |
 | [BotDetail](trading-ui.md#botdetail) | `components/SimulatorGrids` | `botFills`, `botHistory`, `botParams`, `bots`, `depth`, `instrumentPrices`, `trades` |  | InstrumentLookup, LinkGroupSelector, PnlValue, SimulatorControls, Sparkline, StaleIndicator, TradingCellRenderers | `simulator-monitor` | [guide](../components/simulator.md) |
 | [BotFillsTape](trading-ui.md#botfillstape) | `components/SimulatorGrids` | `botFills`, `depth`, `instrumentPrices`, `trades` |  | InstrumentLookup, LinkGroupSelector, StaleIndicator, TradingCellRenderers | `simulator-instrument` | [guide](../components/simulator.md) |
 | [BotsGrid](trading-ui.md#botsgrid) | `components/SimulatorGrids` | `bots`, `depth`, `instrumentPrices`, `trades` |  | InstrumentLookup, LinkGroupSelector, StaleIndicator, TradingCellRenderers | `simulator-monitor` | [guide](../components/simulator.md) |
@@ -106,6 +107,7 @@ Class bases (elements are `<base>-<element>`), the CSS custom properties each fo
 
 | Folder | Class base | Custom properties | `data-*` |
 | --- | --- | --- | --- |
+| `components/Baskets` | `tradingBasketDraft`, `tradingBasketGrid`, `tradingBasketList`, `tradingBasketSent`, `tradingBaskets`, `tradingCheckSend`, `tradingNewBasket` | `--tradingBaskets-bar`, `--tradingBaskets-done`, `--tradingBaskets-edited`, `--tradingBaskets-error`, `--tradingBaskets-errorBg`, `--tradingBaskets-line`, `--tradingBaskets-muted`, `--tradingBaskets-selected`, `--tradingBaskets-track`, `--tradingBaskets-warning`, `--tradingBaskets-warningBg` | `data-bad`, `data-basket-id`, `data-check`, `data-compact`, `data-definition-id`, `data-done`, `data-edited`, `data-left-out`, `data-panel`, `data-ric`, `data-short`, `data-side`, `data-state`, `data-tone` |
 | `components/ChannelDot` | `tradingChannelDot` | `--tradingChannelDot-haloSize` | `data-active` |
 | `components/ChannelPicker` | `tradingChannelPicker`, `tradingChannelSegment`, `tradingInstrumentSearch`, `tradingInstrumentSearchRow` |  | `data-channel`, `data-density` |
 | `components/ConnectionBanner` | `tradingConnectionBanner` |  | `data-connection-state` |
@@ -158,6 +160,7 @@ Class bases (elements are `<base>-<element>`), the CSS custom properties each fo
 
 | Group | Examples | Guide |
 | --- | --- | --- |
+| Baskets | `baskets-page`, `baskets-panels` | [guide](../components/baskets.md) |
 | ChannelPicker | `channel-picker-fit`, `channel-picker-workspace` | [guide](../components/selection-and-linking.md#workspace-channel-picker) |
 | Charts | `chart-workspace` | [guide](../components/charts.md) |
 | DepthChartView | `depth-chart` | [guide](../components/charts.md#depthchartview) |

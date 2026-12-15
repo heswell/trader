@@ -34,6 +34,7 @@ import {
   ChannelPickerWorkspace,
 } from "./ChannelPickerExamples";
 import { InstrumentPricesTicking } from "./InstrumentPricesTicking";
+import { BasketsPageExample, BasketsPanelsExample } from "./BasketsExamples";
 import {
   ChannelDotExample,
   LinkingProvidersExample,
@@ -185,6 +186,22 @@ export const examples: ShowcaseExample[] = [
     description:
       "The grid's Salt dialogs on their own (no browser prompts). New column set: a name, checked against the sets there are (try prices); Enter creates. New watchlist: a name (Energy is taken), then search and filter instruments; Enter picks the highlighted row, Alt+A adds every match, Ctrl+Enter creates.",
     Component: InstrumentGridDialogs,
+  },
+  {
+    id: "baskets-page",
+    group: "Baskets",
+    title: "Baskets page",
+    description:
+      "Index baskets: New basket (UK 100 by default, 10m shorthand, index or equal weights), the weights grid (type a weight, Enter commits, Esc reverts, Delete leaves a name out), Scale the rest or Keep as cash, then F9 for Check and send and F9 again to send. Use ?baskets=UK100 for a live book on every UK 100 name; the local market has no session close, so VWAP needs an until time.",
+    Component: BasketsPageExample,
+  },
+  {
+    id: "baskets-panels",
+    group: "Baskets",
+    title: "Panels side by side",
+    description:
+      "Baskets as workspace panels: one basket each, picked from a list, with fewer columns. Open in Baskets reports the basket it would open on the page.",
+    Component: BasketsPanelsExample,
   },
   {
     id: "limit-monitor",
