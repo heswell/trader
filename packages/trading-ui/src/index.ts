@@ -52,6 +52,7 @@ export * from "./components/InstrumentPicker";
 export * from "./components/Limits";
 export * from "./components/NamePrompt";
 export * from "./components/WatchlistDialog";
+export * from "./components/ChannelDot";
 export * from "./components/ChannelPicker";
 export * from "./components/ChannelRowMarkers";
 export * from "./components/LinkedInstrumentsFooter";

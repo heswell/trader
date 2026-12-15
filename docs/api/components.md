@@ -21,7 +21,8 @@ Roles are enforced by the OMS on every viewport and RPC; components only shape t
 | [BotFillsTape](trading-ui.md#botfillstape) | `components/SimulatorGrids` | `botFills`, `depth`, `instrumentPrices`, `trades` |  | InstrumentLookup, LinkGroupSelector, StaleIndicator, TradingCellRenderers | `simulator-instrument` | [guide](../components/simulator.md) |
 | [BotsGrid](trading-ui.md#botsgrid) | `components/SimulatorGrids` | `bots`, `depth`, `instrumentPrices`, `trades` |  | InstrumentLookup, LinkGroupSelector, StaleIndicator, TradingCellRenderers | `simulator-monitor` | [guide](../components/simulator.md) |
 | [ChangeCell](trading-ui.md#changecell) | `components/InstrumentGrid` |  |  | Sparkline | `primitives-cell-renderers` | [guide](../components/instrument-grid.md#cell-renderers) |
-| [ChannelPicker](trading-ui.md#channelpicker) | `components/ChannelPicker` | `instrumentPrices`, `instruments` |  | InstrumentPicker | `channel-picker-fit`, `channel-picker-workspace` | [guide](../components/selection-and-linking.md#workspace-channel-picker) |
+| [ChannelDot](trading-ui.md#channeldot) | `components/ChannelDot` |  |  |  | `channel-dot`, `channel-picker-workspace` | [guide](../components/selection-and-linking.md#channel-marker) |
+| [ChannelPicker](trading-ui.md#channelpicker) | `components/ChannelPicker` | `instrumentPrices`, `instruments` |  | ChannelDot, InstrumentPicker | `channel-dot`, `channel-picker-fit`, `channel-picker-workspace` | [guide](../components/selection-and-linking.md#workspace-channel-picker) |
 | [ClientBotDetail](trading-ui.md#clientbotdetail) | `components/SimulatorGrids` | `botFills`, `clientBotParams`, `clientBots`, `depth`, `instrumentPrices`, `trades` |  | InstrumentLookup, LinkGroupSelector, SimulatorControls, StaleIndicator, TradingCellRenderers | `simulator-clients` | [guide](../components/simulator.md) |
 | [ClientBotsGrid](trading-ui.md#clientbotsgrid) | `components/SimulatorGrids` | `clientBots` |  | InstrumentLookup, SimulatorControls, StaleIndicator, TradingCellRenderers | `simulator-clients` | [guide](../components/simulator.md) |
 | [ConnectionBanner](trading-ui.md#connectionbanner) | `components/ConnectionBanner` |  |  |  | `notifications-connection` | [guide](../components/notifications-and-connection.md) |
@@ -33,7 +34,7 @@ Roles are enforced by the OMS on every viewport and RPC; components only shape t
 | [FillsBlotter](trading-ui.md#fillsblotter) | `components/FillsBlotter` | `fills` |  | ChannelRowMarkers, ExportCsvButton, InstrumentLookup, LinkedInstrumentsFooter, StaleIndicator, TradingCellRenderers | `fills-blotter`, `trader-workspace` | [guide](../components/blotters.md) |
 | [IncreaseRequestDialog](trading-ui.md#increaserequestdialog) | `components/Limits` |  | `requestLimitIncrease` |  | `limit-dialogs` | [guide](../components/limits.md) |
 | [InstrumentContextProvider](trading-ui.md#instrumentcontextprovider) | `instrument-context` |  |  | InstrumentLookup | `linking-providers` | [guide](../components/selection-and-linking.md#how-linking-works) |
-| [InstrumentGrid](trading-ui.md#instrumentgrid) | `components/InstrumentGrid` | `instrumentPrices` |  | ChannelRowMarkers, InstrumentLookup, NamePrompt, OrderTicket, Sparkline, StaleIndicator, TradingCellRenderers, WatchlistDialog | `chart-workspace`, `depth-chart`, `hosting-feature-root`, `hosting-user-settings`, `instrument-grid`, `instrument-grid-200`, `instrument-grid-continuations`, `instrument-grid-futures`, `instrument-grid-options`, `instrument-grid-prices`, `market-depth-selected`, `price-chart`, `price-ladder-live`, `spread-chart`, `time-series-chart`, `trader-workspace` | [guide](../components/instrument-grid.md#instrumentgrid) |
+| [InstrumentGrid](trading-ui.md#instrumentgrid) | `components/InstrumentGrid` | `instrumentPrices` |  | ChannelDot, ChannelRowMarkers, InstrumentLookup, NamePrompt, OrderTicket, Sparkline, StaleIndicator, TradingCellRenderers, WatchlistDialog | `chart-workspace`, `depth-chart`, `hosting-feature-root`, `hosting-user-settings`, `instrument-grid`, `instrument-grid-200`, `instrument-grid-continuations`, `instrument-grid-futures`, `instrument-grid-options`, `instrument-grid-prices`, `market-depth-selected`, `price-chart`, `price-ladder-live`, `spread-chart`, `time-series-chart`, `trader-workspace` | [guide](../components/instrument-grid.md#instrumentgrid) |
 | [InstrumentLookupProvider](trading-ui.md#instrumentlookupprovider) | `components/InstrumentLookup` | `instruments` |  |  | `million-trades-export-csv`, `selectors`, `trades-export-csv` | [guide](../components/selection-and-linking.md) |
 | [InstrumentPicker](trading-ui.md#instrumentpicker) | `components/InstrumentPicker` | `instruments` |  | LinkGroupSelector | `chart-workspace`, `depth-chart`, `linking-providers`, `market-depth-selected`, `panel-link-group`, `price-chart`, `price-ladder-live`, `selectors`, `spread-chart`, `time-series-chart`, `trader-workspace` | [guide](../components/selection-and-linking.md) |
 | [InstrumentTypeCell](trading-ui.md#instrumenttypecell) | `components/InstrumentGrid` |  |  | Sparkline | `primitives-cell-renderers` | [guide](../components/instrument-grid.md#cell-renderers) |
@@ -44,10 +45,10 @@ Roles are enforced by the OMS on every viewport and RPC; components only shape t
 | [LimitStateBadge](trading-ui.md#limitstatebadge) | `components/Limits` |  |  |  | `limit-utilisation-bars` | [guide](../components/limits.md) |
 | [LimitTemplates](trading-ui.md#limittemplates) | `components/Limits` | `limitTemplateLimits`, `limitTemplateUses`, `limitTemplates` | `createLimitTemplate` | StaleIndicator | `limit-templates-view` | [guide](../components/limits.md) |
 | [LinkedInstrumentsFooter](trading-ui.md#linkedinstrumentsfooter) | `components/LinkedInstrumentsFooter` |  |  | ChannelRowMarkers | `linked-instruments-footer` | [guide](../components/blotters.md#channels-in-the-orders-and-fills-blotters) |
-| [LinkGroupMenuButton](trading-ui.md#linkgroupmenubutton) | `components/LinkGroupSelector` |  |  |  | `panel-link-group` | [guide](../components/selection-and-linking.md) |
+| [LinkGroupMenuButton](trading-ui.md#linkgroupmenubutton) | `components/LinkGroupSelector` |  |  | ChannelDot | `channel-dot`, `panel-link-group` | [guide](../components/selection-and-linking.md) |
 | [LinkGroupProvider](trading-ui.md#linkgroupprovider) | `instrument-context` |  |  | InstrumentLookup | `linking-providers` | [guide](../components/selection-and-linking.md#how-linking-works) |
-| [LinkGroupSelector](trading-ui.md#linkgroupselector) | `components/LinkGroupSelector` |  |  |  | `linking-providers`, `selectors` | [guide](../components/selection-and-linking.md) |
-| [LinkGroupSwatch](trading-ui.md#linkgroupswatch) | `components/LinkGroupSelector` |  |  |  | `linking-providers`, `panel-link-group` | [guide](../components/selection-and-linking.md) |
+| [LinkGroupSelector](trading-ui.md#linkgroupselector) | `components/LinkGroupSelector` |  |  | ChannelDot | `channel-dot`, `linking-providers`, `selectors` | [guide](../components/selection-and-linking.md) |
+| [LinkGroupSwatch](trading-ui.md#linkgroupswatch) | `components/LinkGroupSelector` |  |  | ChannelDot | `linking-providers`, `panel-link-group` | [guide](../components/selection-and-linking.md) |
 | [MarketDepth](trading-ui.md#marketdepth) | `components/MarketDepth` | `depth`, `instrumentPrices`, `parentOrders`, `trades` |  | LinkGroupSelector, StaleIndicator | `channel-picker-workspace`, `chart-workspace`, `market-depth-selected`, `price-ladder-live`, `trader-workspace` | [guide](../components/market-depth-and-ladder.md#marketdepth) |
 | [MetricHistoryChart](trading-ui.md#metrichistorychart) | `components/ServerMetrics` | `metricsHistory` |  | ChartFrame | `server-metrics` | [guide](../components/simulator.md#server-metrics) |
 | [MetricsGrid](trading-ui.md#metricsgrid) | `components/ServerMetrics` | `metrics` |  | Sparkline, TradingCellRenderers | `server-metrics` | [guide](../components/simulator.md#server-metrics) |
@@ -63,7 +64,7 @@ Roles are enforced by the OMS on every viewport and RPC; components only shape t
 | [OrderTicketDialog](trading-ui.md#orderticketdialog) | `components/OrderTicket` | `accounts`, `orderEntryPrices`, `parentOrders`, `positions` | `closeOrderEntry`, `openOrderEntry`, `sendOrder`, `updateOrderEntry` | FillProgressBar, InstrumentPicker, Limits, LinkGroupSelector, OptionChain, StaleIndicator | `order-ticket-dialog` | [guide](../components/order-ticket.md) |
 | [OrderTicketLauncherProvider](trading-ui.md#orderticketlauncherprovider) | `components/OrderTicket` | `accounts`, `orderEntryPrices`, `parentOrders`, `positions` | `closeOrderEntry`, `openOrderEntry`, `sendOrder`, `updateOrderEntry` | FillProgressBar, InstrumentPicker, Limits, LinkGroupSelector, OptionChain, StaleIndicator | *host* | [guide](../components/order-ticket.md#prefill) |
 | [OrderTicketPanel](trading-ui.md#orderticketpanel) | `components/OrderTicket` | `accounts`, `orderEntryPrices`, `parentOrders`, `positions` | `closeOrderEntry`, `openOrderEntry`, `sendOrder`, `updateOrderEntry` | FillProgressBar, InstrumentPicker, Limits, LinkGroupSelector, OptionChain, StaleIndicator | `option-chain-ticket`, `order-ticket-docked`, `trader-workspace` | [guide](../components/order-ticket.md) |
-| [PanelLinkGroupSelector](trading-ui.md#panellinkgroupselector) | `components/LinkGroupSelector` |  |  |  | `panel-link-group` | [guide](../components/selection-and-linking.md#panel-headers) |
+| [PanelLinkGroupSelector](trading-ui.md#panellinkgroupselector) | `components/LinkGroupSelector` |  |  | ChannelDot | `panel-link-group` | [guide](../components/selection-and-linking.md#panel-headers) |
 | [PhaseCell](trading-ui.md#phasecell) | `components/InstrumentGrid` |  |  | Sparkline | `primitives-cell-renderers` | [guide](../components/instrument-grid.md#cell-renderers) |
 | [PnlHistoryChart](trading-ui.md#pnlhistorychart) | `components/PnlHistoryChart` | `accountPnlHistory` |  | AccountSelector, ChartFrame | `pnl-history-chart` | [guide](../components/charts.md#pnlhistorychart) |
 | [PnlValue](trading-ui.md#pnlvalue) | `components/PnlValue` |  |  |  | `primitives-status` | [guide](../components/primitives.md) |
@@ -97,7 +98,7 @@ Roles are enforced by the OMS on every viewport and RPC; components only shape t
 | [UserSettingsProvider](trading-ui.md#usersettingsprovider) | `utils` |  |  |  | `hosting-user-settings` | [guide](../components/hosting.md#usersettingsprovider) |
 | [UtilisationBar](trading-ui.md#utilisationbar) | `components/Limits` |  |  |  | `limit-utilisation-bars` | [guide](../components/limits.md) |
 | [WatchlistDialog](trading-ui.md#watchlistdialog) | `components/WatchlistDialog` | `instruments` |  | InstrumentGrid | `instrument-grid-dialogs` | [guide](../components/instrument-grid.md#dialogs) |
-| [WorkspaceChannelProvider](trading-ui.md#workspacechannelprovider) | `instrument-context` |  |  |  | `channel-picker-fit`, `channel-picker-workspace` | [guide](../components/selection-and-linking.md#workspace-channel-picker) |
+| [WorkspaceChannelProvider](trading-ui.md#workspacechannelprovider) | `instrument-context` |  |  |  | `channel-dot`, `channel-picker-fit`, `channel-picker-workspace` | [guide](../components/selection-and-linking.md#workspace-channel-picker) |
 
 ## CSS hooks
 
@@ -105,6 +106,7 @@ Class bases (elements are `<base>-<element>`), the CSS custom properties each fo
 
 | Folder | Class base | Custom properties | `data-*` |
 | --- | --- | --- | --- |
+| `components/ChannelDot` | `tradingChannelDot` | `--tradingChannelDot-haloSize` | `data-active` |
 | `components/ChannelPicker` | `tradingChannelPicker`, `tradingChannelSegment`, `tradingInstrumentSearch`, `tradingInstrumentSearchRow` |  | `data-channel`, `data-density` |
 | `components/ConnectionBanner` | `tradingConnectionBanner` |  | `data-connection-state` |
 | `components/ConnectionStatusIndicator` | `tradingConnectionStatus` |  | `data-connection-state` |
@@ -116,7 +118,7 @@ Class bases (elements are `<base>-<element>`), the CSS custom properties each fo
 | `components/InstrumentGrid` | `tradingGridColumnsPanel`, `tradingInstrumentCell`, `tradingInstrumentGrid`, `tradingInstrumentGridFooter`, `tradingInstrumentGridHeader`, `tradingLinkCell`, `tradingRowActions` | `--trading-buy`, `--trading-down`, `--trading-neutral`, `--trading-sell`, `--trading-up`, `--tradingRowActions-fade` | `data-direction`, `data-phase`, `data-put-call`, `data-ric`, `data-type` |
 | `components/InstrumentPicker` | `tradingInstrumentPicker` |  | `data-instrument-picker`, `data-link-group` |
 | `components/Limits` | `tradingLimitSetup`, `tradingLimitTemplates`, `tradingLimitTree`, `tradingLimits` | `--tradingLimitTree-icon`, `--tradingLimits-cap`, `--tradingLimits-hard`, `--tradingLimits-hard-row`, `--tradingLimits-ok`, `--tradingLimits-soft`, `--tradingLimits-soft-solid`, `--tradingLimits-solid-fg`, `--tradingLimits-tick`, `--tradingLimits-track`, `--tradingLimits-warning`, `--tradingLimits-warning-fg`, `--tradingUtilisationBar-colour` | `data-limit-cell`, `data-limit-key`, `data-selectable`, `data-skipped`, `data-testid` |
-| `components/LinkGroupSelector` | `tradingLinkGroupSelector` | `--tradingLinkGroupSelector-haloSize`, `--tradingLinkGroupSelector-swatchSize` | `data-link-group` |
+| `components/LinkGroupSelector` | `tradingLinkGroupSelector` |  | `data-link-group` |
 | `components/LinkedInstrumentsFooter` | `tradingLinkedFooter` |  | `data-active` |
 | `components/MarketDepth` | `tradingMarketDepth` | `--tradingMarketDepth-ask-bar`, `--tradingMarketDepth-bid-bar`, `--tradingMarketDepth-flash`, `--tradingMarketDepth-own`, `--tradingMarketDepth-rowHeight` | `data-flash`, `data-inactive`, `data-level`, `data-link-group`, `data-own`, `data-phase` |
 | `components/NamePrompt` | `tradingNamePrompt` |  |  |
@@ -166,7 +168,7 @@ Class bases (elements are `<base>-<element>`), the CSS custom properties each fo
 | InstrumentGrid | `instrument-grid`, `instrument-grid-200`, `instrument-grid-continuations`, `instrument-grid-dialogs`, `instrument-grid-futures`, `instrument-grid-options`, `instrument-grid-prices` | [guide](../components/instrument-grid.md#instrumentgrid) |
 | Limits | `limit-breaches`, `limit-dialogs`, `limit-monitor`, `limit-setup`, `limit-setup-dialogs`, `limit-setup-tree`, `limit-templates`, `limit-templates-view`, `limit-ticket`, `limit-utilisation-bars` | [guide](../components/limits.md) |
 | LinkedInstrumentsFooter | `linked-instruments-footer` | [guide](../components/blotters.md#channels-in-the-orders-and-fills-blotters) |
-| Linking | `linking-providers` | [guide](../components/selection-and-linking.md) |
+| Linking | `channel-dot`, `linking-providers` | [guide](../components/selection-and-linking.md) |
 | MarketDepth | `market-depth-selected` | [guide](../components/market-depth-and-ladder.md#marketdepth) |
 | Notifications | `notifications-connection`, `notifications-settings` | [guide](../components/notifications-and-connection.md) |
 | OptionChain | `option-chain-positions`, `option-chain-ticket` | [guide](../components/options.md#optionchain) |

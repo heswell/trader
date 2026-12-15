@@ -28,6 +28,7 @@ import type {
   LinkGroupId,
 } from "../../instrument-context/linkGroups";
 import type { SelectedInstrument } from "../../instrument-context/selectedInstrument";
+import { ChannelDot } from "../ChannelDot";
 import { useChannelRics } from "../ChannelRowMarkers/useChannelRics";
 import { type InstrumentRow, toInstrument } from "./instrumentRow";
 import linkCss from "./linkColumn.css";
@@ -206,7 +207,7 @@ const channelStyle = (channel: LinkGroupDefinition) =>
 
 /**
  * `trading.instrument-link`: the channel dot of a row whose instrument is
- * on a channel (ringed for the active channel), a link glyph on hover or
+ * on a channel (haloed for the active channel), a link glyph on hover or
  * focus otherwise. Click opens the link menu.
  */
 export const LinkCell = ({ dataRow }: TableCellRendererProps) => {
@@ -262,7 +263,7 @@ export const LinkCell = ({ dataRow }: TableCellRendererProps) => {
         type="button"
       >
         {channel ? (
-          <span aria-hidden className={`${classBase}-dot`} />
+          <ChannelDot active={active} color={channel.color} />
         ) : (
           <LinkGlyph />
         )}
@@ -298,11 +299,9 @@ export const LinkCell = ({ dataRow }: TableCellRendererProps) => {
                   }
                   style={channelStyle(c)}
                 >
-                  <span
-                    aria-hidden
-                    className={cx(`${classBase}-dot`, {
-                      [`${classBase}-active`]: c.id === links.activeChannel,
-                    })}
+                  <ChannelDot
+                    active={c.id === links.activeChannel}
+                    color={c.color}
                   />
                   <span className={`${classBase}-itemLabel`}>{c.label}</span>
                   <span className={`${classBase}-itemNote`}>{note}</span>

@@ -21,7 +21,7 @@ Approved 2026-12-08, built in #166 (merged 2026-12-08). This canvas now holds on
 | Table rows | row lines only, no zebra stripes | same |
 | Stacked tabs | selected tab bold, label reserves its bold width (no shift) | same |
 | Linked tab marker | none: tabs show no link marker or dot | same |
-| Link dot | standalone panel: in its title bar. Stacked panel: in the component's top row (chart: left of the RIC), never in the tab | same |
+| Link dot | standalone panel: in its title bar. Stacked panel: in the component's top row (chart: left of the RIC), never in the tab. Following the active channel: the halo (below) | same |
 | Toggle button groups | raised: #F5F7F8 track, 1px rgba(0,0,0,.18) border, radius 4, 1px padding; selected option a white chip with the same border | track #1A2229, rgba(255,255,255,.18), chip #101820 |
 
 The other options (Current, A, C, the splitter focus studies and the tab-marker variants) were removed on 2026-12-08. They can be restored from the canvas's version history: version 1796718394-28ca has them all.
@@ -51,3 +51,14 @@ it; the default). The choice is kept per user with the portal's saved state.
 ## Decided: link channel in stacked tabs
 
 Today the selected tab of a stack shows the link group button (a 9px dot and its gap) at its start, so tabs after it move 14px whenever the selection changes. Tabs carry no link marker at all. The link dot moves into each component's own top row, as the same plain dot button the panel headers use (no dropdown icon): left of the RIC in the chart; Depth, Depth chart, History, Tape and Ladder already have an instrument line where it can sit. Where the dot goes depends on how the panel is shown, not on the component: a standalone panel (Ticket, Ladder, Tape today, or the Chart if it were on its own) shows it in its title bar, which does not move; a panel in a stack shows it inside the component. The selected tab is bold; each tab label reserves its bold width with a hidden bold copy (as Salt tabs do), so bolding causes no shift. A 2px left edge and a short inset bar on linked tabs were tried and dropped.
+
+## Decided: one marker for the active channel (halo)
+
+Decided 2026-12-15. The active link channel was drawn four ways: a soft halo by the Ladder's title, an outlined ring
+in the watchlist link column, a bordered dot with a grey ring in History's link dropdown, and a bordered dot with no
+active state in the channel picker. The halo is now the one treatment everywhere (the `ChannelDot` component): a
+plain 10px dot in the channel colour; the active channel, or a panel following it, is an 8px dot in a 3px halo of its
+own colour at 28%, in the same 10px box; a channel with nothing on it is a hollow 1.5px ring in its colour. The
+boards' panel dots (all following red) and the picker's active segment show the halo; the empty picker segments show
+the hollow ring.
+

@@ -15,3 +15,8 @@ These are the source files of the design canvas, kept with the code as the spec 
 | FbHidden.dc.html | Dark: filter bar hidden, filters still applied |
 
 `canvas.json` holds the board layout and the two spec notes: the FilterBar decisions and the link column spec.
+
+## Channel marker since 2026-12-15
+
+The dots on these boards predate the shared channel marker. The active channel is now drawn with the halo
+(`ChannelDot`), not a ring or a bordered dot: see the decision in [page-layout-chrome](../page-layout-chrome/README.md).

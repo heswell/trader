@@ -4,7 +4,7 @@
 
 Every export of `@heswell/trading-ui`: React components, hooks, providers, data access, instrument linking, connection state, notifications and utilities. Guides: [components](../components/README.md), [catalogue](components.md), [UI guide](../ui-guide.md), [getting started](../getting-started.md).
 
-Imports: `@heswell/trading-ui`. 773 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-ui`. 775 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
@@ -15,6 +15,7 @@ Imports: `@heswell/trading-ui`. 773 exports. Types are shown as written in the s
 - **notifications**: [DEFAULT_DEDUPE_MS](#default_dedupe_ms), [DEFAULT_NOTIFICATION_KINDS](#default_notification_kinds), [DEFAULT_RATE_LIMIT](#default_rate_limit), [describeOrderEvent](#describeorderevent), [describeSuppressed](#describesuppressed), [FillEventTracker](#filleventtracker), [FillSound](#fillsound), [NotificationGate](#notificationgate), [NotificationGateOptions](#notificationgateoptions), [orderEventFromFill](#ordereventfromfill), [orderEventFromParentOrder](#ordereventfromparentorder), [orderEventKey](#ordereventkey), [orderEventKindForStatus](#ordereventkindforstatus), [OrderEventPriceFormat](#ordereventpriceformat), [OrderEventToast](#ordereventtoast), [ParentOrderEventTracker](#parentordereventtracker), [RateLimit](#ratelimit), [rpcRejectEvent](#rpcrejectevent), [ToastStatus](#toaststatus), [TRADING_ORDER_EVENT_KINDS](#trading_order_event_kinds), [TradingNotificationKinds](#tradingnotificationkinds), [TradingNotificationsContextValue](#tradingnotificationscontextvalue), [TradingNotificationSettings](#tradingnotificationsettings), [TradingNotificationsProvider](#tradingnotificationsprovider), [TradingNotificationsProviderProps](#tradingnotificationsproviderprops), [TradingNotificationToast](#tradingnotificationtoast), [TradingOrderEvent](#tradingorderevent), [TradingOrderEventKind](#tradingordereventkind), [useTradingNotifications](#usetradingnotifications)
 - **feature-root**: [ensureLinkBusBroadcast](#ensurelinkbusbroadcast), [notificationLease](#notificationlease), [TradingFeatureRoot](#tradingfeatureroot), [TradingFeatureRootProps](#tradingfeaturerootprops), [useInTradingFeatureRoot](#useintradingfeatureroot)
 - **components/AccountSelector**: [AccountSelector](#accountselector), [AccountSelectorProps](#accountselectorprops), [useSelectedAccount](#useselectedaccount), [useTradingAccounts](#usetradingaccounts)
+- **components/ChannelDot**: [ChannelDot](#channeldot), [ChannelDotProps](#channeldotprops)
 - **components/ChannelPicker**: [CHANNEL_PICKER_SOURCE](#channel_picker_source), [ChannelPicker](#channelpicker), [ChannelPickerDensity](#channelpickerdensity), [ChannelPickerProps](#channelpickerprops)
 - **components/ChannelRowMarkers**: [CHANNEL_LINK_ACTION](#channel_link_action), [CHANNEL_ROW_CLASS](#channel_row_class), [channelLinkLabel](#channellinklabel), [channelLinkMenuItem](#channellinkmenuitem), [ChannelRics](#channelrics), [channelRowClassName](#channelrowclassname), [channelRowColorRules](#channelrowcolorrules), [ChannelRowMarkers](#channelrowmarkers), [handleChannelLinkAction](#handlechannellinkaction), [useChannelRics](#usechannelrics), [useChannelRowMarkers](#usechannelrowmarkers)
 - **components/ConnectionBanner**: [ConnectionBanner](#connectionbanner), [ConnectionBannerProps](#connectionbannerprops)
@@ -2962,6 +2963,38 @@ useTradingAccounts(): OrderTicketAccount[]
 
 Props of [`AccountSelector`](#accountselector).
 
+## components/ChannelDot
+
+### Components (components/ChannelDot)
+
+#### ChannelDot
+
+*component* · [components/ChannelDot/ChannelDot.tsx](../../packages/trading-ui/src/components/ChannelDot/ChannelDot.tsx#L31)
+
+The marker of a link channel: a dot in its colour, haloed when it is the
+active channel. Used wherever a channel is shown (link group buttons and
+menus, the watchlist link column, the channel picker), so the active
+channel looks the same everywhere. Decorative (`aria-hidden`): the
+control that holds it names the channel.
+
+Props: `ChannelDotProps`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `color?` | `string` |  | The channel colour (any CSS colour, e.g. a `var(...)`). |
+| `active?` | `boolean` | `false` | The active channel (or following it): a smaller dot in a soft halo of its colour, in the same outer box. |
+| `empty?` | `boolean` | `false` | Nothing on the channel: a hollow ring in its colour. |
+| `size?` | `number` |  | Outer size in px (default 10). |
+| `className?` | `string` |  |  |
+
+### Interfaces (components/ChannelDot)
+
+#### ChannelDotProps
+
+*interface* · [components/ChannelDot/ChannelDot.tsx](../../packages/trading-ui/src/components/ChannelDot/ChannelDot.tsx#L9)
+
+Props of [`ChannelDot`](#channeldot).
+
 ## components/ChannelPicker
 
 ### Components (components/ChannelPicker)
@@ -3007,7 +3040,7 @@ Props of [`ChannelPicker`](#channelpicker).
 
 #### ChannelPickerDensity
 
-*type* · [components/ChannelPicker/ChannelSegment.tsx](../../packages/trading-ui/src/components/ChannelPicker/ChannelSegment.tsx#L16)
+*type* · [components/ChannelPicker/ChannelSegment.tsx](../../packages/trading-ui/src/components/ChannelPicker/ChannelSegment.tsx#L17)
 
 How much each segment shows: `full` (variant B: dot, ric, last, change),
 `compact` (variant A: dot, ric) or `dots` (the active channel keeps its
@@ -3606,7 +3639,7 @@ Also accepts the props of `TableCellProps (@vuu-ui/vuu-table-types)`, `TableCell
 
 #### useGridChannelLinks
 
-*hook* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L96)
+*hook* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L97)
 
 Channel links for the grid: which channel holds each ric, and actions
 that link with one channel per instrument. Uses the workspace channels
@@ -3737,7 +3770,7 @@ instrumentGridColumns({ available, sparkline, visible = DEFAULT_INSTRUMENT_GRID_
 
 #### isInLinkCell
 
-*function* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L174)
+*function* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L175)
 
 Whether `target` is inside a link cell.
 
@@ -3828,7 +3861,7 @@ registerInstrumentGridRenderers(): void
 
 #### registerLinkCellRenderer
 
-*function* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L384)
+*function* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L383)
 
 Register the link cell and header renderers with vuu (idempotent).
 
@@ -3858,7 +3891,7 @@ renameWatchlist(state: WatchlistState, id: string, name: string): WatchlistState
 
 #### rowRicOf
 
-*function* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L165)
+*function* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L166)
 
 The ric of the grid row containing `target` (from its link cell).
 
@@ -3978,7 +4011,7 @@ const FILTERS_SETTINGS_KEY: "trading.instrumentGrid.filters"
 
 #### GridChannelLinksProvider
 
-*const* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L89)
+*const* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L90)
 
 ```ts
 const GridChannelLinksProvider: Provider<GridChannelLinks | undefined>
@@ -3996,7 +4029,7 @@ const GROUPABLE_COLUMNS: readonly ["exchange", "sector", "currency", "instrument
 
 #### INSTRUMENT_GRID_LINK_SOURCE
 
-*const* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L43)
+*const* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L44)
 
 Selection source of the grid's link publishes.
 
@@ -4016,7 +4049,7 @@ const INSTRUMENT_TYPE_BADGES: Readonly<Record<string, string>>
 
 #### LINK_COLUMN
 
-*const* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L38)
+*const* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L39)
 
 Name of the grid's client-side link column.
 
@@ -4026,7 +4059,7 @@ const LINK_COLUMN: "link"
 
 #### linkColumnDescriptor
 
-*const* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L46)
+*const* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L47)
 
 The link column: always first, not in column sets or the column picker.
 
@@ -4093,7 +4126,7 @@ const WATCHLISTS_SETTINGS_KEY: "trading.watchlists"
 
 #### GridChannelLinks
 
-*interface* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L58)
+*interface* · [components/InstrumentGrid/linkColumn.tsx](../../packages/trading-ui/src/components/InstrumentGrid/linkColumn.tsx#L59)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -5332,10 +5365,10 @@ Props: `LinkGroupSelectorProps`
 
 #### LinkGroupSwatch
 
-*component* · [components/LinkGroupSelector/LinkGroupSelector.tsx](../../packages/trading-ui/src/components/LinkGroupSelector/LinkGroupSelector.tsx#L63)
+*component* · [components/LinkGroupSelector/LinkGroupSelector.tsx](../../packages/trading-ui/src/components/LinkGroupSelector/LinkGroupSelector.tsx#L64)
 
-The colour dot of a link group (striped for unlinked; for `active`, the
-colour of the workspace's active channel, ringed).
+The colour dot of a link group: a ChannelDot, haloed for `active` (in the
+colour of the workspace's active channel), a hollow ring for unlinked.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -5369,7 +5402,7 @@ Props: `LinkGroupSelectorProps`
 
 #### LinkGroupSelectorProps
 
-*interface* · [components/LinkGroupSelector/LinkGroupSelector.tsx](../../packages/trading-ui/src/components/LinkGroupSelector/LinkGroupSelector.tsx#L33)
+*interface* · [components/LinkGroupSelector/LinkGroupSelector.tsx](../../packages/trading-ui/src/components/LinkGroupSelector/LinkGroupSelector.tsx#L34)
 
 Props of [`LinkGroupMenuButton`](#linkgroupmenubutton).
 

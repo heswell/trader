@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { ChannelDot } from "../ChannelDot";
 import { SearchIcon } from "./ChannelSegment";
 import {
   InstrumentSearchRow,
@@ -364,7 +365,7 @@ export const InstrumentSearch = ({
     >
       <div className={`${classBase}-searchBar`}>
         <span className={`${classBase}-channel`}>
-          <span aria-hidden="true" className={`${classBase}-channelDot`} />
+          <ChannelDot active color={channel.color} />
           {channel.label}
         </span>
         <SearchIcon />

@@ -57,7 +57,7 @@ In a `@vuu-ui/grid-layout` panel these go into the panel's own header: the scope
 
 The grid is not in a link group. Its first column (`link`, client-side, outside column sets and the column picker) links rows to the workspace channels set by the ChannelPicker; with no `WorkspaceChannelProvider` it uses the default channels with Red active.
 
-- A row whose instrument a channel holds shows that channel's dot, ringed when it is the active channel. An unlinked row shows a link glyph on hover or focus.
+- A row whose instrument a channel holds shows that channel's dot (`ChannelDot`), haloed when it is the active channel. An unlinked row shows a link glyph on hover or focus.
 - Clicking the cell opens the link menu: each channel with what it holds ("replaces X", "empty", or "Linked · click to clear"). The heading is "Link RIC to channel", or "Move RIC from Green to" when the instrument is already linked.
 - One channel per instrument (`linkInstrument`): linking to another channel moves it and empties the old one. The ChannelPicker follows the same rule.
 - Keys on the focused row: Enter links to the active channel, 1–4 to Red, Green, Blue, Yellow, L opens the menu, Esc closes it. Double-click a row to link it to the active channel.

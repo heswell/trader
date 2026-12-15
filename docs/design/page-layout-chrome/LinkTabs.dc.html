@@ -30,7 +30,8 @@ body{margin:0}
 .tl{display:inline-flex;flex-direction:column}
 .tl::after{content:attr(data-text);font-weight:600;height:0;overflow:hidden;visibility:hidden;user-select:none}
 
-.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--ch)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;box-sizing:border-box;background:var(--ch)}
+.halo{width:8px;height:8px;margin:1px;box-shadow:0 0 0 3px rgba(214,73,61,.28)}
 .tb{height:32px;flex:0 0 32px;display:flex;align-items:center;gap:8px;padding:0 6px}
 .mut{color:var(--mut)}
 .fill{flex:1}
@@ -38,7 +39,7 @@ body{margin:0}
 .tg>span{padding:1px 6px;border-radius:3px}
 .tg>.on{background:var(--bg);box-shadow:0 0 0 1px var(--tgl);font-weight:600}
 .lsel{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;margin-left:-4px;border:0;border-radius:3px;background:transparent;cursor:pointer;flex:none}
-.sdot{width:8px;height:8px;border-radius:50%;border:2px solid;box-sizing:border-box;flex:none}
+.sdot{width:10px;height:10px;border-radius:50%;border:1.5px solid;box-sizing:border-box;flex:none}
 </style>
 </helmet>
 <div class="lt">
@@ -48,8 +49,8 @@ body{margin:0}
   <h2>No marker in the tabs, link dot in the component</h2>
   <div class="row">
     <div class="pair">
-      <div class="lbl">Chart selected</div><div class="z"><div class="pnl t-light m-none"><div class="hd"><span class="tab lk on"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span style="flex:1"></span><span class="tg"><span>1S</span><span class="on">1M</span><span>5M</span></span></div><div class="fill"></div></div></div>
-      <div class="lbl">Depth selected</div><div class="z"><div class="pnl t-light m-none"><div class="hd"><span class="tab lk"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk on"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span class="mut">10 levels</span><span style="flex:1"></span><span class="mut">Bid qty · Price · Ask qty</span></div><div class="fill"></div></div></div>
+      <div class="lbl">Chart selected</div><div class="z"><div class="pnl t-light m-none"><div class="hd"><span class="tab lk on"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot halo" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span style="flex:1"></span><span class="tg"><span>1S</span><span class="on">1M</span><span>5M</span></span></div><div class="fill"></div></div></div>
+      <div class="lbl">Depth selected</div><div class="z"><div class="pnl t-light m-none"><div class="hd"><span class="tab lk"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk on"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot halo" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span class="mut">10 levels</span><span style="flex:1"></span><span class="mut">Bid qty · Price · Ask qty</span></div><div class="fill"></div></div></div>
     </div>
     <p class="note">The tabs carry no link marker and no dot, so nothing moves when you switch. The link dot moves into the component: left of the RIC in the chart, left of the instrument line in Depth. (A 2px left edge and a short inset bar on linked tabs were tried and dropped.)</p>
   </div>
@@ -57,8 +58,8 @@ body{margin:0}
   <h2>Dark</h2>
   <div class="row">
     <div class="pair">
-      <div class="lbl">Chart selected</div><div class="z"><div class="pnl t-dark m-none"><div class="hd"><span class="tab lk on"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span style="flex:1"></span><span class="tg"><span>1S</span><span class="on">1M</span><span>5M</span></span></div><div class="fill"></div></div></div>
-      <div class="lbl">Depth selected</div><div class="z"><div class="pnl t-dark m-none"><div class="hd"><span class="tab lk"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk on"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span class="mut">10 levels</span><span style="flex:1"></span><span class="mut">Bid qty · Price · Ask qty</span></div><div class="fill"></div></div></div>
+      <div class="lbl">Chart selected</div><div class="z"><div class="pnl t-dark m-none"><div class="hd"><span class="tab lk on"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot halo" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span style="flex:1"></span><span class="tg"><span>1S</span><span class="on">1M</span><span>5M</span></span></div><div class="fill"></div></div></div>
+      <div class="lbl">Depth selected</div><div class="z"><div class="pnl t-dark m-none"><div class="hd"><span class="tab lk"><span class="tl" data-text="Chart">Chart</span></span><span class="tab lk on"><span class="tl" data-text="Depth">Depth</span></span><span class="tab lk" style="--ch:#3A9C56"><span class="tl" data-text="Depth chart">Depth chart</span></span><span class="tab lk"><span class="tl" data-text="History">History</span></span><span style="flex:1"></span></div><div class="tb"><span class="lsel"><span class="dot halo" style="background:#D6493D"></span></span><b>AAPL.OQ</b><span class="mut">10 levels</span><span style="flex:1"></span><span class="mut">Bid qty · Price · Ask qty</span></div><div class="fill"></div></div></div>
     </div>
     <p class="note">The same on the dark panel colour.</p>
   </div>
