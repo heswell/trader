@@ -60,6 +60,8 @@ ModuleFactory.withNameSpace(EXCHANGE_MODULE)
 | `positions` | `id` = `account\|ric` | account, ric, quantity (net), boughtQty, soldQty, avgCost, markPx, marketValue, realizedPnl, unrealizedPnl, totalPnl (value and P&L include contractMultiplier), currency, exchange, sector, instrumentType, underlying, marketValueUsd, totalPnlUsd, delta (shares equivalent), deltaUsd, gamma, vegaUsd (per vol point), lastUpdate |
 | `pnlHistory` | `id` = `account\|ric\|time` (`pnlHistoryKey`) | account, ric, time, quantity, avgCost, markPx, marketValue, realizedPnl, unrealizedPnl, totalPnl, grossExposure, netExposure, totalPnlUsd, marketValueUsd, currency |
 | `accountPnlHistory` | `id` = `account\|time` (`accountPnlHistoryKey`) | account, time, positions, realizedPnl, unrealizedPnl, totalPnl, grossExposure, netExposure (USD) |
+| `baskets` | `basketId` | name, definitionId, owner, account, side, notional (USD), strategy, endTime, status (`BasketStatus`), currency, lineCount, leftOutCount, changedCount, weightPct, valueUsd, cashUsd, created, lastUpdate |
+| `basketLines` | `key` = `basketId\|ric` (`basketLineKey`) | basketId, ric, owner, account, status, side (the basket's), indexWeightPct, weightPct, leftOut, added, edited, quantity, price (the sizing price), valueUsd, lotSize, strategy (empty = the basket's), lastUpdate |
 
 Chart data semantics: [docs/charting-data.md](../../docs/charting-data.md).
 
@@ -75,6 +77,7 @@ rejectReason?, text?, created, lastUpdate.
 |---|---|---|
 | `instrumentPrices` | EXCHANGE | instruments ⟕ prices on ric (instrument grid) |
 | `positionPrices` | OMS | positions ⟕ prices on ric, adds bid/ask/last/change/changePct/phase (live P&L). Cross-module: EXCHANGE must be registered first in the same VuuServer. |
+| `basketLinePrices` | OMS | basketLines ⟕ prices on ric, adds bid/ask/last/close/change/changePct/phase (the basket weights grid). Edits on it write `basketLines`. |
 
 ### Visual links (child → parent)
 

@@ -74,6 +74,11 @@ export const RpcName = Object.freeze({
   UpdateOrderEntry: "updateOrderEntry",
   SendOrder: "sendOrder",
   CloseOrderEntry: "closeOrderEntry",
+  CreateBasket: "createBasket",
+  AddBasketLine: "addBasketLine",
+  ScaleBasketWeights: "scaleBasketWeights",
+  ResetBasketWeights: "resetBasketWeights",
+  DeleteBasket: "deleteBasket",
   TimeSeries: "timeSeries",
   SetTimeSeriesWindow: "setTimeSeriesWindow",
   CloseTimeSeries: "closeTimeSeries",
@@ -125,6 +130,18 @@ export const ORDER_ENTRY_RPC_NAMES = Object.freeze([
   RpcName.UpdateOrderEntry,
   RpcName.SendOrder,
   RpcName.CloseOrderEntry,
+] as const);
+/**
+ * Basket drafts (OMS): create from an index definition, add a name, scale
+ * or reset the weights, delete. Cells are edited with editCell on baskets
+ * and basketLinePrices. Only the owner may change a draft.
+ */
+export const BASKET_RPC_NAMES = Object.freeze([
+  RpcName.CreateBasket,
+  RpcName.AddBasketLine,
+  RpcName.ScaleBasketWeights,
+  RpcName.ResetBasketWeights,
+  RpcName.DeleteBasket,
 ] as const);
 /**
  * Read-only EXCHANGE RPCs anyone can call (no sim-admin): downsampled
@@ -283,6 +300,63 @@ export type SendOrderRequest = Infer<typeof sendOrderParams>;
 
 export const closeOrderEntryParams = object({ entryId: id });
 export type CloseOrderEntryRequest = Infer<typeof closeOrderEntryParams>;
+// ---------------------------------------------------------------- baskets
+
+/**
+ * A new draft basket from a basket definition (EXCHANGE basketDefinitions),
+ * its lines at the index weights. Account defaults to the first one the
+ * user may trade, strategy to VWAP, endTime to the close.
+ */
+export const createBasketParams = object({
+  definitionId: id,
+  name: optional(string({ minLength: 0, maxLength: 64 })),
+  side: oneOf(SIDES),
+  /** USD; quantities round down to the lot and never add up to more. */
+  notional: number({ greaterThan: 0, max: 1e10 }),
+  account: optional(id),
+  strategy: optional(oneOf(ALGO_STRATEGIES)),
+  endTime: optional(string({ minLength: 0, maxLength: 5 })),
+});
+export type CreateBasketRequest = Infer<typeof createBasketParams>;
+export interface BasketResponse {
+  basketId: string;
+}
+
+/** Add a name that is not in the index (or put back one left out). */
+export const addBasketLineParams = object({
+  basketId: id,
+  ric,
+  weightPct: number({ greaterThan: 0, max: 100 }),
+});
+export type AddBasketLineRequest = Infer<typeof addBasketLineParams>;
+
+/** basketId alone: scaleBasketWeights, resetBasketWeights, deleteBasket. */
+export const basketIdParams = object({ basketId: id });
+export type BasketIdRequest = Infer<typeof basketIdParams>;
+
+/**
+ * The values editCell may set on a draft basket (BASKET_EDITABLE_COLUMNS),
+ * each checked on its own.
+ */
+export const basketFieldParams = object({
+  name: optional(string({ minLength: 0, maxLength: 64 })),
+  side: optional(oneOf(SIDES)),
+  notional: optional(number({ greaterThan: 0, max: 1e10 })),
+  account: optional(id),
+  strategy: optional(oneOf(ALGO_STRATEGIES)),
+  endTime: optional(string({ minLength: 0, maxLength: 5 })),
+});
+
+/**
+ * The values editCell may set on a draft basket line
+ * (BASKET_LINE_EDITABLE_COLUMNS). An empty strategy means the basket's.
+ */
+export const basketLineFieldParams = object({
+  weightPct: optional(number({ min: 0, max: 100 })),
+  leftOut: optional(boolean()),
+  strategy: optional(oneOf(ALGO_STRATEGIES)),
+});
+
 export interface CreateOrderResponse {
   orderId: string;
   clOrdId?: string;
@@ -894,6 +968,11 @@ export interface RpcContracts {
   updateOrderEntry: [UpdateOrderEntryRequest, OrderEntryResponse];
   sendOrder: [SendOrderRequest, CreateOrderResponse];
   closeOrderEntry: [CloseOrderEntryRequest, OrderEntryResponse];
+  createBasket: [CreateBasketRequest, BasketResponse];
+  addBasketLine: [AddBasketLineRequest, BasketResponse];
+  scaleBasketWeights: [BasketIdRequest, BasketResponse];
+  resetBasketWeights: [BasketIdRequest, BasketResponse];
+  deleteBasket: [BasketIdRequest, BasketResponse];
   timeSeries: [TimeSeriesRequest, TimeSeriesResponse];
   setTimeSeriesWindow: [
     SetTimeSeriesWindowRequest,
@@ -1019,6 +1098,11 @@ const validators = {
   updateOrderEntry: updateOrderEntryParams,
   sendOrder: sendOrderParams,
   closeOrderEntry: closeOrderEntryParams,
+  createBasket: createBasketParams,
+  addBasketLine: addBasketLineParams,
+  scaleBasketWeights: basketIdParams,
+  resetBasketWeights: basketIdParams,
+  deleteBasket: basketIdParams,
   timeSeries: timeSeriesParams,
   setTimeSeriesWindow: setTimeSeriesWindowParams,
   closeTimeSeries: closeTimeSeriesParams,

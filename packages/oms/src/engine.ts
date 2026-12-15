@@ -124,6 +124,21 @@ export {
   type OrderEntryRpcName,
 } from "./entry/orderEntryRpc";
 export {
+  BASKET_STATE,
+  type Basket,
+  type BasketLine,
+  BasketService,
+  type BasketServiceOptions,
+  type BasketState,
+  DEFAULT_BASKET_STRATEGY,
+} from "./baskets/BasketService";
+export {
+  type BasketEditTable,
+  type BasketRpcName,
+  handleBasketEditCell,
+  handleBasketRpc,
+} from "./baskets/basketRpc";
+export {
   type OmsTable,
   type OmsTableName,
   TableSink,

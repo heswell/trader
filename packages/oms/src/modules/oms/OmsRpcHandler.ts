@@ -12,6 +12,12 @@ import {
   type Viewport,
 } from "@heswell/vuu-server";
 import {
+  BASKET_EDITABLE_COLUMNS,
+  BASKET_LINE_EDITABLE_COLUMNS,
+  BASKET_RPC_NAMES,
+  basketLinePrices,
+  basketLines,
+  baskets,
   CLIENT_ADMIN_RPC_NAMES,
   LIMIT_SETUP_EDITABLE_COLUMNS,
   LIMIT_TEMPLATE_EDITABLE_COLUMNS,
@@ -45,6 +51,7 @@ import type { TradingUser } from "../../permissions/access";
 import { handleClientAdminRpc } from "./clientAdminRpc";
 import { handleLimitsRpc } from "./limitsRpc";
 import { handleOrderEntryRpc } from "../../entry/orderEntryRpc";
+import { type BasketEditTable, handleBasketRpc } from "../../baskets/basketRpc";
 import { handleOmsRpc } from "./omsRpc";
 
 export { handleOmsRpc, type OmsRpcName } from "./omsRpc";
@@ -97,6 +104,19 @@ const isOrderEntry = (table: DataTable) =>
   table.tableDef.name === orderEntry.name;
 
 /**
+ * baskets, or basketLines / the basketLinePrices join the weights grid edits
+ * through: the table BasketService writes. Undefined for any other table.
+ */
+const basketTableOf = (table: DataTable): BasketEditTable | undefined => {
+  const name = table.tableDef.name;
+  if (name === baskets.name) return "baskets";
+  if (name === basketLines.name || name === basketLinePrices.name) {
+    return "basketLines";
+  }
+  return undefined;
+};
+
+/**
  * Vuu RPC handler for every OMS table (and positionPrices): the order RPCs
  * plus an edit session on parentOrders, where saving the session turns
  * edited quantity / price / stopPrice into amendOrder and deleted rows into cancelOrder
@@ -130,6 +150,11 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
     for (const rpcName of ORDER_ENTRY_RPC_NAMES) {
       this.registerRpc(rpcName, ({ namedParams, ctx }) =>
         handleOrderEntryRpc(oms, rpcName, namedParams, ctx.user),
+      );
+    }
+    for (const rpcName of BASKET_RPC_NAMES) {
+      this.registerRpc(rpcName, ({ namedParams, ctx }) =>
+        handleBasketRpc(oms, rpcName, namedParams, ctx.user),
       );
     }
     for (const rpcName of LIMITS_RPC_NAMES) {
@@ -206,13 +231,24 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
    * Order ticket rows are edited directly (no session), through the
    * orderEntryPrices join: the edit is written to orderEntry by
    * OrderEntryService (applyCellEdit), as vuu-websocket's basket
-   * constituent join does.
+   * constituent join does. Basket drafts likewise, by BasketService.
    */
   protected canEditSource(viewport: Viewport) {
-    return isOrderEntry(viewport.dataTable);
+    return (
+      isOrderEntry(viewport.dataTable) ||
+      basketTableOf(viewport.dataTable) !== undefined
+    );
   }
 
   protected isEditableColumn(table: DataTable, column: string) {
+    const basketTable = basketTableOf(table);
+    if (basketTable) {
+      const editable: readonly string[] =
+        basketTable === "baskets"
+          ? BASKET_EDITABLE_COLUMNS
+          : BASKET_LINE_EDITABLE_COLUMNS;
+      return editable.includes(column);
+    }
     if (isOrderEntry(table)) {
       return (ORDER_ENTRY_EDITABLE_COLUMNS as readonly string[]).includes(
         column,
@@ -237,6 +273,18 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
   }
 
   protected applyCellEdit(edit: CellEdit) {
+    const basketTable = basketTableOf(edit.table);
+    if (basketTable) {
+      const result = this.oms.baskets.editCell(
+        edit.ctx.user as TradingUser,
+        basketTable,
+        edit.key,
+        edit.column,
+        edit.value,
+      );
+      if (!result.ok) throw Error(`${result.reason}: ${result.text}`);
+      return;
+    }
     if (!isOrderEntry(edit.table)) return super.applyCellEdit(edit);
     const result = this.oms.orderEntry.editCell(
       edit.ctx.user as TradingUser,
@@ -249,6 +297,16 @@ export class OmsRpcHandler extends CreateSessionTableRpcHandler {
 
   /** The amendOrder validation (lot size, tick, filled quantity, market price). */
   protected validateCellEdit({ column, ctx, key, table, value }: CellEdit) {
+    const basketTable = basketTableOf(table);
+    if (basketTable) {
+      return this.oms.baskets.checkEdit(
+        ctx.user as TradingUser,
+        basketTable,
+        key,
+        column,
+        value,
+      );
+    }
     if (isOrderEntry(table)) {
       return this.oms.orderEntry.checkEdit(
         ctx.user as TradingUser,

@@ -48,6 +48,8 @@ export class TableSink implements OmsSink, PnlHistorySink {
     clientBots: 0,
     clientBotParams: 0,
     orderEntry: 0,
+    baskets: 0,
+    basketLines: 0,
     limitEntities: 0,
     limits: 0,
     limitUtilisation: 0,
@@ -140,6 +142,11 @@ export class TableSink implements OmsSink, PnlHistorySink {
   limitTree = (row: object) => this.#write("limitTree", { ...row });
   /** An orderEntry row (a full row to insert, or the changed columns). */
   orderEntry = (row: Record<string, unknown>) => this.#write("orderEntry", row);
+  /** A baskets row (a full row to insert, or the changed columns). */
+  basket = (row: Record<string, unknown>) => this.#write("baskets", row);
+  /** A basketLines row (a full row to insert, or the changed columns). */
+  basketLine = (row: Record<string, unknown>) =>
+    this.#write("basketLines", row);
 
   removed = (keys: RemovedKeys) => {
     for (const key of keys.fills) this.deleteRow("fills", key);
