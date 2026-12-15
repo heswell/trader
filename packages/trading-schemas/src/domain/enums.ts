@@ -281,9 +281,43 @@ export const ALGO_STRATEGIES = values(AlgoStrategy);
  */
 export const BasketStatus = Object.freeze({
   Draft: "DRAFT",
+  /** Checked and sent: lines are going out, at a set pace. */
+  Sending: "SENDING",
+  /** Every line is sent; some orders are still working. */
+  Working: "WORKING",
+  /** Every order is finished (filled, rejected, expired or cancelled). */
+  Done: "DONE",
+  /** Cancelled: unsent lines dropped, working orders cancelled. */
+  Cancelled: "CANCELLED",
 } as const);
 export type BasketStatus = ValueOf<typeof BasketStatus>;
 export const BASKET_STATUSES = values(BasketStatus);
+
+/** A finished basket: nothing more will be sent or filled. */
+export const isFinishedBasket = (status: string) =>
+  status === BasketStatus.Done || status === BasketStatus.Cancelled;
+
+/**
+ * A basket line's state once the basket is sent: PENDING (waiting its turn),
+ * NOT_SENT (nothing to send, or cancelled first), else its order's OrdStatus.
+ */
+export const BasketLineStatus = Object.freeze({
+  Pending: "PENDING",
+  NotSent: "NOT_SENT",
+} as const);
+export type BasketLineStatus = ValueOf<typeof BasketLineStatus>;
+
+/** The whole-basket check (checkBasket): of a line, and of the basket. */
+export const BasketCheckState = Object.freeze({
+  /** Not checked since the last change. */
+  None: "",
+  Ok: "OK",
+  /** Near a limit, or will not be sent (under one lot, halted): confirm. */
+  Warning: "WARNING",
+  /** Over a limit: cut the line or leave it out before sending. */
+  Blocked: "BLOCKED",
+} as const);
+export type BasketCheckState = ValueOf<typeof BasketCheckState>;
 
 /** Bot categories driven by the exchange-sim `setBotRate` admin RPC. */
 export const BotType = Object.freeze({

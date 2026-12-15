@@ -1452,6 +1452,52 @@ describe("OmsModule over the Vuu protocol", () => {
     ).toMatchObject({ type: "SUCCESS_RESULT" });
   });
 
+  test("sendBasket: checked, sent as orders tagged with the basket", async () => {
+    const basketVp = await alice.createViewport(OMS_MODULE, "baskets", [
+      "basketId",
+      "status",
+      "checkState",
+      "sentBy",
+    ]);
+    const created = await alice.rpc(OMS_MODULE, basketVp, "createBasket", {
+      definitionId: "UKTEST",
+      side: "BUY",
+      notional: 100_000,
+      strategy: "DMA",
+    });
+    const basketId = String(created.data?.basketId);
+    const checked = await alice.rpc(OMS_MODULE, basketVp, "checkBasket", {
+      basketId,
+    });
+    expect(checked).toMatchObject({
+      type: "SUCCESS_RESULT",
+      data: { basketId, state: "OK" },
+    });
+    await alice.row(
+      basketVp,
+      (r) => r.basketId === basketId && r.checkState === "OK",
+    );
+    expect(
+      await alice.rpc(OMS_MODULE, basketVp, "sendBasket", { basketId }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    await alice.row(
+      basketVp,
+      (r) =>
+        r.basketId === basketId && r.sentBy === "alice" && r.status !== "DRAFT",
+    );
+    const orders = await alice.createViewport(OMS_MODULE, "parentOrders", [
+      "orderId",
+      "ric",
+      "basketId",
+      "clOrdId",
+    ]);
+    const order = await alice.row(orders, (r) => r.basketId === basketId);
+    expect(order).toMatchObject({
+      ric: "VOD.L",
+      clOrdId: `${basketId}.VOD.L.1`,
+    });
+  });
+
   test("timeSeries is answered for any user on an EXCHANGE viewport", async () => {
     const vp = await sam.createViewport(EXCHANGE_MODULE, "instruments", [
       "ric",

@@ -816,6 +816,7 @@ export const createTradingTestData = ({
       sim.flush();
       omsService.mark();
       omsService.orderEntry.refresh();
+      omsService.baskets.step();
       metricsCollector.sample(clock.time);
     },
     rpc,

@@ -1,6 +1,7 @@
 import { type BasketDefinition, Random } from "@heswell/exchange-sim/engine";
 import {
   BASKET_STATE,
+  BASKET_STEP_MS,
   BasketService,
   type BasketState,
 } from "../baskets/BasketService";
@@ -235,6 +236,7 @@ export class OmsService {
       clock: this.#clock,
     });
     this.baskets = new BasketService({
+      engine: this.engine,
       gateway: this.gateway,
       tables: this.tables,
       accessFor: (user) => this.accessFor(user),
@@ -430,6 +432,7 @@ export class OmsService {
     const { flowStepMs, markIntervalMs, pnlHistoryIntervalMs, algoSliceMs } =
       this.config;
     this.#timers.push(setInterval(() => this.engine.stepAlgos(), algoSliceMs));
+    this.#timers.push(setInterval(() => this.baskets.step(), BASKET_STEP_MS));
     let last = this.#clock();
     this.#timers.push(
       setInterval(() => {

@@ -5,6 +5,7 @@ import type {
 } from "@vuu-ui/vuu-protocol-types";
 import {
   ALGO_STRATEGIES,
+  type BasketCheckState,
   BOT_TYPES,
   CLIENT_PERSONAS,
   type OrdStatus,
@@ -79,6 +80,10 @@ export const RpcName = Object.freeze({
   ScaleBasketWeights: "scaleBasketWeights",
   ResetBasketWeights: "resetBasketWeights",
   DeleteBasket: "deleteBasket",
+  CheckBasket: "checkBasket",
+  SendBasket: "sendBasket",
+  RetryBasketLines: "retryBasketLines",
+  CancelBasket: "cancelBasket",
   TimeSeries: "timeSeries",
   SetTimeSeriesWindow: "setTimeSeriesWindow",
   CloseTimeSeries: "closeTimeSeries",
@@ -132,9 +137,11 @@ export const ORDER_ENTRY_RPC_NAMES = Object.freeze([
   RpcName.CloseOrderEntry,
 ] as const);
 /**
- * Basket drafts (OMS): create from an index definition, add a name, scale
- * or reset the weights, delete. Cells are edited with editCell on baskets
- * and basketLinePrices. Only the owner may change a draft.
+ * Baskets (OMS): create a draft from an index definition, add a name, scale
+ * or reset the weights, delete; check the whole basket and send it, retry
+ * rejected lines, cancel. Cells are edited with editCell on baskets and
+ * basketLinePrices. Only the owner may change or send a draft; a sent basket
+ * is retried or cancelled by anyone who may trade its account.
  */
 export const BASKET_RPC_NAMES = Object.freeze([
   RpcName.CreateBasket,
@@ -142,6 +149,10 @@ export const BASKET_RPC_NAMES = Object.freeze([
   RpcName.ScaleBasketWeights,
   RpcName.ResetBasketWeights,
   RpcName.DeleteBasket,
+  RpcName.CheckBasket,
+  RpcName.SendBasket,
+  RpcName.RetryBasketLines,
+  RpcName.CancelBasket,
 ] as const);
 /**
  * Read-only EXCHANGE RPCs anyone can call (no sim-admin): downsampled
@@ -330,7 +341,41 @@ export const addBasketLineParams = object({
 });
 export type AddBasketLineRequest = Infer<typeof addBasketLineParams>;
 
-/** basketId alone: scaleBasketWeights, resetBasketWeights, deleteBasket. */
+/**
+ * Send a checked basket: refused while a line is over a limit; warnings
+ * need `confirmed`. The check runs again first.
+ */
+export const sendBasketParams = object({
+  basketId: id,
+  confirmed: optional(boolean()),
+});
+export type SendBasketRequest = Infer<typeof sendBasketParams>;
+
+/** Send rejected lines again (all of them, or those in `rics`, comma separated). */
+export const retryBasketLinesParams = object({
+  basketId: id,
+  rics: optional(string({ minLength: 0, maxLength: 4000 })),
+});
+export type RetryBasketLinesRequest = Infer<typeof retryBasketLinesParams>;
+
+/** One line of a checkBasket result. */
+export interface BasketCheckLine {
+  ric: string;
+  state: BasketCheckState;
+  text: string;
+  /** Largest quantity within the line's own limits; absent = no limit. */
+  maxQty?: number;
+}
+export interface BasketCheckResponse {
+  basketId: string;
+  state: BasketCheckState;
+  /** Basket-wide reasons: the account, limits on the lines added up. */
+  messages: string[];
+  /** Lines that are not OK. */
+  lines: BasketCheckLine[];
+}
+
+/** basketId alone: scaleBasketWeights, resetBasketWeights, deleteBasket, checkBasket, cancelBasket. */
 export const basketIdParams = object({ basketId: id });
 export type BasketIdRequest = Infer<typeof basketIdParams>;
 
@@ -973,6 +1018,10 @@ export interface RpcContracts {
   scaleBasketWeights: [BasketIdRequest, BasketResponse];
   resetBasketWeights: [BasketIdRequest, BasketResponse];
   deleteBasket: [BasketIdRequest, BasketResponse];
+  checkBasket: [BasketIdRequest, BasketCheckResponse];
+  sendBasket: [SendBasketRequest, BasketCheckResponse];
+  retryBasketLines: [RetryBasketLinesRequest, BasketResponse];
+  cancelBasket: [BasketIdRequest, BasketResponse];
   timeSeries: [TimeSeriesRequest, TimeSeriesResponse];
   setTimeSeriesWindow: [
     SetTimeSeriesWindowRequest,
@@ -1103,6 +1152,10 @@ const validators = {
   scaleBasketWeights: basketIdParams,
   resetBasketWeights: basketIdParams,
   deleteBasket: basketIdParams,
+  checkBasket: basketIdParams,
+  sendBasket: sendBasketParams,
+  retryBasketLines: retryBasketLinesParams,
+  cancelBasket: basketIdParams,
   timeSeries: timeSeriesParams,
   setTimeSeriesWindow: setTimeSeriesWindowParams,
   closeTimeSeries: closeTimeSeriesParams,

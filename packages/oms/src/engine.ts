@@ -124,7 +124,10 @@ export {
   type OrderEntryRpcName,
 } from "./entry/orderEntryRpc";
 export {
+  BASKET_SEND_BURST,
+  BASKET_SEND_RATE,
   BASKET_STATE,
+  BASKET_STEP_MS,
   type Basket,
   type BasketLine,
   BasketService,
@@ -132,6 +135,11 @@ export {
   type BasketState,
   DEFAULT_BASKET_STRATEGY,
 } from "./baskets/BasketService";
+export {
+  type BasketCheckResult,
+  basketLineOrder,
+  checkBasket,
+} from "./baskets/basketCheck";
 export {
   type BasketEditTable,
   type BasketRpcName,

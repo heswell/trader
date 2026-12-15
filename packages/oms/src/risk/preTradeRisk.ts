@@ -209,8 +209,11 @@ export const preTradeRisk = (
   };
 };
 
-/** The checks before the limits: account, kill switch, instrument, order. */
-const staticReject = (
+/**
+ * The checks before the limits: account, kill switch, instrument, order.
+ * Exported for the basket check (BasketService), which runs them per line.
+ */
+export const staticReject = (
   order: RiskOrder,
   ctx: RiskContext,
 ): OrderReject | undefined => {
