@@ -42,19 +42,19 @@
       "x": 0,
       "y": 4260,
       "w": 1400,
-      "h": 1020,
+      "h": 1040,
       "title": "Header, footer and prompts"
     },
     "Orders.dc.html": {
       "x": 0,
-      "y": 5400,
+      "y": 5420,
       "w": 1304,
       "h": 800,
       "title": "My orders beyond the rows, and the status line"
     },
     "Mid.dc.html": {
       "x": 0,
-      "y": 6320,
+      "y": 6340,
       "w": 1304,
       "h": 820,
       "title": "Showing the mid"

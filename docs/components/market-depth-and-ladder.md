@@ -102,9 +102,10 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
 - **Header** (where you are in the book): instrument and spread, Following On | Off (the word Following is hidden
   below 340 px), and ⋯, the view menu:
   **Queue** (the queue view), **Compact rows** and **Keyboard help** (also `?`), which shows the key reference under the ladder.
-- **Footer** (how you trade): the `footerStart` content (the Trader feature puts the book, an account selector,
-  there), trade mode (Confirm / 1-click), quantity, and **Cancel all** with the number of working orders it would
-  cancel, disabled when there are none. With `footerStart` and below about 415 px it takes two rows.
+- **Footer** (how you trade): the next order's quantity and trade mode (Confirm / 1-click) as one control, with
+  `Quantity` as the placeholder; then the `footerContent` content (the Trader feature puts the book, an account
+  selector, there), and **Cancel all** with the number of working orders it would cancel, disabled when there are
+  none. Every control is 24 px tall. With `footerContent` and below about 415 px the order settings take the top row.
 - **Status line**: after an order it says what was done, e.g. `Sell 100 AAPL.OQ at 146.68 accepted (O-106953)` or
   `Buy 400 VOD.L moved to 224.95 (O-12)`. A confirmation fades after 6 s (`STATUS_INFO_MS`) and goes when the
   instrument changes; an error stays until the next action.
@@ -192,7 +193,7 @@ behind a different data layer.
 | `tradeMode` / `defaultTradeMode` / `onTradeModeChange` | `"confirm" \| "one-click"` | Default `confirm`. |
 | `tradingEnabled`, `disabledReason` | | Disables new orders only. |
 | `status`, `statusKind` | `ReactNode`, `"info" \| "error"` | Status line in a live region. |
-| `footerStart` | `ReactNode` | Content at the start of the footer, before the trade mode, e.g. the book (account) selector. |
+| `footerContent` | `ReactNode` | Content in the footer after the quantity and trade mode, e.g. the book (account) selector. |
 | `onTrade` | `({ side, price, quantity }) => void` | |
 | `onAmendOrders`, `onCancelOrders` | `(orders: OwnOrder[], price) => void` | |
 | `onCancelAll` | `() => void` | The button is hidden when omitted and disabled when there is nothing to cancel. Confirm here: the view doesn't ask (`PriceLadder` does). |

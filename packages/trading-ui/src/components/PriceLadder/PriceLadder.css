@@ -54,7 +54,7 @@
 .tradingPriceLadder-footer {
   container-type: inline-size;
   flex-wrap: wrap;
-  row-gap: var(--salt-spacing-75);
+  row-gap: var(--salt-spacing-100);
   border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
     var(--salt-separable-tertiary-borderColor);
 }
@@ -193,21 +193,60 @@
   min-width: 4em;
 }
 
-.tradingPriceLadder-qtyInput.saltInput {
-  flex: 0 1 7em;
-  min-width: 7em;
-  width: auto;
+/* every footer control is 24 px tall: the order settings' frame */
+.tradingPriceLadder-footer {
+  --tradingPriceLadder-controlHeight: calc(var(--salt-size-base) + 4px);
 }
 
-/* the book orders go to: as wide as its name, not the panel */
-.tradingPriceLadder-footerStart {
+.tradingPriceLadder-footer .saltDropdown.saltDropdown,
+.tradingPriceLadder-cancelAll.saltButton.saltButton {
+  height: var(--tradingPriceLadder-controlHeight);
+  min-height: var(--tradingPriceLadder-controlHeight);
+}
+
+/* Quantity | Confirm | 1-click in one frame, the raised toggle group look:
+   a faint track with a hairline border */
+.tradingPriceLadder-orderSettings {
+  --tradingPriceLadder-frameColor: color-mix(
+    in srgb,
+    var(--salt-content-primary-foreground) 18%,
+    transparent
+  );
+  align-items: center;
+  background: var(--salt-container-secondary-background);
+  border: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--tradingPriceLadder-frameColor);
+  border-radius: 4px;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  gap: 1px;
+  height: var(--tradingPriceLadder-controlHeight);
+  padding: 1px;
+}
+
+.tradingPriceLadder-qtyInput.saltInput.saltInput {
+  border-radius: 3px;
+  flex: 1 1 5em;
+  height: 100%;
+  min-height: 0;
+  min-width: 4em;
+  width: 5em;
+}
+
+.tradingPriceLadder-tradeMode.saltToggleButtonGroup {
+  flex: 2 1 auto;
+}
+
+/* the book: as wide as its name, up to the room left */
+.tradingPriceLadder-footerContent {
   display: flex;
   flex: 0 1 auto;
   min-width: 6em;
 }
 
-.tradingPriceLadder-footerStart .saltDropdown {
-  max-width: 12em;
+.tradingPriceLadder-footerContent .saltDropdown {
+  max-width: 16em;
   min-width: 6em;
   width: auto;
 }
@@ -222,10 +261,6 @@
 
 /* only takes effect in a narrow footer: book and trade mode on one row,
    quantity and Cancel all on the next */
-.tradingPriceLadder-footerBreak {
-  display: none;
-}
-
 /* narrow: tighter buttons, so a long quantity still shows in full next to
    "Cancel all (12)" */
 @container (max-width: 440px) {
@@ -238,14 +273,23 @@
   }
 }
 
-/* too narrow for one row with the book (about 415 px): book and trade mode,
-   then quantity and Cancel all. The footer is the container, so it can't be
-   styled from here: it always wraps, and breaks here. */
+/* Too narrow for one row with the book (about 415 px): the order settings
+   across the top, then the book, taking the rest of its row, and Cancel all.
+   (The footer is the container, so it can't be styled from here: it always
+   wraps.) */
 @container (max-width: 415px) {
-  .tradingPriceLadder-footerStart ~ .tradingPriceLadder-footerBreak {
-    display: block;
-    flex-basis: 100%;
-    height: 0;
+  .tradingPriceLadder-orderSettings:has(~ .tradingPriceLadder-footerContent) {
+    flex: 1 1 100%;
+  }
+  .tradingPriceLadder-tradeMode .saltToggleButton {
+    flex: 1;
+  }
+  .tradingPriceLadder-footerContent {
+    flex: 1 1 auto;
+  }
+  .tradingPriceLadder-footerContent .saltDropdown {
+    max-width: none;
+    width: 100%;
   }
 }
 

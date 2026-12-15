@@ -30,7 +30,7 @@ const Ladder = ({
     >
       <PriceLadder
         account={account}
-        footerStart={selector}
+        footerContent={selector}
         defaultQuantity={100}
         id="ladder"
         linkGroup={linkGroup}

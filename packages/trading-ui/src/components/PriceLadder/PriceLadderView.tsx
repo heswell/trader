@@ -18,7 +18,6 @@ import {
   MenuTrigger,
   ToggleButton,
   ToggleButtonGroup,
-  Tooltip,
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
@@ -106,10 +105,10 @@ export interface PriceLadderViewProps
   /** Content at the start of the toolbar (e.g. a LinkGroupSelector). */
   toolbarStart?: ReactNode;
   /**
-   * Content at the start of the footer, before the trade mode: what orders
+   * Content in the footer after the quantity and trade mode: what orders
    * are placed with, e.g. the book (account) selector.
    */
-  footerStart?: ReactNode;
+  footerContent?: ReactNode;
   /** Price formatting (priceDecimals / tickSize / tickBands). */
   priceFormat?: PriceFormat;
   /** Tick schedule: the ladder has one row per tick. Required to render rows. */
@@ -800,31 +799,37 @@ const LadderFooter = memo(function LadderFooter({
 }: LadderFooterProps) {
   return (
     <div className={`${classBase}-footer`}>
-      {start ? <div className={`${classBase}-footerStart`}>{start}</div> : null}
-      <ToggleButtonGroup
-        aria-label="Trade mode"
-        value={tradeMode}
-        onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
-          setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
-        }
-      >
-        <ToggleButton value="confirm">Confirm</ToggleButton>
-        <ToggleButton value="one-click">1-click</ToggleButton>
-      </ToggleButtonGroup>
-      <span className={`${classBase}-footerBreak`} aria-hidden />
-      <Input
-        bordered
-        className={`${classBase}-qtyInput`}
-        startAdornment={<span aria-hidden>Qty</span>}
-        inputProps={{
-          "aria-label": "Order quantity",
-          inputMode: "numeric",
-          "aria-invalid": invalidQuantity || undefined,
-        }}
-        value={quantityText}
-        onChange={onQuantityText}
-        validationStatus={invalidQuantity ? "error" : undefined}
-      />
+      {/* the next order: how much, and how it is sent, as one control */}
+      <div className={`${classBase}-orderSettings`}>
+        <Input
+          bordered
+          className={`${classBase}-qtyInput`}
+          placeholder="Quantity"
+          inputProps={{
+            "aria-label": "Order quantity",
+            inputMode: "numeric",
+            "aria-invalid": invalidQuantity || undefined,
+          }}
+          value={quantityText}
+          onChange={onQuantityText}
+          validationStatus={invalidQuantity ? "error" : undefined}
+        />
+        <ToggleButtonGroup
+          aria-label="Trade mode"
+          className={`${classBase}-tradeMode`}
+          // the frame is the order settings', not the group's (inline, as a
+          // host may style groups by ID)
+          style={{ background: "none", border: "none", padding: 0 }}
+          value={tradeMode}
+          onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
+            setTradeMode(e.currentTarget.value as PriceLadderTradeMode)
+          }
+        >
+          <ToggleButton value="confirm">Confirm</ToggleButton>
+          <ToggleButton value="one-click">1-click</ToggleButton>
+        </ToggleButtonGroup>
+      </div>
+      {start ? <div className={`${classBase}-footerContent`}>{start}</div> : null}
       {onCancelAll ? (
         <Button
           appearance="solid"
@@ -1050,7 +1055,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       showVolume = false,
       status,
       toolbarStart,
-      footerStart,
+      footerContent,
       statusKind = "info",
       tickSchedule,
       tradeMode: tradeModeProp,
@@ -2341,7 +2346,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
                       : undefined))}
         </output>
         <LadderFooter
-          start={footerStart}
+          start={footerContent}
           invalidQuantity={invalidQuantity}
           onCancelAll={onCancelAll}
           onQuantityText={handleQuantity}

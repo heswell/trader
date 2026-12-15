@@ -6,7 +6,7 @@ These are the source files of the design canvas, kept with the code as the spec.
 - Behaviour in full: [Market depth and price ladder](../../components/market-depth-and-ladder.md)
 
 Status: built (#170 to #174, merged 2026-12-12). The canvas holds the ladder as built only and is kept current.
-The header's Following On | Off, the book in the footer, the strips for my orders beyond the rows and the new status
+The header's Following On | Off, the new footer, the strips for my orders beyond the rows and the new status
 line are on branch `feat/ladder-orders-beyond`, not merged yet (2026-12-15).
 Discarded options and the earlier ladder are in git history, up to #174.
 
@@ -22,7 +22,9 @@ converted to plain HTML. When the ladder changes, capture it again rather than e
   even when already on; `C` does the same and moves the cursor there. A Follow switch beside a Centre button said the
   same thing twice (options A to D were compared on the canvas, 2026-12-15).
 - **My orders beyond the rows**: a blue strip at that edge, with the count and the nearest price; clicking it goes there.
-- **Book in the footer**: what orders are placed with sits with trade mode and quantity, only as wide as its name.
+- **Footer**: the next order's quantity and trade mode as one control (`Quantity` is a placeholder, not a label), then
+  the book (account) and Cancel all, every control 24 px tall. Below about 415 px the order settings take the top row
+  and the book the rest of the second, as a book name can be long (options compared on the canvas, 2026-12-15).
 - **Status line**: says what was done (side, quantity, instrument, price, result, order id); a confirmation fades.
 - **Quiet prices**: the last trade is a ▶ marker only, and round prices are landmarks, so a fast market doesn't look
   like the whole ladder moving.
