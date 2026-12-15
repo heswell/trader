@@ -79,8 +79,9 @@ describe("calibrateImpact", () => {
   test("splits variance between flow and walk; off at share 0", () => {
     const on = calibrateImpact(DEFAULT_CONFIG, 8, 20_000);
     expect(on.walkVolShare).toBe(0.75);
-    expect(on.impact.k * 1e4).toBeGreaterThan(1);
-    expect(on.impact.k * 1e4).toBeLessThan(2);
+    // about 0.44 bps per $100k in real time (√timeScale times that faster)
+    expect(on.impact.k * 1e4).toBeGreaterThan(0.3);
+    expect(on.impact.k * 1e4).toBeLessThan(0.6);
     // twice the share, about 1.41x k; four times the flow, half k
     expect(
       calibrateImpact({ ...DEFAULT_CONFIG, impactVolShare: 0.5 }, 8, 20_000)

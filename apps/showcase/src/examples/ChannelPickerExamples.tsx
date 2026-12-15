@@ -99,7 +99,6 @@ const BoundPanels = () => {
       <Panel linkGroup={activeChannel} title="Chart">
         <PriceChart
           account={ACCOUNT}
-          defaultInterval="1s"
           linkGroup={ACTIVE_LINK_GROUP}
           style={{ height: "100%" }}
         />

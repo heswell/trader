@@ -232,7 +232,8 @@ describe("ExchangeSimulator option pricing and books", () => {
   });
 
   test("optionAnalytics: Greeks per option, parity on published theos", () => {
-    const harness = optionSim();
+    // a faster model clock, so the √timeScale vol scaling shows
+    const harness = optionSim({ timeScale: 10 });
     const { sim, tables } = harness;
     run(harness, 100);
     const rows = tables.optionAnalytics.all();
@@ -252,7 +253,10 @@ describe("ExchangeSimulator option pricing and books", () => {
       // far from the money a delta rounds to 0
       expect(call.delta as number).toBeGreaterThanOrEqual(0);
       expect(put.delta as number).toBeLessThanOrEqual(0);
-      if (Math.abs((def.strike ?? 0) / forward - 1) < 0.1) {
+      // within one standard deviation of the forward's move to expiry
+      const years = ((def.expiry ?? 0) - NOW) / (365 * 86_400_000);
+      const sd = (call.modelVol as number) * Math.sqrt(years);
+      if (Math.abs(Math.log((def.strike ?? 0) / forward)) < sd) {
         expect(call.delta as number).toBeGreaterThan(0);
         expect(put.delta as number).toBeLessThan(0);
         expect(call.theta as number).toBeLessThan(0);

@@ -39,10 +39,14 @@ One row per instrument, interval and bar start, built from every exchange trade 
 | `closed` | `false` for the bar still being built |
 | `backfilled` | `true` for synthetic startup history |
 
-**Clock.** Intervals are exchange-clock (wall) time. `exchangeSim.timeScale` (default 10) only speeds up the price
-model, so a 1m candle carries about 10 simulated minutes of volatility. That keeps the candles lively in a short
-demo while their timestamps line up with the trades and fills tables and with the user's clock. Trading session
-phases don't change the bar clock; with no trades (closed, halted or quiet book) there are no bars.
+**Clock.** Intervals are exchange-clock (wall) time, and by default the price model runs in real time
+(`exchangeSim.timeScale` 1). For a live view in a short demo, use short candles rather than a faster market: 5s or
+10s bars give a new candle every few seconds, and a chart that fits its price axis to the data looks as lively at
+real time as 1m bars do at 10× (a random walk looks the same at any zoom, only the axis labels change). 1s bars at
+real time are mostly the bid/ask bounce, since the price barely moves in a second. `timeScale` above 1 speeds up
+the price model only (each move is √timeScale bigger), so timestamps still line up with the trades and fills tables
+and with the user's clock. Trading session phases don't change the bar clock; with no trades (closed, halted or
+quiet book) there are no bars.
 
 **Updates.** A trade opens a bar for each interval if none is open, or updates the open one. Updates are coalesced:
 the current bar is written once per publish cycle (`publishIntervalMs`, 60 ms), not once per trade. A bar closes
@@ -144,7 +148,7 @@ different currencies can be summed or compared.
 
 | Key | Default | |
 | --- | --- | --- |
-| `exchangeSim.barIntervals` | `1s,1m,5m` | Bar intervals; empty disables `bars` |
+| `exchangeSim.barIntervals` | `1s,5s,10s,1m,5m` | Bar intervals; empty disables `bars` |
 | `exchangeSim.barHistory` | 500 (engine-local 200) | Closed bars per ric and interval |
 | `exchangeSim.barBackfill` | 1 | Seed synthetic history at startup |
 | `exchangeSim.bookSampleIntervalMs` | 1000 | 0 disables `bookSamples` |

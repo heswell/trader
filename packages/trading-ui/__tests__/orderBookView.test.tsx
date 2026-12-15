@@ -68,9 +68,11 @@ describe("stop orders in the order book", () => {
 
 describe("OrderBookView (local data)", () => {
   setCurrentUser({ name: "admin", authorizations: [] });
+  // timeScale 10: the seeded market path these orders were placed for (at
+  // real time, orders joining the bid get filled)
   const testData = createTradingTestData({
     seed: 21,
-    exchange: { activeInstruments: 5 },
+    exchange: { activeInstruments: 5, timeScale: 10 },
     oms: { flowRate: 0 },
     manualClock: true,
   });
@@ -244,7 +246,7 @@ describe("OrderBookView with a long-running algo order", () => {
     setCurrentUser({ name: "admin", authorizations: [] });
     const testData = createTradingTestData({
       seed: 21,
-      exchange: { activeInstruments: 5 },
+      exchange: { activeInstruments: 5, timeScale: 10 },
       oms: { flowRate: 0 },
       manualClock: true,
     });
@@ -314,7 +316,7 @@ describe("OrderBookView queue activity (local data, bookEvents on)", () => {
   setCurrentUser({ name: "admin", authorizations: [] });
   const testData = createTradingTestData({
     seed: 21,
-    exchange: { activeInstruments: 5, bookEvents: 1 },
+    exchange: { activeInstruments: 5, timeScale: 10, bookEvents: 1 },
     oms: { flowRate: 0 },
     manualClock: true,
   });

@@ -2,7 +2,7 @@
   "name": "trending-day",
   "description": "$count random instruments trend at $driftBpsPerHour bps per model hour for ${minutes} minutes, then revert.",
   "targets": { "random": "$count" },
-  "args": { "count": 5, "driftBpsPerHour": 300, "minutes": 5 },
+  "args": { "count": 5, "driftBpsPerHour": 3000, "minutes": 5 },
   "steps": [
     {
       "at": "+0s",

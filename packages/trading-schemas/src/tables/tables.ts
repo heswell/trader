@@ -397,7 +397,7 @@ export const bars = defineTable({
     {
       name: "interval",
       dataType: "string",
-      description: "Bar interval, e.g. 1s, 1m, 5m (exchangeSim.barIntervals).",
+      description: "Bar interval, e.g. 1s, 10s, 1m (exchangeSim.barIntervals).",
     },
     {
       name: "start",

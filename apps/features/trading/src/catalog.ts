@@ -275,7 +275,7 @@ export const TRADING_FEATURES: readonly TradingFeature[] = [
     source: "./src/features/Chart",
     title: "Chart",
     description:
-      "Candlestick price chart (1s / 1m / 5m bars) for the linked instrument with VWAP and the account's fills",
+      "Candlestick price chart (1s to 5m bars) for the linked instrument with VWAP and the account's fills",
     accessRole: view,
     location: "/Market/Chart",
     path: "/market/chart",

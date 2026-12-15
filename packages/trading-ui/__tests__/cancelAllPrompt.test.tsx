@@ -20,9 +20,11 @@ afterEach(cleanup);
 
 describe("Cancel all confirmation", () => {
   setCurrentUser({ name: "admin", authorizations: [] });
+  // timeScale 10: the seeded market path these orders were placed for (at
+  // real time, orders joining the bid get filled)
   const testData = createTradingTestData({
     seed: 21,
-    exchange: { activeInstruments: 5 },
+    exchange: { activeInstruments: 5, timeScale: 10 },
     oms: { flowRate: 0 },
     manualClock: true,
   });

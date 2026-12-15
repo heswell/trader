@@ -29,7 +29,7 @@ import { PanelLinkGroupSelector } from "../LinkGroupSelector";
 const classBase = "tradingPriceChart";
 
 /** Bar intervals published by the exchange (`exchangeSim.barIntervals`). */
-export const PRICE_CHART_INTERVALS = ["1s", "1m", "5m"] as const;
+export const PRICE_CHART_INTERVALS = ["1s", "5s", "10s", "1m", "5m"] as const;
 
 export type PriceChartInterval = string;
 
@@ -67,9 +67,9 @@ export interface PriceChartProps
   ric?: string;
   /** Bar interval (controlled). */
   interval?: PriceChartInterval;
-  /** Initial bar interval when uncontrolled. Default "1m". */
+  /** Initial bar interval when uncontrolled. Default "10s". */
   defaultInterval?: PriceChartInterval;
-  /** Intervals offered by the selector. Default 1s / 1m / 5m. */
+  /** Intervals offered by the selector. Default 1s / 5s / 10s / 1m / 5m. */
   intervals?: readonly PriceChartInterval[];
   /** The user picked another interval. */
   onIntervalChange?: (interval: PriceChartInterval) => void;
@@ -98,7 +98,7 @@ export const PriceChart = forwardRef<HTMLDivElement, PriceChartProps>(
     {
       account,
       className,
-      defaultInterval = "1m",
+      defaultInterval = "10s",
       defaultLinkGroup,
       interval: intervalProp,
       intervals = PRICE_CHART_INTERVALS,

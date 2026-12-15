@@ -116,8 +116,9 @@ Code in [packages/exchange-sim/src/engine/bots](../packages/exchange-sim/src/eng
   supplies `impactVolShare` (default 0.25) of the short-horizon variance, and the walk's volatility is
   scaled down so charted volatility matches the setting (0.298 measured for 0.30). `k` is calibrated on
   the whole move, not only the permanent part: the transient part fades over 30 s, so over shorter
-  horizons it adds about as much variance as a permanent move. At the defaults that is about 1.4 bps
-  per $100k: a $1m one-sided order moves fair value about 14 bps, of which about 4 bps stays. Raise
+  horizons it adds about as much variance as a permanent move. At the defaults that is about 0.4 bps
+  per $100k: a $1m one-sided order moves fair value about 4 bps, of which about 1 bp stays (√timeScale times
+  that at a faster `timeScale`). Raise
   `impactVolShare` for bigger moves. `TAKER_FLOW_FACTOR` (4.8) is measured by
   `packages/exchange-sim/scripts/impactCalibration.ts`, which also checks the realised volatility.
 - `k` is 0 when the configured `takerRate` is 0 (there is no flow to calibrate on). It stays fixed

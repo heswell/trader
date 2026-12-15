@@ -47,6 +47,8 @@ const localDataOptions = () => {
       mmRate: num("mmRate"),
       takerRate: num("takerRate"),
       publishIntervalMs: num("publishMs"),
+      timeScale: num("timeScale"),
+      barIntervals: params.get("bars") ?? undefined,
     }).filter(([, value]) => value !== undefined),
   );
   return Object.keys(exchange).length ? { exchange } : undefined;

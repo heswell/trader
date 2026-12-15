@@ -1,9 +1,14 @@
 {
   "name": "flash-crash",
-  "description": "One random instrument: makers widen and pull in fast markets, stop-losses build up, then a blunt seller sweeps sellUsd (default $5m) in 20 seconds. Halted at 25s, resumed at 55s, reverted at 60s.",
+  "description": "One random instrument: volatility triples, makers widen and pull in fast markets, stop-losses build up, then a blunt seller sweeps sellUsd (default $5m) in 20 seconds. Halted at 25s, resumed at 55s, reverted at 60s.",
   "targets": { "random": 1 },
   "args": { "sellUsd": 5000000 },
   "steps": [
+    {
+      "at": "+0s",
+      "action": "setInstrumentParams",
+      "params": { "volatility": "x3" }
+    },
     {
       "at": "+0s",
       "action": "setBotParams",

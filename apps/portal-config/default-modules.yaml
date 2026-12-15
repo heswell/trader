@@ -149,7 +149,7 @@ modules:
     parentModuleId: 0
     name: "TradingChart"
     title: "Chart"
-    description: "Candlestick price chart (1s / 1m / 5m bars) for the linked instrument with VWAP and the account's fills"
+    description: "Candlestick price chart (1s to 5m bars) for the linked instrument with VWAP and the account's fills"
     enabled: true
     location: "/Market/Chart"
     path: "/market/chart"

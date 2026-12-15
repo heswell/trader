@@ -60,10 +60,10 @@ Candles from `bars` for one instrument and interval, with:
 - the user's **fills** as diamond markers, green for BUY and red for SELL, from `fills` filtered by `ric` (and
   `account`), plus an **Avg fill** mark line (quantity-weighted);
 - a **Last** mark line on the latest close;
-- an **interval selector** (1s / 1m / 5m) in the toolbar; mouse-wheel / drag to zoom and pan.
+- an **interval selector** (1s / 5s / 10s / 1m / 5m) in the toolbar; mouse-wheel / drag to zoom and pan.
 
 ```tsx
-<PriceChart />                                  // follows the linked instrument, 1m bars
+<PriceChart />                                  // follows the linked instrument, 10s bars
 <PriceChart ric="VOD.L" defaultInterval="1s" account="ACC-UK-01" />
 <PriceChart interval={interval} onIntervalChange={setInterval} showVolume={false} />
 ```
@@ -72,8 +72,8 @@ Candles from `bars` for one instrument and interval, with:
 | --- | --- | --- | --- |
 | `ric` | `string` | linked instrument | Explicit instrument override. |
 | `linkGroup` / `defaultLinkGroup` / `onLinkGroupChange` / `showLinkGroupSelector` | `LinkGroupProps` | inherited, else `red` | Link group to follow (ui-guide §5). |
-| `interval` / `defaultInterval` / `onIntervalChange` | `string` | `"1m"` | Controlled or uncontrolled bar interval. |
-| `intervals` | `string[]` | `PRICE_CHART_INTERVALS` (`1s`, `1m`, `5m`) | Must match `exchangeSim.barIntervals`. |
+| `interval` / `defaultInterval` / `onIntervalChange` | `string` | `"10s"` | Controlled or uncontrolled bar interval. |
+| `intervals` | `string[]` | `PRICE_CHART_INTERVALS` (`1s`, `5s`, `10s`, `1m`, `5m`) | Must match `exchangeSim.barIntervals`. |
 | `showFills` / `account` | `boolean` / `string` | `true` / all visible | Fill markers and their account filter. |
 | `showVwap` / `showVolume` | `boolean` | `true` | VWAP line and volume pane. |
 | `maxRows` | `number` | `500` | Bars (and fills) read. The exchange keeps 500 closed bars per series (200 engine-local). |
