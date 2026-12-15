@@ -16,7 +16,6 @@ import {
   MenuItem,
   MenuPanel,
   MenuTrigger,
-  Switch,
   ToggleButton,
   ToggleButtonGroup,
   Tooltip,
@@ -106,6 +105,11 @@ export interface PriceLadderViewProps
   ric?: string;
   /** Content at the start of the toolbar (e.g. a LinkGroupSelector). */
   toolbarStart?: ReactNode;
+  /**
+   * Content at the start of the footer, before the trade mode: what orders
+   * are placed with, e.g. the book (account) selector.
+   */
+  footerStart?: ReactNode;
   /** Price formatting (priceDecimals / tickSize / tickBands). */
   priceFormat?: PriceFormat;
   /** Tick schedule: the ladder has one row per tick. Required to render rows. */
@@ -637,6 +641,7 @@ interface LadderFooterProps {
   onCancelAll?: () => void;
   /** My working orders on this instrument. */
   workingOrderCount: number;
+  start?: ReactNode;
 }
 
 const MoreIcon = () => (
@@ -688,6 +693,7 @@ const LadderHeader = memo(function LadderHeader({
   spreadText,
   start,
 }: LadderHeaderProps) {
+  const followingId = useId();
   return (
     <div className={`${classBase}-toolbar`}>
       {start}
@@ -699,30 +705,31 @@ const LadderHeader = memo(function LadderHeader({
         <span className={`${classBase}-mid`}>mid {midText}</span>
       ) : null}
       <span className={`${classBase}-toolbarEnd`}>
-        <Tooltip
-          content={
-            autoCentre
-              ? "Following the market. Scrolling, or L, turns it off"
-              : "Not following. Turn on (L) to follow the market"
-          }
-        >
-          <Switch
-            className={`${classBase}-follow`}
-            checked={autoCentre}
-            label="Follow"
-            onChange={(e) => setAutoCentre(e.target.checked)}
-          />
-        </Tooltip>
-        <Button
-          appearance="bordered"
-          className={`${classBase}-centre`}
-          sentiment="accented"
-          onClick={recentre}
-          aria-label="Centre (C)"
-        >
-          <CentreIcon />
-          Centre
-        </Button>
+        {/* Following and centring are one thing: On goes back to the market
+            now and follows it (as C does, even when already on); Off stays
+            put (as scrolling or L does) */}
+        <span className={`${classBase}-following`}>
+          <span id={followingId}>Following</span>
+          <ToggleButtonGroup
+            aria-labelledby={followingId}
+            value={autoCentre ? "on" : "off"}
+            onChange={(e: SyntheticEvent<HTMLButtonElement>) => {
+              if (e.currentTarget.value === "off") setAutoCentre(false);
+              else recentre();
+            }}
+          >
+            <ToggleButton
+              value="on"
+              title="Go to the market and follow it (C)"
+              onClick={autoCentre ? recentre : undefined}
+            >
+              On
+            </ToggleButton>
+            <ToggleButton value="off" title="Stay where it is (L)">
+              Off
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </span>
         <Menu>
           <MenuTrigger>
             <Button
@@ -789,9 +796,11 @@ const LadderFooter = memo(function LadderFooter({
   setTradeMode,
   tradeMode,
   workingOrderCount,
+  start,
 }: LadderFooterProps) {
   return (
     <div className={`${classBase}-footer`}>
+      {start ? <div className={`${classBase}-footerStart`}>{start}</div> : null}
       <ToggleButtonGroup
         aria-label="Trade mode"
         value={tradeMode}
@@ -802,6 +811,7 @@ const LadderFooter = memo(function LadderFooter({
         <ToggleButton value="confirm">Confirm</ToggleButton>
         <ToggleButton value="one-click">1-click</ToggleButton>
       </ToggleButtonGroup>
+      <span className={`${classBase}-footerBreak`} aria-hidden />
       <Input
         bordered
         className={`${classBase}-qtyInput`}
@@ -1040,6 +1050,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
       showVolume = false,
       status,
       toolbarStart,
+      footerStart,
       statusKind = "info",
       tickSchedule,
       tradeMode: tradeModeProp,
@@ -2091,6 +2102,58 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
         };
       }
     }
+    // my orders priced beyond the rows: say where the nearest is, click to
+    // go there. Compact rows already include every price I have an order at.
+    const beyond: {
+      side: "above" | "below";
+      text: string;
+      price: number;
+      orderSide: Side;
+    }[] = [];
+    if (!message && !compact && prices.length > 0 && ownOrders?.size) {
+      const top = prices[0];
+      const bottom = prices[prices.length - 1];
+      for (const side of ["above", "below"] as const) {
+        const levels = [...ownOrders.values()]
+          .filter(
+            (l) =>
+              l.orders.length > 0 &&
+              (side === "above" ? l.price > top : l.price < bottom),
+          )
+          .sort((a, b) =>
+            side === "above" ? a.price - b.price : b.price - a.price,
+          );
+        const nearest = levels[0];
+        if (!nearest) continue;
+        const count = levels.reduce((n, l) => n + l.orders.length, 0);
+        const noun = levels.some((l) => l.side !== nearest.side)
+          ? "order"
+          : nearest.side === Side.Buy
+            ? "bid"
+            : "offer";
+        const where =
+          levels.length === 1
+            ? ` at ${fmt(nearest.price)}`
+            : `, nearest ${fmt(nearest.price)}`;
+        beyond.push({
+          side,
+          price: nearest.price,
+          orderSide: nearest.side,
+          text:
+            count === 1
+              ? `My ${noun} at ${fmt(nearest.price)} ${side}`
+              : `My ${noun}s (${count})${where} ${side}`,
+        });
+      }
+    }
+    const goToOwn = (price: number, side: Side) => {
+      setAutoCentre(false);
+      setCentre(price);
+      setCursor({
+        price,
+        col: COLUMNS.indexOf(side === Side.Buy ? "ownBuy" : "ownSell"),
+      });
+    };
 
     const handleQuantity = useCallback(
       (e: ChangeEvent<HTMLInputElement>) => {
@@ -2242,6 +2305,20 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
               {edge.text}
             </button>
           ) : null}
+          {beyond.map((b) => (
+            <button
+              key={b.side}
+              type="button"
+              className={`${classBase}-ownEdge`}
+              data-edge={b.side}
+              // inside the market strip when both are on this side
+              data-stacked={edge?.side === b.side || undefined}
+              onClick={() => goToOwn(b.price, b.orderSide)}
+              title={`Go to ${fmt(b.price)}; stops following`}
+            >
+              <span aria-hidden>{b.side === "above" ? "▲" : "▼"}</span> {b.text}
+            </button>
+          ))}
         </div>
         {panel}
         <output
@@ -2264,6 +2341,7 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
                       : undefined))}
         </output>
         <LadderFooter
+          start={footerStart}
           invalidQuantity={invalidQuantity}
           onCancelAll={onCancelAll}
           onQuantityText={handleQuantity}

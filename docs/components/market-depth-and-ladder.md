@@ -69,11 +69,16 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
     rows above and below the view; it doesn't animate with `prefers-reduced-motion`.
   - It holds while the pointer is over the prices or a confirm is open, so a price never moves under a click, and
     catches up when the pointer leaves.
-  - Scrolling (wheel, keyboard, or dragging past the edge) turns it off. The header's **Follow** switch shows
-    whether it is on; flipping it or `L` turns it on or off. A new instrument follows again.
-  - `Centre` or `C` re-centres and resumes following.
+  - Scrolling (wheel, keyboard, or dragging past the edge) turns it off. The header's **Following On | Off** toggle
+    group shows whether it is on; `L` turns it on or off. A new instrument follows again.
+  - **On**, or `C`, re-centres at once and follows: centring and following are one thing. On works while already on
+    too. `C` also moves the cursor to the market.
   - When the inside market is off-screen, a strip at the top or bottom shows the best bid and offer; clicking it
     centres.
+  - When my working orders are priced beyond the rows, a blue strip at that edge says so: `My offer at 146.68 above`,
+    `My offers (2) at 146.68 above`, or `My bids (3), nearest 99.50 below` when they are at several prices. Clicking
+    it centres on the nearest and stops following. Compact rows don't need it: they include every price I have an
+    order at.
 - **Mid**: the prices between the best bid and offer are tinted, and a dashed line crosses the ladder at the mid, broken at
   the price column: through its row when the mid is a price, or between two rows when it isn't. It is a single line
   that glides to its new place, in step with the rows. The line moves once
@@ -94,10 +99,15 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
     to open it. A gap of more than 50 prices opens 25 from each end.
   - Rows don't come or go while the pointer is over the prices, or during a confirm or a move, so a price never moves
     under a click. The gap says what it is holding back ("3 ticks · +1 level").
-- **Header** (where you are in the book): instrument and spread, the Follow switch, Centre, and ⋯, the view menu:
+- **Header** (where you are in the book): instrument and spread, Following On | Off (the word Following is hidden
+  below 340 px), and ⋯, the view menu:
   **Queue** (the queue view), **Compact rows** and **Keyboard help** (also `?`), which shows the key reference under the ladder.
-- **Footer** (how you trade): trade mode (Confirm / 1-click), quantity, and **Cancel all** with the number of working
-  orders it would cancel, disabled when there are none.
+- **Footer** (how you trade): the `footerStart` content (the Trader feature puts the book, an account selector,
+  there), trade mode (Confirm / 1-click), quantity, and **Cancel all** with the number of working orders it would
+  cancel, disabled when there are none. With `footerStart` and below about 415 px it takes two rows.
+- **Status line**: after an order it says what was done, e.g. `Sell 100 AAPL.OQ at 146.68 accepted (O-106953)` or
+  `Buy 400 VOD.L moved to 224.95 (O-12)`. A confirmation fades after 6 s (`STATUS_INFO_MS`) and goes when the
+  instrument changes; an error stays until the next action.
 - **Click-to-trade**: click a bid cell to buy a limit order at that price, or an ask cell to sell.
   - Modes: `confirm` (default; an inline confirm bar, Enter / Escape) or `one-click`.
   - Set the quantity in the footer (default 100, rounded up to the lot size).
@@ -182,6 +192,7 @@ behind a different data layer.
 | `tradeMode` / `defaultTradeMode` / `onTradeModeChange` | `"confirm" \| "one-click"` | Default `confirm`. |
 | `tradingEnabled`, `disabledReason` | | Disables new orders only. |
 | `status`, `statusKind` | `ReactNode`, `"info" \| "error"` | Status line in a live region. |
+| `footerStart` | `ReactNode` | Content at the start of the footer, before the trade mode, e.g. the book (account) selector. |
 | `onTrade` | `({ side, price, quantity }) => void` | |
 | `onAmendOrders`, `onCancelOrders` | `(orders: OwnOrder[], price) => void` | |
 | `onCancelAll` | `() => void` | The button is hidden when omitted and disabled when there is nothing to cancel. Confirm here: the view doesn't ask (`PriceLadder` does). |

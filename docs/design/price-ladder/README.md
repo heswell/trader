@@ -6,6 +6,8 @@ These are the source files of the design canvas, kept with the code as the spec.
 - Behaviour in full: [Market depth and price ladder](../../components/market-depth-and-ladder.md)
 
 Status: built (#170 to #174, merged 2026-12-12). The canvas holds the ladder as built only and is kept current.
+The header's Following On | Off, the book in the footer, the strips for my orders beyond the rows and the new status
+line are on branch `feat/ladder-orders-beyond`, not merged yet (2026-12-15).
 Discarded options and the earlier ladder are in git history, up to #174.
 
 The ladders on the boards are the real component's output for sample data, at the Trader workspace's width (375 px),
@@ -13,9 +15,15 @@ converted to plain HTML. When the ladder changes, capture it again rather than e
 
 ## Decisions
 
-- **Following**: one state, shown by the Follow switch. The mid may move 2 ticks from the centre row; after 750 ms
-  beyond that the rows slide to put it back. Never under the pointer or during a confirm. Any scroll turns it off.
-- **Centre**: goes back to the market and turns Follow on. One style always: an action, not a state.
+- **Following**: one state, and one control for it: **Following On | Off**, a toggle group like the trade mode. The mid
+  may move 2 ticks from the centre row; after 750 ms beyond that the rows slide to put it back. Never under the pointer
+  or during a confirm. Any scroll turns it off.
+- **Centre is On**: centring always turned following on, so it is the same control. On goes back to the market now,
+  even when already on; `C` does the same and moves the cursor there. A Follow switch beside a Centre button said the
+  same thing twice (options A to D were compared on the canvas, 2026-12-15).
+- **My orders beyond the rows**: a blue strip at that edge, with the count and the nearest price; clicking it goes there.
+- **Book in the footer**: what orders are placed with sits with trade mode and quantity, only as wide as its name.
+- **Status line**: says what was done (side, quantity, instrument, price, result, order id); a confirmation fades.
 - **Quiet prices**: the last trade is a ▶ marker only, and round prices are landmarks, so a fast market doesn't look
   like the whole ladder moving.
 - **Header and footer**: the header is where you are in the book, the footer is how you trade, and ⋯ holds the view
@@ -28,9 +36,11 @@ converted to plain HTML. When the ladder changes, capture it again rather than e
 
 ## Boards
 
-- `Main.dc.html`: following, Follow off after scrolling, dark mode.
+- `Main.dc.html`: following, Following off after scrolling, dark mode.
 - `Behaviour.dc.html`: how the ladder follows as the market rises three ticks.
 - `Queue.dc.html`: the queue view, and the `Q` panel of orders at the cursor price.
 - `Compact.dc.html`: compact rows, and a gap opened to every price.
-- `Toolbar.dc.html`: confirming an order, no working orders, the ⋯ view menu, the Cancel all prompt.
+- `Toolbar.dc.html`: confirming an order, no working orders (with the footer on two rows), the ⋯ view menu, the Cancel all
+  prompt.
+- `Orders.dc.html`: my orders beyond the rows, in light and dark, and the status line after an order.
 - `Mid.dc.html`: the mid with a 2-tick, a 1-tick and a 9-tick spread.
