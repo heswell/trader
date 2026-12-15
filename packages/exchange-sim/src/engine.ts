@@ -129,6 +129,16 @@ export {
   type InstrumentDef,
   selectActiveInstruments,
 } from "./reference/instruments";
+export {
+  type BasketConstituent,
+  type BasketDefinition,
+  type BasketFileSpec,
+  type BasketWeightSource,
+  BUILT_IN_BASKETS,
+  basketBookRics,
+  listBasketDefinitions,
+  parseBasketFile,
+} from "./reference/baskets";
 export { type Clock, ManualClock, systemClock } from "./util/clock";
 export { Random } from "./util/random";
 export {

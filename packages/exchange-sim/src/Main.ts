@@ -7,11 +7,14 @@ import {
 import { loadExchangeSimConfig } from "./config";
 import { createExchangeSimulator } from "./engine/ExchangeSimulator";
 import { ExchangeModule } from "./modules/exchange/ExchangeModule";
+import { readBasketFile } from "./reference/basketFile";
 
 /** Stand-alone exchange simulator server (auth mode and ports come from application.conf). */
 export default async function main(config: Config = ConfigFactory.load()) {
+  const simConfig = loadExchangeSimConfig(config);
   const sim = createExchangeSimulator({
-    config: loadExchangeSimConfig(config),
+    config: simConfig,
+    basketFile: readBasketFile(simConfig.basketFile),
   });
   const application = createVuuServerApplication({
     authProviders: createConfiguredAuthProviders(config),

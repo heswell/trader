@@ -4,13 +4,13 @@
 
 The client entry of `@heswell/trading-schemas`: table definitions, enums, RPC contracts and validation, tick / lot maths. Shared by the UI, the servers and the in-browser engines. Overview: [schemas.md](../schemas.md), [package README](../../packages/trading-schemas/README.md).
 
-Imports: `@heswell/trading-schemas`. 492 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-schemas`. 497 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
 - **domain**: [acceptsOrders](#acceptsorders), [activityAt](#activityat), [ALGO_STRATEGIES](#algo_strategies), [ALGO_STRATEGY_DEFINITIONS](#algo_strategy_definitions), [ALGO_STRATEGY_GROUPS](#algo_strategy_groups), [AlgoParamDefinition](#algoparamdefinition), [AlgoParamType](#algoparamtype), [AlgoStrategy](#algostrategy), [algoStrategyDefinition](#algostrategydefinition), [AlgoStrategyDefinition](#algostrategydefinition-1), [AlgoStrategyGroup](#algostrategygroup), [allowedTimesInForce](#allowedtimesinforce), [assertTransition](#asserttransition), [black76](#black76), [black76Price](#black76price), [BOOK_EVENT_TYPES](#book_event_types), [BookEventType](#bookeventtype), [BOT_TYPES](#bot_types), [BotType](#bottype), [BREACH_ESCALATE_MS](#breach_escalate_ms), [BREACH_STATUSES](#breach_statuses), [BreachEventKind](#breacheventkind), [BreachStatus](#breachstatus), [canAmend](#canamend), [canCancel](#cancancel), [canTransition](#cantransition), [ChangeSetStatus](#changesetstatus), [CLIENT_PERSONAS](#client_personas), [CLIENT_SIDE_MODES](#client_side_modes), [ClientPersona](#clientpersona), [ClientSideMode](#clientsidemode), [clockAtSessionMinute](#clockatsessionminute), [collarWidth](#collarwidth), [compareWithLimitTemplate](#comparewithlimittemplate), [contractMultiplierOf](#contractmultiplierof), [cumulativeVolume](#cumulativevolume), [DAY_MS](#day_ms), [decimalsOf](#decimalsof), [decodeEntryMessages](#decodeentrymessages), [decodeLimitCheck](#decodelimitcheck), [encodeEntryMessages](#encodeentrymessages), [encodeLimitCheck](#encodelimitcheck), [entryFieldForCode](#entryfieldforcode), [EntryMessage](#entrymessage), [EntryMessageLevel](#entrymessagelevel), [entryReviewMessages](#entryreviewmessages), [EntryRiskCode](#entryriskcode), [EXEC_TYPES](#exec_types), [ExecType](#exectype), [FIRM_ENTITY_ID](#firm_entity_id), [FLAT_PROFILE](#flat_profile), [FORM_FIELD](#form_field), [formatTickBands](#formattickbands), [hasEntryErrors](#hasentryerrors), [impliedVol](#impliedvol), [inEffectiveDates](#ineffectivedates), [INITIAL_ORDER_STATUS](#initial_order_status), [INSTRUMENT_TYPES](#instrument_types), [InstrumentStatic](#instrumentstatic), [InstrumentType](#instrumenttype), [intrinsicValue](#intrinsicvalue), [isAlgoStrategy](#isalgostrategy), [isContinuousMatching](#iscontinuousmatching), [isEnumValue](#isenumvalue), [isLockedLimitCell](#islockedlimitcell), [isOnTick](#isontick), [isOutsideCollar](#isoutsidecollar), [isPendingStatus](#ispendingstatus), [isPricedOrdType](#ispricedordtype), [isSessionOpen](#issessionopen), [isStopOrdType](#isstopordtype), [isStopTriggered](#isstoptriggered), [isStrategyAllowed](#isstrategyallowed), [isTerminalStatus](#isterminalstatus), [isTimeInForceAllowed](#istimeinforceallowed), [isValidLot](#isvalidlot), [isWorkingStatus](#isworkingstatus), [LIMIT_METRIC_INFO](#limit_metric_info), [LIMIT_METRICS](#limit_metrics), [LIMIT_OVERRIDE_REASON_LABEL](#limit_override_reason_label), [LIMIT_OVERRIDE_REASONS](#limit_override_reasons), [LIMIT_PERIODS](#limit_periods), [LIMIT_REQUEST_STATUSES](#limit_request_statuses), [LIMIT_SCOPES](#limit_scopes), [LIMIT_SETUP_EDITABLE_COLUMNS](#limit_setup_editable_columns), [LIMIT_SETUP_FIELD_LABEL](#limit_setup_field_label), [LIMIT_SETUP_NEW_COLUMNS](#limit_setup_new_columns), [LIMIT_STATE_RANK](#limit_state_rank), [LIMIT_TEMPLATE_EDITABLE_COLUMNS](#limit_template_editable_columns), [LIMIT_TREE_METRICS](#limit_tree_metrics), [LIMIT_TREE_NOT_SAVED](#limit_tree_not_saved), [LIMIT_TREE_RIC](#limit_tree_ric), [LimitCapBreach](#limitcapbreach), [limitCapBreachText](#limitcapbreachtext), [LimitCellState](#limitcellstate), [LimitChangeAction](#limitchangeaction), [LimitCheckLine](#limitcheckline), [limitCheckState](#limitcheckstate), [LimitDefinition](#limitdefinition), [LimitEntity](#limitentity), [LimitEntityType](#limitentitytype), [limitKeyOf](#limitkeyof), [limitLevelsOf](#limitlevelsof), [LimitMetric](#limitmetric), [limitMetricApplies](#limitmetricapplies), [LimitMetricInfo](#limitmetricinfo), [limitNodeIdOf](#limitnodeidof), [LimitOverrideReason](#limitoverridereason), [LimitOwnValue](#limitownvalue), [limitOwnValuesBelow](#limitownvaluesbelow), [limitPercentages](#limitpercentages), [LimitPeriod](#limitperiod), [LimitRequestStatus](#limitrequeststatus), [LimitRule](#limitrule), [LIMITS_SYSTEM_USER](#limits_system_user), [LimitScope](#limitscope), [LimitSetupField](#limitsetupfield), [LimitSetupStatus](#limitsetupstatus), [limitSetupValue](#limitsetupvalue), [LimitSetupValueRow](#limitsetupvaluerow), [LimitSource](#limitsource), [limitState](#limitstate), [LimitState](#limitstate-1), [LimitTemplateComparison](#limittemplatecomparison), [LimitTemplateField](#limittemplatefield), [limitTemplateIdOf](#limittemplateidof), [LimitTemplateLimit](#limittemplatelimit), [limitTemplateLimitKeyOf](#limittemplatelimitkeyof), [LimitTemplateMatch](#limittemplatematch), [LimitTemplateTarget](#limittemplatetarget), [LimitTreeMetric](#limittreemetric), [limitTreeMetricOf](#limittreemetricof), [LimitTreeRow](#limittreerow), [limitTreeValues](#limittreevalues), [LimitValue](#limitvalue), [LimitValues](#limitvalues), [Liquidity](#liquidity), [LIQUIDITY_VALUES](#liquidity_values), [newCapBreaches](#newcapbreaches), [nextOpenAt](#nextopenat), [nonStopOrdType](#nonstopordtype), [normCdf](#normcdf), [normPdf](#normpdf), [oppositeSide](#oppositeside), [OPTION_COLLAR_PCT](#option_collar_pct), [OPTION_COLLAR_TICKS](#option_collar_ticks), [OptionGreeks](#optiongreeks), [OptionInputs](#optioninputs), [ORD_STATUSES](#ord_statuses), [ORD_TYPE_LABEL](#ord_type_label), [ORD_TYPES](#ord_types), [ORDER_STATUS_TRANSITIONS](#order_status_transitions), [ORDER_TICKET_TIFS](#order_ticket_tifs), [OrderReject](#orderreject), [OrderToValidate](#ordertovalidate), [OrdStatus](#ordstatus), [OrdType](#ordtype), [parseTickBands](#parsetickbands), [PUT_CALL_VALUES](#put_call_values), [PutCall](#putcall), [REJECT_REASONS](#reject_reasons), [RejectReason](#rejectreason), [resolveLimitTree](#resolvelimittree), [RoundingMode](#roundingmode), [roundToLot](#roundtolot), [roundToTick](#roundtotick), [ScenarioStatus](#scenariostatus), [sessionCloseAt](#sessioncloseat), [sessionClosedSince](#sessionclosedsince), [sessionFraction](#sessionfraction), [sessionMinuteOfDay](#sessionminuteofday), [SessionSchedule](#sessionschedule), [sessionToClockMs](#sessiontoclockms), [sessionWindow](#sessionwindow), [Side](#side), [SIDES](#sides), [SIM_BOT_KINDS](#sim_bot_kinds), [SimBotKind](#simbotkind), [stepTicks](#stepticks), [STOP_TIME_IN_FORCE_VALUES](#stop_time_in_force_values), [SUPPORTED_ORD_TYPES](#supported_ord_types), [TickBand](#tickband), [ticksBetween](#ticksbetween), [TickSchedule](#tickschedule), [tickScheduleOf](#tickscheduleof), [tickSizeAt](#ticksizeat), [TIME_IN_FORCE_VALUES](#time_in_force_values), [TimeInForce](#timeinforce), [TRADING_PHASES](#trading_phases), [TradingPhase](#tradingphase), [U_SHAPED_PROFILE](#u_shaped_profile), [UNSCHEDULED](#unscheduled), [usdPerUnit](#usdperunit), [validateAmend](#validateamend), [validateLimitSetupValue](#validatelimitsetupvalue), [validateLimitTreeValue](#validatelimittreevalue), [validateOrder](#validateorder), [validatePrice](#validateprice), [validateQuantity](#validatequantity), [validateStopLimitPrices](#validatestoplimitprices), [validateStopPrice](#validatestopprice), [validateStopTrigger](#validatestoptrigger), [VOLUME_PROFILES](#volume_profiles), [volumeProfile](#volumeprofile), [VolumeProfileName](#volumeprofilename), [VolumeProfileParams](#volumeprofileparams), [workingStatusFor](#workingstatusfor)
 - **rpc**: [addBotParams](#addbotparams), [AddBotRequest](#addbotrequest), [AddBotResponse](#addbotresponse), [addClientBotParams](#addclientbotparams), [AddClientBotRequest](#addclientbotrequest), [AddClientBotResponse](#addclientbotresponse), [AdminRpcResponse](#adminrpcresponse), [amendOrderParams](#amendorderparams), [AmendOrderRequest](#amendorderrequest), [AmendOrderResponse](#amendorderresponse), [approveLimitChangesParams](#approvelimitchangesparams), [ApproveLimitChangesRequest](#approvelimitchangesrequest), [boolean](#boolean), [botSelectorParams](#botselectorparams), [BotSelectorRequest](#botselectorrequest), [breachActionParams](#breachactionparams), [BreachActionRequest](#breachactionrequest), [BreachActionResponse](#breachactionresponse), [bucketWidthFor](#bucketwidthfor), [cancelAllParams](#cancelallparams), [CancelAllRequest](#cancelallrequest), [CancelAllResponse](#cancelallresponse), [cancelOrderParams](#cancelorderparams), [CancelOrderRequest](#cancelorderrequest), [CancelOrderResponse](#cancelorderresponse), [checkLimitsParams](#checklimitsparams), [CheckLimitsRequest](#checklimitsrequest), [CheckLimitsResponse](#checklimitsresponse), [CLIENT_ADMIN_RPC_NAMES](#client_admin_rpc_names), [ClientAdminRpcResponse](#clientadminrpcresponse), [clientBotSelectorParams](#clientbotselectorparams), [ClientBotSelectorRequest](#clientbotselectorrequest), [closeOrderEntryParams](#closeorderentryparams), [CloseOrderEntryRequest](#closeorderentryrequest), [closeTimeSeriesParams](#closetimeseriesparams), [CloseTimeSeriesRequest](#closetimeseriesrequest), [commentBreachParams](#commentbreachparams), [CommentBreachRequest](#commentbreachrequest), [createLimitTemplateParams](#createlimittemplateparams), [CreateLimitTemplateRequest](#createlimittemplaterequest), [CreateLimitTemplateResponse](#createlimittemplateresponse), [createOrderParams](#createorderparams), [CreateOrderRequest](#createorderrequest), [CreateOrderResponse](#createorderresponse), [decodeTimeSeries](#decodetimeseries), [DOWNSAMPLE_METHODS](#downsample_methods), [DownsampleMethod](#downsamplemethod), [EXCHANGE_ADMIN_RPC_NAMES](#exchange_admin_rpc_names), [EXCHANGE_QUERY_RPC_NAMES](#exchange_query_rpc_names), [formatRpcError](#formatrpcerror), [haltInstrumentParams](#haltinstrumentparams), [HaltInstrumentRequest](#haltinstrumentrequest), [Infer](#infer), [InferShape](#infershape), [killSwitchParams](#killswitchparams), [KillSwitchRequest](#killswitchrequest), [KillSwitchResponse](#killswitchresponse), [limitChangesActionParams](#limitchangesactionparams), [LimitChangesActionRequest](#limitchangesactionrequest), [LimitChangesResponse](#limitchangesresponse), [limitRequestActionParams](#limitrequestactionparams), [LimitRequestActionRequest](#limitrequestactionrequest), [LimitRequestResponse](#limitrequestresponse), [LIMITS_RPC_NAMES](#limits_rpc_names), [MARKET_SESSION_PHASES](#market_session_phases), [number](#number), [NumberOptions](#numberoptions), [object](#object), [OMS_RPC_NAMES](#oms_rpc_names), [oneOf](#oneof), [openOrderEntryParams](#openorderentryparams), [OpenOrderEntryRequest](#openorderentryrequest), [optional](#optional), [OptionalValidator](#optionalvalidator), [ORDER_ENTRY_RPC_NAMES](#order_entry_rpc_names), [OrderEntryResponse](#orderentryresponse), [parseRpcError](#parserpcerror), [releaseKillSwitchParams](#releasekillswitchparams), [ReleaseKillSwitchRequest](#releasekillswitchrequest), [removeBotParams](#removebotparams), [RemoveBotRequest](#removebotrequest), [removeClientBotParams](#removeclientbotparams), [RemoveClientBotRequest](#removeclientbotrequest), [requestLimitIncreaseParams](#requestlimitincreaseparams), [RequestLimitIncreaseRequest](#requestlimitincreaserequest), [resumeInstrumentParams](#resumeinstrumentparams), [ResumeInstrumentRequest](#resumeinstrumentrequest), [RpcContracts](#rpccontracts), [rpcError](#rpcerror), [RpcName](#rpcname), [RpcRequestParams](#rpcrequestparams), [RpcResponseData](#rpcresponsedata), [rpcSuccess](#rpcsuccess), [runScenarioParams](#runscenarioparams), [RunScenarioRequest](#runscenariorequest), [RunScenarioResponse](#runscenarioresponse), [sendOrderParams](#sendorderparams), [SendOrderRequest](#sendorderrequest), [setBotParamsParams](#setbotparamsparams), [SetBotParamsRequest](#setbotparamsrequest), [setBotRateParams](#setbotrateparams), [SetBotRateRequest](#setbotraterequest), [setClientBotParamsParams](#setclientbotparamsparams), [SetClientBotParamsRequest](#setclientbotparamsrequest), [setFlowParamsParams](#setflowparamsparams), [SetFlowParamsRequest](#setflowparamsrequest), [SetFlowParamsResponse](#setflowparamsresponse), [setInstrumentParamsParams](#setinstrumentparamsparams), [SetInstrumentParamsRequest](#setinstrumentparamsrequest), [setLimitChangeReasonParams](#setlimitchangereasonparams), [SetLimitChangeReasonRequest](#setlimitchangereasonrequest), [setMarketPhaseParams](#setmarketphaseparams), [SetMarketPhaseRequest](#setmarketphaserequest), [setTimeSeriesWindowParams](#settimeserieswindowparams), [SetTimeSeriesWindowRequest](#settimeserieswindowrequest), [SetTimeSeriesWindowResponse](#settimeserieswindowresponse), [setVolatilityParams](#setvolatilityparams), [SetVolatilityRequest](#setvolatilityrequest), [shiftFairValueParams](#shiftfairvalueparams), [ShiftFairValueRequest](#shiftfairvaluerequest), [stopScenarioParams](#stopscenarioparams), [StopScenarioRequest](#stopscenariorequest), [string](#string), [StringOptions](#stringoptions), [submitClientAlgoParams](#submitclientalgoparams), [SubmitClientAlgoRequest](#submitclientalgorequest), [TIME_SERIES_FIELDS](#time_series_fields), [TIME_SERIES_LEASE_MS](#time_series_lease_ms), [TIME_SERIES_MAX_POINTS](#time_series_max_points), [TimeSeriesData](#timeseriesdata), [TimeSeriesField](#timeseriesfield), [timeSeriesParams](#timeseriesparams), [TimeSeriesRequest](#timeseriesrequest), [TimeSeriesResponse](#timeseriesresponse), [tradingRpcRequest](#tradingrpcrequest), [TradingRpcRequest](#tradingrpcrequest-1), [TradingRpcResult](#tradingrpcresult), [TradingRpcSuccess](#tradingrpcsuccess), [updateOrderEntryParams](#updateorderentryparams), [UpdateOrderEntryRequest](#updateorderentryrequest), [validateRpcParams](#validaterpcparams), [ValidationResult](#validationresult), [Validator](#validator)
-- **tables**: [accountPnlHistory](#accountpnlhistory), [accountPnlHistoryKey](#accountpnlhistorykey), [AccountPnlHistoryRow](#accountpnlhistoryrow), [AccountRow](#accountrow), [accounts](#accounts), [barKey](#barkey), [BarRow](#barrow), [bars](#bars), [BOOK_SAMPLE_LEVELS](#book_sample_levels), [bookEventKey](#bookeventkey), [BookEventRow](#bookeventrow), [bookEvents](#bookevents), [BookOrderRow](#bookorderrow), [bookOrders](#bookorders), [bookSampleKey](#booksamplekey), [BookSampleRow](#booksamplerow), [bookSamples](#booksamples), [bookStatus](#bookstatus), [BookStatusRow](#bookstatusrow), [botFillKey](#botfillkey), [BotFillRow](#botfillrow), [botFills](#botfills), [botHistory](#bothistory), [botHistoryKey](#bothistorykey), [BotHistoryRow](#bothistoryrow), [botParamKey](#botparamkey), [BotParamRow](#botparamrow), [botParams](#botparams), [BotRow](#botrow), [bots](#bots), [ChildOrderRow](#childorderrow), [childOrders](#childorders), [clientBotParams](#clientbotparams), [clientBots](#clientbots), [ColumnDefinition](#columndefinition), [columnIndices](#columnindices), [ColumnName](#columnname), [columnNames](#columnnames), [defineJoin](#definejoin), [defineTable](#definetable), [depth](#depth), [depthKey](#depthkey), [DepthRow](#depthrow), [EditSessionType](#editsessiontype), [EXCHANGE_MODULE](#exchange_module), [exchangeTables](#exchangetables), [FillRow](#fillrow), [fills](#fills), [fromRowArray](#fromrowarray), [getTradingSchemas](#gettradingschemas), [hasSessionTable](#hassessiontable), [instrumentPrices](#instrumentprices), [InstrumentRow](#instrumentrow), [instruments](#instruments), [JoinDefinition](#joindefinition), [joinTableColumns](#jointablecolumns), [JoinType](#jointype), [killSwitches](#killswitches), [limitBreaches](#limitbreaches), [limitBreachEvents](#limitbreachevents), [limitChanges](#limitchanges), [limitChangeSets](#limitchangesets), [limitEntities](#limitentities), [limitOverrides](#limitoverrides), [limitRequests](#limitrequests), [limits](#limits), [limitSetup](#limitsetup), [limitTemplateLimits](#limittemplatelimits), [limitTemplates](#limittemplates), [limitTemplateUses](#limittemplateuses), [limitTree](#limittree), [limitUtilisation](#limitutilisation), [LinkDefinition](#linkdefinition), [MetricRow](#metricrow), [metrics](#metrics), [METRICS_MODULE](#metrics_module), [metricsHistory](#metricshistory), [metricsHistoryKey](#metricshistorykey), [MetricsHistoryRow](#metricshistoryrow), [metricsModuleTables](#metricsmoduletables), [metricsProcess](#metricsprocess), [MetricsProcessRow](#metricsprocessrow), [MetricsSessionRow](#metricssessionrow), [metricsSessions](#metricssessions), [MetricsTableRow](#metricstablerow), [metricsTables](#metricstables), [OMS_MODULE](#oms_module), [omsSessionTables](#omssessiontables), [omsTables](#omstables), [optionAnalytics](#optionanalytics), [OptionAnalyticsRow](#optionanalyticsrow), [ORDER_ENTRY_EDITABLE_COLUMNS](#order_entry_editable_columns), [orderEntry](#orderentry), [OrderEntryEditableColumn](#orderentryeditablecolumn), [orderEntryPrices](#orderentryprices), [OrderEntryRow](#orderentryrow), [PARENT_ORDER_PROGRESS_COLUMNS](#parent_order_progress_columns), [ParentOrderRow](#parentorderrow), [parentOrders](#parentorders), [parseBarInterval](#parsebarinterval), [parseDepthKey](#parsedepthkey), [parsePositionKey](#parsepositionkey), [pnlHistory](#pnlhistory), [pnlHistoryKey](#pnlhistorykey), [PnlHistoryRow](#pnlhistoryrow), [positionKey](#positionkey), [positionPrices](#positionprices), [PositionRow](#positionrow), [positions](#positions), [PriceRow](#pricerow), [prices](#prices), [RowArray](#rowarray), [RowOf](#rowof), [ScenarioRow](#scenariorow), [ScenarioRunRow](#scenariorunrow), [scenarioRuns](#scenarioruns), [scenarios](#scenarios), [SessionTableDefinition](#sessiontabledefinition), [SimBookRow](#simbookrow), [simBooks](#simbooks), [SimEventRow](#simeventrow), [simEvents](#simevents), [simSampleKey](#simsamplekey), [SimSampleRow](#simsamplerow), [simSamples](#simsamples), [simSession](#simsession), [SimSessionRow](#simsessionrow), [TableDefinition](#tabledefinition), [timeSeriesBucketKey](#timeseriesbucketkey), [TimeSeriesBucketRow](#timeseriesbucketrow), [timeSeriesBuckets](#timeseriesbuckets), [toRowArray](#torowarray), [toTableSchema](#totableschema), [TradeRow](#traderow), [trades](#trades), [TradingColumnDataType](#tradingcolumndatatype), [TradingJoinName](#tradingjoinname), [tradingJoins](#tradingjoins), [TradingModule](#tradingmodule), [TradingSchemaName](#tradingschemaname), [TradingTableName](#tradingtablename), [tradingTables](#tradingtables)
+- **tables**: [accountPnlHistory](#accountpnlhistory), [accountPnlHistoryKey](#accountpnlhistorykey), [AccountPnlHistoryRow](#accountpnlhistoryrow), [AccountRow](#accountrow), [accounts](#accounts), [barKey](#barkey), [BarRow](#barrow), [bars](#bars), [basketConstituentKey](#basketconstituentkey), [BasketConstituentRow](#basketconstituentrow), [basketConstituents](#basketconstituents), [BasketDefinitionRow](#basketdefinitionrow), [basketDefinitions](#basketdefinitions), [BOOK_SAMPLE_LEVELS](#book_sample_levels), [bookEventKey](#bookeventkey), [BookEventRow](#bookeventrow), [bookEvents](#bookevents), [BookOrderRow](#bookorderrow), [bookOrders](#bookorders), [bookSampleKey](#booksamplekey), [BookSampleRow](#booksamplerow), [bookSamples](#booksamples), [bookStatus](#bookstatus), [BookStatusRow](#bookstatusrow), [botFillKey](#botfillkey), [BotFillRow](#botfillrow), [botFills](#botfills), [botHistory](#bothistory), [botHistoryKey](#bothistorykey), [BotHistoryRow](#bothistoryrow), [botParamKey](#botparamkey), [BotParamRow](#botparamrow), [botParams](#botparams), [BotRow](#botrow), [bots](#bots), [ChildOrderRow](#childorderrow), [childOrders](#childorders), [clientBotParams](#clientbotparams), [clientBots](#clientbots), [ColumnDefinition](#columndefinition), [columnIndices](#columnindices), [ColumnName](#columnname), [columnNames](#columnnames), [defineJoin](#definejoin), [defineTable](#definetable), [depth](#depth), [depthKey](#depthkey), [DepthRow](#depthrow), [EditSessionType](#editsessiontype), [EXCHANGE_MODULE](#exchange_module), [exchangeTables](#exchangetables), [FillRow](#fillrow), [fills](#fills), [fromRowArray](#fromrowarray), [getTradingSchemas](#gettradingschemas), [hasSessionTable](#hassessiontable), [instrumentPrices](#instrumentprices), [InstrumentRow](#instrumentrow), [instruments](#instruments), [JoinDefinition](#joindefinition), [joinTableColumns](#jointablecolumns), [JoinType](#jointype), [killSwitches](#killswitches), [limitBreaches](#limitbreaches), [limitBreachEvents](#limitbreachevents), [limitChanges](#limitchanges), [limitChangeSets](#limitchangesets), [limitEntities](#limitentities), [limitOverrides](#limitoverrides), [limitRequests](#limitrequests), [limits](#limits), [limitSetup](#limitsetup), [limitTemplateLimits](#limittemplatelimits), [limitTemplates](#limittemplates), [limitTemplateUses](#limittemplateuses), [limitTree](#limittree), [limitUtilisation](#limitutilisation), [LinkDefinition](#linkdefinition), [MetricRow](#metricrow), [metrics](#metrics), [METRICS_MODULE](#metrics_module), [metricsHistory](#metricshistory), [metricsHistoryKey](#metricshistorykey), [MetricsHistoryRow](#metricshistoryrow), [metricsModuleTables](#metricsmoduletables), [metricsProcess](#metricsprocess), [MetricsProcessRow](#metricsprocessrow), [MetricsSessionRow](#metricssessionrow), [metricsSessions](#metricssessions), [MetricsTableRow](#metricstablerow), [metricsTables](#metricstables), [OMS_MODULE](#oms_module), [omsSessionTables](#omssessiontables), [omsTables](#omstables), [optionAnalytics](#optionanalytics), [OptionAnalyticsRow](#optionanalyticsrow), [ORDER_ENTRY_EDITABLE_COLUMNS](#order_entry_editable_columns), [orderEntry](#orderentry), [OrderEntryEditableColumn](#orderentryeditablecolumn), [orderEntryPrices](#orderentryprices), [OrderEntryRow](#orderentryrow), [PARENT_ORDER_PROGRESS_COLUMNS](#parent_order_progress_columns), [ParentOrderRow](#parentorderrow), [parentOrders](#parentorders), [parseBarInterval](#parsebarinterval), [parseDepthKey](#parsedepthkey), [parsePositionKey](#parsepositionkey), [pnlHistory](#pnlhistory), [pnlHistoryKey](#pnlhistorykey), [PnlHistoryRow](#pnlhistoryrow), [positionKey](#positionkey), [positionPrices](#positionprices), [PositionRow](#positionrow), [positions](#positions), [PriceRow](#pricerow), [prices](#prices), [RowArray](#rowarray), [RowOf](#rowof), [ScenarioRow](#scenariorow), [ScenarioRunRow](#scenariorunrow), [scenarioRuns](#scenarioruns), [scenarios](#scenarios), [SessionTableDefinition](#sessiontabledefinition), [SimBookRow](#simbookrow), [simBooks](#simbooks), [SimEventRow](#simeventrow), [simEvents](#simevents), [simSampleKey](#simsamplekey), [SimSampleRow](#simsamplerow), [simSamples](#simsamples), [simSession](#simsession), [SimSessionRow](#simsessionrow), [TableDefinition](#tabledefinition), [timeSeriesBucketKey](#timeseriesbucketkey), [TimeSeriesBucketRow](#timeseriesbucketrow), [timeSeriesBuckets](#timeseriesbuckets), [toRowArray](#torowarray), [toTableSchema](#totableschema), [TradeRow](#traderow), [trades](#trades), [TradingColumnDataType](#tradingcolumndatatype), [TradingJoinName](#tradingjoinname), [tradingJoins](#tradingjoins), [TradingModule](#tradingmodule), [TradingSchemaName](#tradingschemaname), [TradingTableName](#tradingtablename), [tradingTables](#tradingtables)
 
 ## domain
 
@@ -3700,7 +3700,7 @@ type Validator<T> = (
 
 #### accountPnlHistoryKey
 
-*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L51)
+*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L55)
 
 Key of an `accountPnlHistory` row.
 
@@ -3716,6 +3716,16 @@ Key of a `bars` row.
 
 ```ts
 barKey(ric: string, interval: string, start: number): string
+```
+
+#### basketConstituentKey
+
+*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L47)
+
+Key of a `basketConstituents` row.
+
+```ts
+basketConstituentKey(basketId: string, ric: string): string
 ```
 
 #### bookEventKey
@@ -3740,7 +3750,7 @@ bookSampleKey(ric: string, time: number): string
 
 #### botFillKey
 
-*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L84)
+*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L88)
 
 botFills key: one row per side of a trade (M = maker, T = taker).
 
@@ -3750,7 +3760,7 @@ botFillKey(tradeId: string, isMaker: boolean): string
 
 #### botHistoryKey
 
-*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L80)
+*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L84)
 
 botHistory key.
 
@@ -3760,7 +3770,7 @@ botHistoryKey(botId: string, time: number): string
 
 #### botParamKey
 
-*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L72)
+*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L76)
 
 botParams row key: one row per bot parameter.
 
@@ -3874,7 +3884,7 @@ metricsHistoryKey(metric: string, time: number): string
 
 #### parseBarInterval
 
-*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L64)
+*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L68)
 
 Bar interval label -> milliseconds, e.g. "1s" -> 1000, "5m" -> 300000.
 Units: s, m, h. Throws if malformed.
@@ -3907,7 +3917,7 @@ parsePositionKey(key: string): { account: string; ric: string; }
 
 #### pnlHistoryKey
 
-*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L47)
+*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L51)
 
 Key of a `pnlHistory` row.
 
@@ -3927,7 +3937,7 @@ positionKey(account: string, ric: string): string
 
 #### simSampleKey
 
-*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L76)
+*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L80)
 
 simSamples key.
 
@@ -3937,7 +3947,7 @@ simSampleKey(ric: string, time: number): string
 
 #### timeSeriesBucketKey
 
-*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L88)
+*function* · [tables/keys.ts](../../packages/trading-schemas/src/tables/keys.ts#L92)
 
 Key of a `timeSeriesBuckets` row.
 
@@ -3972,7 +3982,7 @@ toTableSchema(def: TableDefinition | JoinDefinition): TableSchema
 
 #### accountPnlHistory
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2010)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2074)
 
 ```ts
 const accountPnlHistory: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "account"; readonly dataType: "string"; }, { readonly name: "time"; readonly dataType: "epochtimestamp"; readonly description: "Sample time, aligned to oms.pnlHistoryIntervalMs."; }, ... 5 more ..., { ...; }]>
@@ -3980,7 +3990,7 @@ const accountPnlHistory: TableDefinition<readonly [{ readonly name: "id"; readon
 
 #### accounts
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1029)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1093)
 
 ```ts
 const accounts: TableDefinition<readonly [{ readonly name: "account"; readonly dataType: "string"; }, { readonly name: "name"; readonly dataType: "string"; }, { readonly name: "desk"; readonly dataType: "string"; }, { readonly name: "owner"; readonly dataType: "string"; readonly description: "Owning user / trader."; }, ... 5 more ....
@@ -3992,6 +4002,27 @@ const accounts: TableDefinition<readonly [{ readonly name: "account"; readonly d
 
 ```ts
 const bars: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "interval"; readonly dataType: "string"; readonly description: "Bar interval, e.g. 1s, 10s, 1m (exchangeSim.barIntervals)."; }, ... 11 more ..., { ...; }]>
+```
+
+#### basketConstituents
+
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L514)
+
+Constituents of each basket definition and their weights.
+
+```ts
+const basketConstituents: TableDefinition<readonly [{ readonly name: "key"; readonly dataType: "string"; }, { readonly name: "basketId"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "weight"; readonly dataType: "double"; readonly description: "Share of the basket's value, 0..1; a de...
+```
+
+#### basketDefinitions
+
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L479)
+
+Basket definitions: indices a basket can be built from. Reference data,
+written once at start-up (exchangeSim.basketFile adds or replaces them).
+
+```ts
+const basketDefinitions: TableDefinition<readonly [{ readonly name: "basketId"; readonly dataType: "string"; readonly description: "e.g. UK100."; }, { readonly name: "name"; readonly dataType: "string"; readonly description: "e.g. UK 100."; }, ... 4 more ..., { ...; }]>
 ```
 
 #### BOOK_SAMPLE_LEVELS
@@ -4022,7 +4053,7 @@ const bookOrders: TableDefinition<readonly [{ readonly name: "orderId"; readonly
 
 #### bookSamples
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L532)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L596)
 
 ```ts
 const bookSamples: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "time"; readonly dataType: "epochtimestamp"; readonly description: "Sample time, aligned to exchangeSim.bookSampleIntervalMs."; }, ... 9 more ..., { ...; } | ... 2...
@@ -4038,7 +4069,7 @@ const bookStatus: TableDefinition<readonly [{ readonly name: "ric"; readonly dat
 
 #### botFills
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L868)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L932)
 
 ```ts
 const botFills: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "tradeId"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "party"; readonly dataType: "string"; readonly description: "Bot id, or 'OMS:<account>' for gateway ord...
@@ -4046,7 +4077,7 @@ const botFills: TableDefinition<readonly [{ readonly name: "id"; readonly dataTy
 
 #### botHistory
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L844)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L908)
 
 ```ts
 const botHistory: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "botId"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "kind"; readonly dataType: "string"; }, ... 5 more ..., { ...; }]>
@@ -4054,7 +4085,7 @@ const botHistory: TableDefinition<readonly [{ readonly name: "id"; readonly data
 
 #### botParams
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L749)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L813)
 
 ```ts
 const botParams: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "botId"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "kind"; readonly dataType: "string"; }, ... 9 more ..., { ...; }]>
@@ -4062,7 +4093,7 @@ const botParams: TableDefinition<readonly [{ readonly name: "id"; readonly dataT
 
 #### bots
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L688)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L752)
 
 ```ts
 const bots: TableDefinition<readonly [{ readonly name: "botId"; readonly dataType: "string"; readonly description: "<ric>/<localId>"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "kind"; readonly dataType: "string"; readonly description: "BotKind"; }, ... 23 more ..., { ...; }]>
@@ -4070,7 +4101,7 @@ const bots: TableDefinition<readonly [{ readonly name: "botId"; readonly dataTyp
 
 #### childOrders
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1170)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1234)
 
 ```ts
 const childOrders: TableDefinition<readonly [{ readonly name: "childOrderId"; readonly dataType: "string"; }, { readonly name: "parentOrderId"; readonly dataType: "string"; }, { readonly name: "exchangeOrderId"; readonly dataType: "string"; readonly optional: true; }, ... 18 more ..., { ...; }]>
@@ -4078,7 +4109,7 @@ const childOrders: TableDefinition<readonly [{ readonly name: "childOrderId"; re
 
 #### clientBotParams
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2084)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2148)
 
 ```ts
 const clientBotParams: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "botId"; readonly dataType: "string"; }, { readonly name: "persona"; readonly dataType: "string"; }, { readonly name: "account"; readonly dataType: "string"; }, ... 9 more ..., { ...; }]>
@@ -4086,7 +4117,7 @@ const clientBotParams: TableDefinition<readonly [{ readonly name: "id"; readonly
 
 #### clientBots
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2037)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2101)
 
 Instrument grid: static + live prices.
 
@@ -4114,15 +4145,15 @@ const EXCHANGE_MODULE: "EXCHANGE"
 
 #### exchangeTables
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2172)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2236)
 
 ```ts
-const exchangeTables: { readonly instruments: TableDefinition<readonly [{ readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "description"; readonly dataType: "string"; }, { readonly name: "isin"; readonly dataType: "string"; readonly optional: true; }, ... 22 more ..., { ...; }]>; ... 19 more ...; readonly optionAnal...
+const exchangeTables: { readonly instruments: TableDefinition<readonly [{ readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "description"; readonly dataType: "string"; }, { readonly name: "isin"; readonly dataType: "string"; readonly optional: true; }, ... 22 more ..., { ...; }]>; ... 21 more ...; readonly basketCons...
 ```
 
 #### fills
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1190)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1254)
 
 ```ts
 const fills: TableDefinition<readonly [{ readonly name: "execId"; readonly dataType: "string"; }, { readonly name: "orderId"; readonly dataType: "string"; readonly description: "Parent order id."; }, { readonly name: "childOrderId"; readonly dataType: "string"; }, ... 10 more ..., { ...; }]>
@@ -4130,7 +4161,7 @@ const fills: TableDefinition<readonly [{ readonly name: "execId"; readonly dataT
 
 #### instrumentPrices
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2117)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2181)
 
 ```ts
 const instrumentPrices: JoinDefinition
@@ -4146,7 +4177,7 @@ const instruments: TableDefinition<readonly [{ readonly name: "ric"; readonly da
 
 #### killSwitches
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1539)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1603)
 
 Kill switches: trading stopped for the firm, a desk or an account.
 
@@ -4156,7 +4187,7 @@ const killSwitches: TableDefinition<readonly [{ readonly name: "entityId"; reado
 
 #### limitBreaches
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1426)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1490)
 
 Breaches: a limit's usage reaching its warning level or more. One row per
 breach, from crossing until it is acknowledged and back under the level it
@@ -4168,7 +4199,7 @@ const limitBreaches: TableDefinition<readonly [{ readonly name: "breachId"; read
 
 #### limitBreachEvents
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1485)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1549)
 
 What happened to each breach, in order: the detail pane's timeline.
 
@@ -4178,7 +4209,7 @@ const limitBreachEvents: TableDefinition<readonly [{ readonly name: "eventId"; r
 
 #### limitChanges
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1684)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1748)
 
 What each change set changes: one row per limit and field.
 
@@ -4188,7 +4219,7 @@ const limitChanges: TableDefinition<readonly [{ readonly name: "changeId"; reado
 
 #### limitChangeSets
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1655)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1719)
 
 Limit change sets: one saved edit session, for maker-checker approval.
 
@@ -4198,7 +4229,7 @@ const limitChangeSets: TableDefinition<readonly [{ readonly name: "changeSetId";
 
 #### limitEntities
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1319)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1383)
 
 The entities limits attach to: the Firm, desks, accounts (a tree by parentId).
 
@@ -4208,7 +4239,7 @@ const limitEntities: TableDefinition<readonly [{ readonly name: "entityId"; read
 
 #### limitOverrides
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1822)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1886)
 
 Orders sent over a limit (a soft breach) with a reason: one row per limit.
 
@@ -4218,7 +4249,7 @@ const limitOverrides: TableDefinition<readonly [{ readonly name: "overrideId"; r
 
 #### limitRequests
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1504)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1568)
 
 Requests for a temporary limit increase, pending and decided.
 
@@ -4228,7 +4259,7 @@ const limitRequests: TableDefinition<readonly [{ readonly name: "requestId"; rea
 
 #### limits
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1369)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1433)
 
 Every limit, as set on its entity.
 
@@ -4238,7 +4269,7 @@ const limits: TableDefinition<readonly [{ readonly name: "limitKey"; readonly da
 
 #### limitSetup
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1571)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1635)
 
 The limit setup grid, and the source of its edit sessions: one row per
 limit (as set on its entity), plus limits a change set adds. A row in a
@@ -4253,7 +4284,7 @@ const limitSetup: TableDefinition<readonly [{ readonly name: "limitKey"; readonl
 
 #### limitTemplateLimits
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1749)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1813)
 
 The limits of each template, edited in their own edit session.
 
@@ -4263,7 +4294,7 @@ const limitTemplateLimits: TableDefinition<readonly [{ readonly name: "templateL
 
 #### limitTemplates
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1724)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1788)
 
 Limit templates: named sets of limits to copy to accounts.
 
@@ -4273,7 +4304,7 @@ const limitTemplates: TableDefinition<readonly [{ readonly name: "templateId"; r
 
 #### limitTemplateUses
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1779)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1843)
 
 Where each template was applied, and how its limits compare now.
 
@@ -4283,7 +4314,7 @@ const limitTemplateUses: TableDefinition<readonly [{ readonly name: "useId"; rea
 
 #### limitTree
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2204)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2270)
 
 Limits by entity, for the setup's Tree view: one row per entity, and one
 per RIC with limits of its own, below its entity. Each metric has four
@@ -4299,7 +4330,7 @@ const limitTree: TableDefinition<readonly [{ readonly name: "nodeId"; readonly d
 
 #### limitUtilisation
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1385)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1449)
 
 Live usage of each limit (one row per limit).
 
@@ -4389,7 +4420,7 @@ const omsSessionTables: readonly SessionTableDefinition[]
 
 #### omsTables
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2258)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2324)
 
 ```ts
 const omsTables: { readonly accounts: TableDefinition<readonly [{ readonly name: "account"; readonly dataType: "string"; }, { readonly name: "name"; readonly dataType: "string"; }, { readonly name: "desk"; readonly dataType: "string"; }, ... 6 more ..., { ...; }]>; ... 23 more ...; readonly limitTree: TableDefinition<...>; }
@@ -4397,7 +4428,7 @@ const omsTables: { readonly accounts: TableDefinition<readonly [{ readonly name:
 
 #### optionAnalytics
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L475)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L539)
 
 ```ts
 const optionAnalytics: TableDefinition<readonly [{ readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "underlying"; readonly dataType: "string"; }, { readonly name: "forward"; readonly dataType: "double"; readonly description: "The underlying's fair value (or index level) carried to expiry."; }, ... 8 more ..., { ...; ...
@@ -4405,7 +4436,7 @@ const optionAnalytics: TableDefinition<readonly [{ readonly name: "ric"; readonl
 
 #### ORDER_ENTRY_EDITABLE_COLUMNS
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1950)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2014)
 
 Draft columns of orderEntry that editCell / updateOrderEntry may set.
 
@@ -4415,7 +4446,7 @@ const ORDER_ENTRY_EDITABLE_COLUMNS: readonly ["ric", "side", "ordType", "timeInF
 
 #### orderEntry
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1871)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1935)
 
 ```ts
 const orderEntry: TableDefinition<readonly [{ readonly name: "entryId"; readonly dataType: "string"; readonly description: "<user>:<ticketId>"; }, { readonly name: "user"; readonly dataType: "string"; }, { readonly name: "ticketId"; readonly dataType: "string"; }, ... 32 more ..., { ...; }]>
@@ -4423,7 +4454,7 @@ const orderEntry: TableDefinition<readonly [{ readonly name: "entryId"; readonly
 
 #### orderEntryPrices
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2149)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2213)
 
 Order ticket drafts with live prices: the ticket's one subscription.
 Edits on this join write the orderEntry columns (OrderEntryService).
@@ -4434,7 +4465,7 @@ const orderEntryPrices: JoinDefinition
 
 #### PARENT_ORDER_PROGRESS_COLUMNS
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1166)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1230)
 
 parentOrders columns that tick with algo progress (on the algo timer) rather
 than on order events: an edit-session amend is not stale because of them.
@@ -4445,7 +4476,7 @@ const PARENT_ORDER_PROGRESS_COLUMNS: readonly string[]
 
 #### parentOrders
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1089)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1153)
 
 ```ts
 const parentOrders: TableDefinition<readonly [{ readonly name: "orderId"; readonly dataType: "string"; }, { readonly name: "clOrdId"; readonly dataType: "string"; readonly optional: true; }, { readonly name: "trader"; readonly dataType: "string"; }, ... 30 more ..., { ...; }]>
@@ -4453,7 +4484,7 @@ const parentOrders: TableDefinition<readonly [{ readonly name: "orderId"; readon
 
 #### pnlHistory
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1983)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2047)
 
 ```ts
 const pnlHistory: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "account"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "time"; readonly dataType: "epochtimestamp"; readonly description: "Sample time, aligned to oms.pnlHist...
@@ -4461,7 +4492,7 @@ const pnlHistory: TableDefinition<readonly [{ readonly name: "id"; readonly data
 
 #### positionPrices
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2133)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2197)
 
 Positions with live prices. Cross-module: requires EXCHANGE and OMS modules
 in the same VuuServer, with EXCHANGE registered first. When the OMS runs
@@ -4473,7 +4504,7 @@ const positionPrices: JoinDefinition
 
 #### positions
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1225)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1289)
 
 ```ts
 const positions: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "account"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "quantity"; readonly dataType: "long"; readonly description: "Net quantity (+long / -short)."; }, ... 1...
@@ -4489,7 +4520,7 @@ const prices: TableDefinition<readonly [{ readonly name: "ric"; readonly dataTyp
 
 #### scenarioRuns
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L960)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1024)
 
 ```ts
 const scenarioRuns: TableDefinition<readonly [{ readonly name: "runId"; readonly dataType: "string"; }, { readonly name: "name"; readonly dataType: "string"; }, { readonly name: "status"; readonly dataType: "string"; readonly description: "RUNNING | DONE | STOPPED | ABORTED | FAILED"; }, ... 8 more ..., { ...; }]>
@@ -4497,7 +4528,7 @@ const scenarioRuns: TableDefinition<readonly [{ readonly name: "runId"; readonly
 
 #### scenarios
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L941)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1005)
 
 ```ts
 const scenarios: TableDefinition<readonly [{ readonly name: "name"; readonly dataType: "string"; }, { readonly name: "description"; readonly dataType: "string"; }, { readonly name: "steps"; readonly dataType: "int"; }, { readonly name: "targets"; readonly dataType: "string"; readonly description: "Default instruments: rics, 'sector ...
@@ -4505,7 +4536,7 @@ const scenarios: TableDefinition<readonly [{ readonly name: "name"; readonly dat
 
 #### simBooks
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L591)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L655)
 
 ```ts
 const simBooks: TableDefinition<readonly [{ readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "phase"; readonly dataType: "string"; readonly description: "TradingPhase"; }, { readonly name: "haltReason"; readonly dataType: "string"; }, ... 21 more ..., { ...; }]>
@@ -4513,7 +4544,7 @@ const simBooks: TableDefinition<readonly [{ readonly name: "ric"; readonly dataT
 
 #### simEvents
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L911)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L975)
 
 ```ts
 const simEvents: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; readonly description: "The seq, as text."; }, { readonly name: "seq"; readonly dataType: "long"; }, { readonly name: "time"; readonly dataType: "epochtimestamp"; }, ... 4 more ..., { ...; }]>
@@ -4521,7 +4552,7 @@ const simEvents: TableDefinition<readonly [{ readonly name: "id"; readonly dataT
 
 #### simSamples
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L807)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L871)
 
 ```ts
 const simSamples: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "time"; readonly dataType: "epochtimestamp"; readonly description: "Sample time, aligned to exchangeSim.simSampleIntervalMs."; }, ... 8 more ..., { ...; }]>
@@ -4529,7 +4560,7 @@ const simSamples: TableDefinition<readonly [{ readonly name: "id"; readonly data
 
 #### simSession
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L989)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1053)
 
 ```ts
 const simSession: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "phase"; readonly dataType: "string"; }, { readonly name: "nextPhase"; readonly dataType: "string"; readonly optional: true; }, ... 7 more ..., { ...; }]>
@@ -4553,7 +4584,7 @@ const trades: TableDefinition<readonly [{ readonly name: "tradeId"; readonly dat
 
 #### tradingJoins
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2286)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2352)
 
 ```ts
 const tradingJoins: { readonly instrumentPrices: JoinDefinition; readonly positionPrices: JoinDefinition; readonly orderEntryPrices: JoinDefinition; }
@@ -4561,10 +4592,10 @@ const tradingJoins: { readonly instrumentPrices: JoinDefinition; readonly positi
 
 #### tradingTables
 
-*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2285)
+*const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2351)
 
 ```ts
-const tradingTables: { readonly accounts: TableDefinition<readonly [{ readonly name: "account"; readonly dataType: "string"; }, { readonly name: "name"; readonly dataType: "string"; }, { readonly name: "desk"; readonly dataType: "string"; }, ... 6 more ..., { ...; }]>; ... 44 more ...; readonly optionAnalytics: TableDefinition<...>; }
+const tradingTables: { readonly accounts: TableDefinition<readonly [{ readonly name: "account"; readonly dataType: "string"; }, { readonly name: "name"; readonly dataType: "string"; }, { readonly name: "desk"; readonly dataType: "string"; }, ... 6 more ..., { ...; }]>; ... 46 more ...; readonly basketConstituents: TableDefinition<...>; }
 ```
 
 ### Interfaces (tables)
@@ -4641,7 +4672,7 @@ their source tables.
 
 #### AccountPnlHistoryRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2323)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2391)
 
 ```ts
 type AccountPnlHistoryRow = RowOf<typeof accountPnlHistory>
@@ -4649,7 +4680,7 @@ type AccountPnlHistoryRow = RowOf<typeof accountPnlHistory>
 
 #### AccountRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2299)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2367)
 
 ```ts
 type AccountRow = RowOf<typeof accounts>
@@ -4657,15 +4688,31 @@ type AccountRow = RowOf<typeof accounts>
 
 #### BarRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2305)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2373)
 
 ```ts
 type BarRow = RowOf<typeof bars>
 ```
 
+#### BasketConstituentRow
+
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2363)
+
+```ts
+type BasketConstituentRow = RowOf<typeof basketConstituents>
+```
+
+#### BasketDefinitionRow
+
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2362)
+
+```ts
+type BasketDefinitionRow = RowOf<typeof basketDefinitions>
+```
+
 #### BookEventRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2310)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2378)
 
 ```ts
 type BookEventRow = RowOf<typeof bookEvents>
@@ -4673,7 +4720,7 @@ type BookEventRow = RowOf<typeof bookEvents>
 
 #### BookOrderRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2309)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2377)
 
 ```ts
 type BookOrderRow = RowOf<typeof bookOrders>
@@ -4681,7 +4728,7 @@ type BookOrderRow = RowOf<typeof bookOrders>
 
 #### BookSampleRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2306)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2374)
 
 ```ts
 type BookSampleRow = RowOf<typeof bookSamples>
@@ -4689,7 +4736,7 @@ type BookSampleRow = RowOf<typeof bookSamples>
 
 #### BookStatusRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2311)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2379)
 
 ```ts
 type BookStatusRow = RowOf<typeof bookStatus>
@@ -4697,7 +4744,7 @@ type BookStatusRow = RowOf<typeof bookStatus>
 
 #### BotFillRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2317)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2385)
 
 ```ts
 type BotFillRow = RowOf<typeof botFills>
@@ -4705,7 +4752,7 @@ type BotFillRow = RowOf<typeof botFills>
 
 #### BotHistoryRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2316)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2384)
 
 ```ts
 type BotHistoryRow = RowOf<typeof botHistory>
@@ -4713,7 +4760,7 @@ type BotHistoryRow = RowOf<typeof botHistory>
 
 #### BotParamRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2314)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2382)
 
 ```ts
 type BotParamRow = RowOf<typeof botParams>
@@ -4721,7 +4768,7 @@ type BotParamRow = RowOf<typeof botParams>
 
 #### BotRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2313)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2381)
 
 ```ts
 type BotRow = RowOf<typeof bots>
@@ -4729,7 +4776,7 @@ type BotRow = RowOf<typeof bots>
 
 #### ChildOrderRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2301)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2369)
 
 ```ts
 type ChildOrderRow = RowOf<typeof childOrders>
@@ -4745,7 +4792,7 @@ type ColumnName<T extends TableDefinition> = T["columns"][number]["name"]
 
 #### DepthRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2297)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2365)
 
 ```ts
 type DepthRow = RowOf<typeof depth>
@@ -4763,7 +4810,7 @@ type EditSessionType = "edit" | "import"
 
 #### FillRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2302)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2370)
 
 ```ts
 type FillRow = RowOf<typeof fills>
@@ -4771,7 +4818,7 @@ type FillRow = RowOf<typeof fills>
 
 #### InstrumentRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2295)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2361)
 
 ```ts
 type InstrumentRow = RowOf<typeof instruments>
@@ -4827,7 +4874,7 @@ type MetricsTableRow = RowOf<typeof metricsTables>
 
 #### OptionAnalyticsRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2308)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2376)
 
 ```ts
 type OptionAnalyticsRow = RowOf<typeof optionAnalytics>
@@ -4835,7 +4882,7 @@ type OptionAnalyticsRow = RowOf<typeof optionAnalytics>
 
 #### OrderEntryEditableColumn
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L1964)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2028)
 
 ```ts
 type OrderEntryEditableColumn = (typeof ORDER_ENTRY_EDITABLE_COLUMNS)[number]
@@ -4843,7 +4890,7 @@ type OrderEntryEditableColumn = (typeof ORDER_ENTRY_EDITABLE_COLUMNS)[number]
 
 #### OrderEntryRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2304)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2372)
 
 ```ts
 type OrderEntryRow = RowOf<typeof orderEntry>
@@ -4851,7 +4898,7 @@ type OrderEntryRow = RowOf<typeof orderEntry>
 
 #### ParentOrderRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2300)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2368)
 
 ```ts
 type ParentOrderRow = RowOf<typeof parentOrders>
@@ -4859,7 +4906,7 @@ type ParentOrderRow = RowOf<typeof parentOrders>
 
 #### PnlHistoryRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2322)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2390)
 
 ```ts
 type PnlHistoryRow = RowOf<typeof pnlHistory>
@@ -4867,7 +4914,7 @@ type PnlHistoryRow = RowOf<typeof pnlHistory>
 
 #### PositionRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2303)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2371)
 
 ```ts
 type PositionRow = RowOf<typeof positions>
@@ -4875,7 +4922,7 @@ type PositionRow = RowOf<typeof positions>
 
 #### PriceRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2296)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2364)
 
 ```ts
 type PriceRow = RowOf<typeof prices>
@@ -4905,7 +4952,7 @@ type RowOf<T extends TableDefinition> = {
 
 #### ScenarioRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2319)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2387)
 
 ```ts
 type ScenarioRow = RowOf<typeof scenarios>
@@ -4913,7 +4960,7 @@ type ScenarioRow = RowOf<typeof scenarios>
 
 #### ScenarioRunRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2320)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2388)
 
 ```ts
 type ScenarioRunRow = RowOf<typeof scenarioRuns>
@@ -4921,7 +4968,7 @@ type ScenarioRunRow = RowOf<typeof scenarioRuns>
 
 #### SimBookRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2312)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2380)
 
 ```ts
 type SimBookRow = RowOf<typeof simBooks>
@@ -4929,7 +4976,7 @@ type SimBookRow = RowOf<typeof simBooks>
 
 #### SimEventRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2318)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2386)
 
 ```ts
 type SimEventRow = RowOf<typeof simEvents>
@@ -4937,7 +4984,7 @@ type SimEventRow = RowOf<typeof simEvents>
 
 #### SimSampleRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2315)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2383)
 
 ```ts
 type SimSampleRow = RowOf<typeof simSamples>
@@ -4945,7 +4992,7 @@ type SimSampleRow = RowOf<typeof simSamples>
 
 #### SimSessionRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2321)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2389)
 
 ```ts
 type SimSessionRow = RowOf<typeof simSession>
@@ -4953,7 +5000,7 @@ type SimSessionRow = RowOf<typeof simSession>
 
 #### TimeSeriesBucketRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2307)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2375)
 
 ```ts
 type TimeSeriesBucketRow = RowOf<typeof timeSeriesBuckets>
@@ -4961,7 +5008,7 @@ type TimeSeriesBucketRow = RowOf<typeof timeSeriesBuckets>
 
 #### TradeRow
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2298)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2366)
 
 ```ts
 type TradeRow = RowOf<typeof trades>
@@ -4982,7 +5029,7 @@ type TradingColumnDataType = Extract<
 
 #### TradingJoinName
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2293)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2359)
 
 ```ts
 type TradingJoinName = keyof typeof tradingJoins
@@ -5008,7 +5055,7 @@ type TradingSchemaName = | keyof typeof tradingTables
 
 #### TradingTableName
 
-*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2292)
+*type* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L2358)
 
 ```ts
 type TradingTableName = keyof typeof tradingTables

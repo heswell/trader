@@ -39,6 +39,7 @@ import {
   MarketDataPublisher,
   type TapeTrade,
 } from "../publish/MarketDataPublisher";
+import { publishBaskets } from "../publish/basketRows";
 import { seedTrades } from "../publish/seedTrades";
 import {
   carriedPrice,
@@ -58,6 +59,12 @@ import {
   strikeGrid,
   toOptionDef,
 } from "../reference/options";
+import {
+  type BasketDefinition,
+  type BasketFileSpec,
+  basketBookRics,
+  listBasketDefinitions,
+} from "../reference/baskets";
 import {
   indexLevel,
   isIndex,
@@ -180,6 +187,11 @@ export interface ExchangeSimulatorOptions {
   clock?: Clock;
   /** Listed instruments (default: the bundled universe). */
   universe?: readonly InstrumentDef[];
+  /**
+   * Basket definitions read from `config.basketFile` (see readBasketFile):
+   * they replace built-in definitions with the same id and add the rest.
+   */
+  basketFile?: BasketFileSpec;
 }
 
 /** Admin request failure, mapped to an RPC ERROR_RESULT by the admin service. */
@@ -248,6 +260,8 @@ export class ExchangeSimulator {
   readonly config: ExchangeSimConfig;
   readonly clock: Clock;
   #universe: InstrumentDef[];
+  /** Basket definitions (built-in and from the basket file). */
+  #baskets: readonly BasketDefinition[] = [];
   /** Futures with a live book that have not expired yet. */
   readonly #liveFutures: SimulatedInstrument[] = [];
   /** Listed synthetic indices, by ric. */
@@ -299,6 +313,7 @@ export class ExchangeSimulator {
     config = {},
     clock = systemClock,
     universe = ALL_INSTRUMENTS,
+    basketFile,
   }: ExchangeSimulatorOptions = {}) {
     this.config = validateConfig({ ...DEFAULT_CONFIG, ...config });
     this.#extraBots = parseExtraBots(this.config.extraBots);
@@ -379,6 +394,20 @@ export class ExchangeSimulator {
     for (const ric of new Set(options.map((o) => o.underlying ?? ""))) {
       const stock = universe.find((i) => i.ric === ric);
       if (stock && !isIndex(stock) && !activeRics.has(ric)) {
+        active.push(stock);
+        activeRics.add(ric);
+      }
+    }
+    // constituents of the basketBooks definitions get a book, added last so
+    // the books above keep their random streams
+    this.#baskets = listBasketDefinitions(universe, basketFile);
+    const byRic = new Map(universe.map((i) => [i.ric, i]));
+    for (const ric of basketBookRics(
+      this.#baskets,
+      splitList(this.config.basketBooks),
+    )) {
+      const stock = byRic.get(ric);
+      if (stock && !activeRics.has(ric)) {
         active.push(stock);
         activeRics.add(ric);
       }
@@ -1041,6 +1070,11 @@ export class ExchangeSimulator {
     return this.#books;
   }
 
+  /** Basket definitions: the built-in indices and any from the basket file. */
+  get basketDefinitions(): readonly BasketDefinition[] {
+    return this.#baskets;
+  }
+
   get publisher() {
     return this.#publisher;
   }
@@ -1170,6 +1204,13 @@ export class ExchangeSimulator {
     );
     for (const def of this.#universe)
       if (isContinuation(def)) publisher.setAlias(def.ric, def.contract ?? "");
+    const { basketDefinitions, basketConstituents } = tables;
+    if (basketDefinitions && basketConstituents)
+      publishBaskets(
+        { basketDefinitions, basketConstituents },
+        this.#baskets,
+        new Set(splitList(config.basketBooks)),
+      );
     publisher.l3?.attach(this.#books);
     if (config.tradesSeed > 0) {
       const defs = [...this.#simulated.keys()]

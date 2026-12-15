@@ -48,6 +48,8 @@ const TABLE_NAMES: readonly TableName[] = [
   "simSession",
   "timeSeriesBuckets",
   "optionAnalytics",
+  "basketDefinitions",
+  "basketConstituents",
 ];
 
 /** Tables only sim-admin users see rows of (see simAdminAccess.ts). */
@@ -128,7 +130,7 @@ class SimTableProvider extends Provider {
 
 /**
  * The EXCHANGE Vuu module: instruments, prices, depth, trades, bars,
- * bookSamples, bookOrders, bookEvents, bookStatus, the sim-admin tables (simBooks, bots,
+ * bookSamples, bookOrders, bookEvents, bookStatus, basketDefinitions, basketConstituents, the sim-admin tables (simBooks, bots,
  * botParams, simSamples, botHistory, botFills; rows only for sim-admin users) and the instrumentPrices join,
  * all driven by `sim`. Every table (including the join) carries the admin
  * RPC service, which also requires sim-admin.
@@ -186,6 +188,16 @@ export const ExchangeModule = (
       serviceFactory,
     )
     .addTable(defs.optionAnalytics, provider("optionAnalytics"), serviceFactory)
+    .addTable(
+      defs.basketDefinitions,
+      provider("basketDefinitions"),
+      serviceFactory,
+    )
+    .addTable(
+      defs.basketConstituents,
+      provider("basketConstituents"),
+      serviceFactory,
+    )
     .addJoinTable(toServerJoinFactory(instrumentPrices), serviceFactory)
     .asModule();
 };

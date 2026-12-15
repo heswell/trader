@@ -100,5 +100,7 @@ export const createFakeTables = (): FakeExchangeTables => {
     simSession: make(defs.simSession),
     timeSeriesBuckets: make(defs.timeSeriesBuckets),
     optionAnalytics: make(defs.optionAnalytics),
+    basketDefinitions: make(defs.basketDefinitions),
+    basketConstituents: make(defs.basketConstituents),
   };
 };
