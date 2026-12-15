@@ -300,11 +300,26 @@
   }
 }
 
+/* the confirm covers the footer while an order waits: the footer keeps its
+   height, so the prices above don't move */
+.tradingPriceLadder-footerArea {
+  flex: none;
+  position: relative;
+}
+
+.tradingPriceLadder-footerArea[data-confirming] .tradingPriceLadder-footer {
+  visibility: hidden;
+}
+
 .tradingPriceLadder-confirm {
+  border-top: var(--salt-size-border) var(--salt-borderStyle-solid)
+    var(--salt-separable-tertiary-borderColor);
+  box-sizing: border-box;
+  inset: 0;
+  position: absolute;
   align-items: center;
   border-bottom: none;
   border-right: none;
-  border-top: none;
   margin: 0;
   background: var(--salt-container-secondary-background);
   border-left: var(--salt-size-indicator, 2px) var(--salt-borderStyle-solid)

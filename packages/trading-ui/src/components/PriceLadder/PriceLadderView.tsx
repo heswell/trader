@@ -829,7 +829,9 @@ const LadderFooter = memo(function LadderFooter({
           <ToggleButton value="one-click">1-click</ToggleButton>
         </ToggleButtonGroup>
       </div>
-      {start ? <div className={`${classBase}-footerContent`}>{start}</div> : null}
+      {start ? (
+        <div className={`${classBase}-footerContent`}>{start}</div>
+      ) : null}
       {onCancelAll ? (
         <Button
           appearance="solid"
@@ -2200,31 +2202,6 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
           spreadText={spreadText}
           start={toolbarStart}
         />
-        {pending ? (
-          <fieldset
-            className={`${classBase}-confirm`}
-            aria-label="Confirm order"
-            data-side={pending.side}
-          >
-            <span aria-live="assertive">
-              {sideText(pending.side)} {formatQuantity(pending.quantity)} {ric}{" "}
-              @ {fmt(pending.price)}?
-            </span>
-            <Button
-              appearance="solid"
-              sentiment={pending.side === Side.Buy ? "positive" : "negative"}
-              onClick={confirmPending}
-            >
-              {sideText(pending.side)}
-            </Button>
-            <Button
-              appearance="transparent"
-              onClick={() => setPending(undefined)}
-            >
-              Cancel
-            </Button>
-          </fieldset>
-        ) : null}
         <div className={`${classBase}-gridArea`}>
           <table
             className={`${classBase}-grid`}
@@ -2345,16 +2322,48 @@ export const PriceLadderView = forwardRef<HTMLDivElement, PriceLadderViewProps>(
                       ? queueUnavailableReason
                       : undefined))}
         </output>
-        <LadderFooter
-          start={footerContent}
-          invalidQuantity={invalidQuantity}
-          onCancelAll={onCancelAll}
-          onQuantityText={handleQuantity}
-          quantityText={quantityText}
-          setTradeMode={setTradeMode}
-          tradeMode={tradeMode}
-          workingOrderCount={cancelAllCount ?? workingOrderCount}
-        />
+        {/* The confirm sits over the trading controls, at their height, so
+            nothing above it moves under the pointer */}
+        <div
+          className={`${classBase}-footerArea`}
+          data-confirming={pending ? true : undefined}
+        >
+          <LadderFooter
+            start={footerContent}
+            invalidQuantity={invalidQuantity}
+            onCancelAll={onCancelAll}
+            onQuantityText={handleQuantity}
+            quantityText={quantityText}
+            setTradeMode={setTradeMode}
+            tradeMode={tradeMode}
+            workingOrderCount={cancelAllCount ?? workingOrderCount}
+          />
+          {pending ? (
+            <fieldset
+              className={`${classBase}-confirm`}
+              aria-label="Confirm order"
+              data-side={pending.side}
+            >
+              <span aria-live="assertive">
+                {sideText(pending.side)} {formatQuantity(pending.quantity)}{" "}
+                {ric} @ {fmt(pending.price)}?
+              </span>
+              <Button
+                appearance="solid"
+                sentiment={pending.side === Side.Buy ? "positive" : "negative"}
+                onClick={confirmPending}
+              >
+                {sideText(pending.side)}
+              </Button>
+              <Button
+                appearance="transparent"
+                onClick={() => setPending(undefined)}
+              >
+                Cancel
+              </Button>
+            </fieldset>
+          ) : null}
+        </div>
         <div
           id={helpId}
           className={`${classBase}-help`}

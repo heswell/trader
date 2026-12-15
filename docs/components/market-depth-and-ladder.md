@@ -110,7 +110,8 @@ supported). Columns: **My bids | Bid qty | Price | Ask qty | My offers | (Volume
   `Buy 400 VOD.L moved to 224.95 (O-12)`. A confirmation fades after 6 s (`STATUS_INFO_MS`) and goes when the
   instrument changes; an error stays until the next action.
 - **Click-to-trade**: click a bid cell to buy a limit order at that price, or an ask cell to sell.
-  - Modes: `confirm` (default; an inline confirm bar, Enter / Escape) or `one-click`.
+  - Modes: `confirm` (default; a confirm bar over the footer, so no price moves when it opens; Enter / Escape) or
+    `one-click`.
   - Set the quantity in the footer (default 100, rounded up to the lot size).
 - **Amend**: drag an own order to another price. This calls `amendOrder` for each actionable order there. The keyboard
   path is `M`, then the arrows, then Enter.

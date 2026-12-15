@@ -25,6 +25,8 @@ converted to plain HTML. When the ladder changes, capture it again rather than e
 - **Footer**: the next order's quantity and trade mode as one control (`Quantity` is a placeholder, not a label), then
   the book (account) and Cancel all, every control 24 px tall. Below about 415 px the order settings take the top row
   and the book the rest of the second, as a book name can be long (options compared on the canvas, 2026-12-15).
+- **Confirm in the footer**: the confirm bar covers the footer, beside the trading controls, rather than pushing the
+  prices down from above, so the price just clicked stays where it is.
 - **Status line**: says what was done (side, quantity, instrument, price, result, order id); a confirmation fades.
 - **Quiet prices**: the last trade is a ▶ marker only, and round prices are landmarks, so a fast market doesn't look
   like the whole ladder moving.
