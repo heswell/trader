@@ -91,7 +91,11 @@ export interface ExchangeSimConfig {
   tradesSeed: number;
   /** Static price band around refPrice, e.g. 0.2 = ±20%. */
   priceBandPct: number;
-  /** Simulated-time multiplier for the price model (1 = real time). */
+  /**
+   * Simulated-time multiplier for the price model: 1 = real time (the
+   * default); above 1 every move is √timeScale bigger, e.g. 10 for busier
+   * 1s candles in a short demo.
+   */
   timeScale: number;
   /** Annualised volatility for every instrument; 0 = per-instrument default (20–50%). */
   defaultVolatility: number;
@@ -241,7 +245,7 @@ export const DEFAULT_CONFIG: Readonly<ExchangeSimConfig> = Object.freeze({
   tradesCapacity: 50_000,
   tradesSeed: 0,
   priceBandPct: 0.2,
-  timeScale: 10,
+  timeScale: 1,
   defaultVolatility: 0,
   mmPerInstrument: 2,
   extraBots: "",
@@ -258,7 +262,7 @@ export const DEFAULT_CONFIG: Readonly<ExchangeSimConfig> = Object.freeze({
   sessionDayMs: 0,
   volumeProfile: "u",
   volumeNoise: 0.3,
-  barIntervals: "1s,1m,5m",
+  barIntervals: "1s,5s,10s,1m,5m",
   barHistory: 500,
   barBackfill: 1,
   bookSampleIntervalMs: 1_000,

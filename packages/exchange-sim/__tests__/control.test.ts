@@ -281,7 +281,7 @@ describe("scenarios", () => {
     const { sim } = setup({ instruments: "VOD.L,AAPL.OQ,BARC.L,HSBA.L" });
     const run = sim.scenarios.run("trending-day", { args: { count: 2 } });
     expect(run.targets).toHaveLength(2);
-    expect(sim.getBook(run.targets[0])?.model.driftBpsPerHour).toBe(300);
+    expect(sim.getBook(run.targets[0])?.model.driftBpsPerHour).toBe(3000);
     const one = sim.scenarios.run("liquidity-crunch", { rics: ["HSBA.L"] });
     expect(one.targets).toEqual(["HSBA.L"]);
     expect(() => sim.scenarios.run("nope")).toThrow("unknown scenario nope");

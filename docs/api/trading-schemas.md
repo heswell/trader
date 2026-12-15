@@ -3991,7 +3991,7 @@ const accounts: TableDefinition<readonly [{ readonly name: "account"; readonly d
 *const* · [tables/tables.ts](../../packages/trading-schemas/src/tables/tables.ts#L388)
 
 ```ts
-const bars: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "interval"; readonly dataType: "string"; readonly description: "Bar interval, e.g. 1s, 1m, 5m (exchangeSim.barIntervals)."; }, ... 11 more ..., { ...; }]>
+const bars: TableDefinition<readonly [{ readonly name: "id"; readonly dataType: "string"; }, { readonly name: "ric"; readonly dataType: "string"; }, { readonly name: "interval"; readonly dataType: "string"; readonly description: "Bar interval, e.g. 1s, 10s, 1m (exchangeSim.barIntervals)."; }, ... 11 more ..., { ...; }]>
 ```
 
 #### BOOK_SAMPLE_LEVELS

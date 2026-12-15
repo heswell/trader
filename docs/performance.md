@@ -89,6 +89,8 @@ Metrics recorded:
 The showcase reads these URL parameters:
 - `?data=remote|local`;
 - `?mmRate=`, `?takerRate=`, `?publishMs=`, `?active=` (local simulator rates);
+- `?timeScale=`, `?bars=` (local price-model speed and bar intervals, e.g. `?timeScale=10&bars=1s,1m`; the price
+  chart example offers the `bars` intervals);
 - `?ws=` / `?auth=` (remote endpoints, overriding the build-time defines).
 
 Headless Chrome on a developer laptop has CPU to spare, so use `--throttle=4` (CDP CPU throttling) to make differences show.
@@ -184,7 +186,7 @@ OMS_PNL_HISTORY_INTERVAL_MS=0`):
 - The higher event-loop lag p99 comes from GC on the larger heap.
 - In `start:all` (200 rics, background OMS flow) the trading server was at ~945 MB RSS after 90 s.
 
-To trim: lower `exchangeSim.barHistory`, drop `1s` from `barIntervals`, or set `barBackfill=0` (the window then
+To trim: lower `exchangeSim.barHistory`, drop `1s` (or `5s`) from `barIntervals`, or set `barBackfill=0` (the window then
 fills only as trades arrive).
 
 ## Book event tape

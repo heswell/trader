@@ -7168,8 +7168,8 @@ Props: `PriceChartProps`
 | --- | --- | --- | --- |
 | `ric?` | `string` |  | Instrument to chart; defaults to the followed (linked) instrument. |
 | `interval?` | `PriceChartInterval` |  | Bar interval (controlled). |
-| `defaultInterval?` | `PriceChartInterval` | `"1m"` | Initial bar interval when uncontrolled. Default "1m". |
-| `intervals?` | `readonly PriceChartInterval[]` | `PRICE_CHART_INTERVALS` | Intervals offered by the selector. Default 1s / 1m / 5m. |
+| `defaultInterval?` | `PriceChartInterval` | `"10s"` | Initial bar interval when uncontrolled. Default "10s". |
+| `intervals?` | `readonly PriceChartInterval[]` | `PRICE_CHART_INTERVALS` | Intervals offered by the selector. Default 1s / 5s / 10s / 1m / 5m. |
 | `onIntervalChange?` | `(interval: PriceChartInterval) => void` |  | The user picked another interval. |
 | `showFills?` | `boolean` | `true` | Overlay the user's fills as BUY / SELL markers. Default true. |
 | `account?` | `string` |  | Restrict the fill markers to one account (default: all visible). |
@@ -7192,7 +7192,7 @@ Also accepts the standard HTML attributes and `ref`.
 Bar intervals published by the exchange (`exchangeSim.barIntervals`).
 
 ```ts
-const PRICE_CHART_INTERVALS: readonly ["1s", "1m", "5m"]
+const PRICE_CHART_INTERVALS: readonly ["1s", "5s", "10s", "1m", "5m"]
 ```
 
 ### Interfaces (components/PriceChart)

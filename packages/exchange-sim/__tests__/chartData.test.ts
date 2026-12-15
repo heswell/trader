@@ -409,7 +409,7 @@ describe("bookSamples", () => {
 describe("chart data config", () => {
   test("defaults, env and validation", () => {
     expect(loadExchangeSimConfig(undefined, {})).toMatchObject({
-      barIntervals: "1s,1m,5m",
+      barIntervals: "1s,5s,10s,1m,5m",
       barHistory: 500,
       barBackfill: 1,
       bookSampleIntervalMs: 1_000,

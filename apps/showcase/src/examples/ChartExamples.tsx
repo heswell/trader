@@ -14,6 +14,10 @@ import { type CSSProperties, useState } from "react";
 import { InstrumentSelector } from "./shared/InstrumentSelector";
 
 const ACCOUNT = "ACC-US-01";
+/** `?bars=1s,5s,10s` (as passed to the local exchange) or the chart default. */
+const chartIntervals = () =>
+  new URLSearchParams(window.location.search).get("bars")?.split(",") ??
+  undefined;
 const panel: CSSProperties = {
   border: "1px solid var(--salt-separable-tertiary-borderColor)",
   minHeight: 0,
@@ -28,7 +32,7 @@ const withSelector = (rows: string): CSSProperties => ({
 });
 
 /**
- * PriceChart following the selected instrument: 1s / 1m / 5m candles,
+ * PriceChart following the selected instrument: 1s to 5m candles (10s first),
  * volume, VWAP and the fills of every visible account (or ACC-US-01 only),
  * with the overlays switchable.
  */
@@ -66,7 +70,7 @@ export const PriceChartExample = () => {
       </FlexLayout>
       <PriceChart
         account={oneAccount ? ACCOUNT : undefined}
-        defaultInterval="1s"
+        intervals={chartIntervals()}
         showFills={fills}
         showVolume={volume}
         showVwap={vwap}

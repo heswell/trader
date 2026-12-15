@@ -49,7 +49,7 @@ serverConfig.withModule(ExchangeModule(sim));   // starts ticking once its table
 | `bookEvents` | `ric\|seq` | The L3 event tape (on by default; `bookEvents=0` turns it off). Ring buffer of `bookEventsCapacity` rows. See [L3 data](#l3-order-by-order-data). |
 | `bookStatus` | `ric` | One row per book, written after `bookOrders` in the same flush: `seq` (the last event seq the book's `bookOrders` rows reflect: the snapshot marker), `orders` (its `bookOrders` rows) and `resetSeq` (its last `RESET`, 0 = none). Rewritten only when one of them changes. Off with `bookOrders=0`. |
 | `instrumentPrices` | `ric` | A join of instruments and prices. |
-| `bars` | `ric\|interval\|start` | OHLCV candles per instrument and `barIntervals` interval (`1s`, `1m`, `5m`), built from trades. The current bar updates in place on each flush; `barHistory` closed bars are kept per series (oldest deleted). Intervals are exchange-clock (wall) time; intervals with no trades are gaps. `barBackfill` seeds synthetic history at startup. |
+| `bars` | `ric\|interval\|start` | OHLCV candles per instrument and `barIntervals` interval (`1s`, `5s`, `10s`, `1m`, `5m`), built from trades. The current bar updates in place on each flush; `barHistory` closed bars are kept per series (oldest deleted). Intervals are exchange-clock (wall) time; intervals with no trades are gaps. `barBackfill` seeds synthetic history at startup. |
 | `timeSeriesBuckets` | `subId\|field\|bucket` | M4 buckets (first / min / max / last and their times) of each time-series subscription, opened and moved by `setTimeSeriesWindow`, closed by `closeTimeSeries` or after a 60 s lease. A client filters a viewport on its `subId`. See docs/timeseries-downsampling.md. |
 | `optionAnalytics` | `ric` | Every `optionAnalyticsIntervalMs`, each listed option's model value (`theo`) and Greeks: Black-76 on the forward at the surface vol. `impliedVol` is the vol implied by the book's mid (a liquid strike) or the theoretical quote's; vols are as priced on the sim's clock and `baseVol` divides by √`timeScale`. Vega is per vol point, theta per calendar day. |
 | `bookSamples` | `ric\|time` | Every `bookSampleIntervalMs`, a snapshot of each book's published top 5 levels: bid/ask/mid, spreadBps, touch sizes, top-5 cumulative depth, imbalance. `bookSampleHistory` samples per instrument. |
@@ -181,7 +181,7 @@ nothing visible changed.
   and a `LISTED` event. `expireFuture(ric)` expires one now. Expired contracts are not restored after a restart:
   futures are listed afresh from the clock.
 - **Price model.** A GBM fair value with a per-instrument annualised vol (20–50%, or
-  `defaultVolatility`). Time is scaled by `timeScale` to make intraday-looking moves visible. The value
+  `defaultVolatility`). Time runs at real speed by default; `timeScale` above 1 speeds it up (docs/charting-data.md, Clock). The value
   is reflected inside a band of ±`priceBandPct` around refPrice, recentred on fair value at each
   session close, and published prices are on the tick grid.
 - **Market impact** (on by default). `fair = walk × exp(transient)`. Every aggressive trade (bot, OMS
@@ -189,8 +189,8 @@ nothing visible changed.
   `impactPermanentShare` (0.3) of the move goes into the walk, and the rest is transient and fades
   with `impactHalfLifeSec` (30 s, wall clock, only while trading). `k` is worked out per instrument
   once at startup so the default taker flow supplies `impactVolShare` (25%) of the variance, and the
-  walk's volatility is scaled down to match, so charted volatility stays about the same (about 1.4 bps
-  per $100k at the defaults; check with `scripts/impactCalibration.ts`). `k` stays fixed when rates
+  walk's volatility is scaled down to match, so charted volatility stays about the same (about 0.4 bps
+  per $100k at the defaults, 1.4 at `timeScale` 10; check with `scripts/impactCalibration.ts`). `k` stays fixed when rates
   change, so more flow means more volatility. `impactVolShare=0` turns impact off; trading-test-data
   does that so UI tests keep exact prices.
 - **Phases.** `CONTINUOUS`, `HALTED` (admin), and `CLOSED` for instruments without a book. A halted
@@ -288,7 +288,7 @@ Set `exchangeSim.<key>` in application.conf, or `EXCHANGE_SIM_<UPPER_SNAKE_KEY>`
 | `depthLevels` | 10 | Depth levels per side. |
 | `tradesCapacity` | 50000 | Trades ring buffer size. |
 | `tradesSeed` | 0 | Historical trades generated into the trades table at startup (ids `TH…`, not in bars), e.g. 1000000 for a large table to export (`bun run dev:trading-server:1m`). Raises `tradesCapacity` to at least this. |
-| `barIntervals` | `1s,1m,5m` | `bars` intervals (`<n>s\|m\|h\|d`); empty disables bars. |
+| `barIntervals` | `1s,5s,10s,1m,5m` | `bars` intervals (`<n>s\|m\|h\|d`); empty disables bars. |
 | `barHistory` | 500 | Closed bars kept per ric and interval. |
 | `barBackfill` | 1 | 1 = seed `barHistory` synthetic closed bars per series from the price model at startup. |
 | `bookSampleIntervalMs` | 1000 | `bookSamples` interval (ms); 0 disables. |
@@ -300,7 +300,7 @@ Set `exchangeSim.<key>` in application.conf, or `EXCHANGE_SIM_<UPPER_SNAKE_KEY>`
 | `bookEvents` | 1 | 1 = publish every L3 event to the `bookEvents` tape; 0 = off. |
 | `bookEventsCapacity` | 50000 | `bookEvents` rows kept across all instruments (oldest deleted). |
 | `priceBandPct` | 0.2 | Static band around refPrice (±20%). |
-| `timeScale` | 10 | Price-model time multiplier. |
+| `timeScale` | 1 | Price-model time multiplier (1 = real time; moves scale with √timeScale). |
 | `defaultVolatility` | 0 | Annualised vol for all instruments (0 = per-instrument 20–50%). |
 | `mmPerInstrument` | 2 | Market makers per book. |
 | `extraBots` | `""` | Bots added to every roster: `kind:count`, or `kind:count@Sector` for one GICS sector, comma separated (e.g. `momentum:1,stopLosses:1@Energy`). |
@@ -377,7 +377,7 @@ Unknown or unsimulated rics give `UNKNOWN_INSTRUMENT`.
 ## Scenarios
 
 JSON files in [scenarios/](scenarios/), listed in `scenarios/index.ts`: `calm`, `volatile-open`, `trending-day`,
-`liquidity-crunch`, `flash-crash` (stressed makers, a stop-loss population and a $5m seller, then a halt) and
+`liquidity-crunch`, `flash-crash` (volatility tripled, stressed makers, a stop-loss population and a $5m seller, then a halt) and
 `news-jump` (lagging makers, a fair-value jump and an informed trader). A scenario has `name`, `description`, optional `targets` (`rics`, `sector`, `random` N, or all
 simulated instruments), default `args`, and `steps` of `{at, action, params}`. `at` is `+30s` / `+2m` / `+500ms`
 after the start, or session time `HH:MM`. `$name` / `${name}` in `at`, params or `targets.random` take the run's
