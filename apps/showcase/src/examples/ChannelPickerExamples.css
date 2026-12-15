@@ -81,13 +81,6 @@
   text-transform: uppercase;
 }
 
-.cpDemo-dot {
-  background: var(--channel-color);
-  border-radius: 50%;
-  height: 8px;
-  width: 8px;
-}
-
 .cpDemo-srOnly {
   clip: rect(0 0 0 0);
   height: 1px;

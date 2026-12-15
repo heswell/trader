@@ -1,0 +1,31 @@
+/*
+ * The one marker for a link channel, everywhere it shows (panel title
+ * link button and its menu, link group dropdown, watchlist link column,
+ * channel picker): a dot in the channel colour. The active channel is a
+ * slightly smaller dot in a soft halo of its own colour, in the same
+ * outer box so nothing moves when it becomes active. Empty is a hollow
+ * ring in the channel colour.
+ */
+.tradingChannelDot {
+  --tradingChannelDot-haloSize: 3px;
+  background: var(--tradingChannelDot-color, currentColor);
+  border-radius: 50%;
+  box-sizing: border-box;
+  display: inline-block;
+  flex: none;
+  height: var(--tradingChannelDot-size, 10px);
+  width: var(--tradingChannelDot-size, 10px);
+}
+
+.tradingChannelDot-active {
+  box-shadow: 0 0 0 var(--tradingChannelDot-haloSize)
+    color-mix(in srgb, var(--tradingChannelDot-color) 28%, transparent);
+  height: calc(var(--tradingChannelDot-size, 10px) - 2px);
+  margin: 1px;
+  width: calc(var(--tradingChannelDot-size, 10px) - 2px);
+}
+
+.tradingChannelDot-empty {
+  background: none;
+  border: 1.5px solid var(--tradingChannelDot-color, currentColor);
+}

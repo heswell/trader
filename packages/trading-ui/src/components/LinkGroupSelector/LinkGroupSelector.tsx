@@ -14,7 +14,7 @@ import {
   useGridLayoutItem,
 } from "@vuu-ui/grid-layout";
 import cx from "clsx";
-import { type CSSProperties, memo, type SyntheticEvent } from "react";
+import { memo, type SyntheticEvent } from "react";
 import {
   ACTIVE_GROUP,
   ACTIVE_LINK_GROUP,
@@ -26,6 +26,7 @@ import {
   UNLINKED_GROUP,
 } from "../../instrument-context/linkGroups";
 import { useOptionalWorkspaceChannel } from "../../instrument-context/workspaceChannel";
+import { ChannelDot } from "../ChannelDot";
 import linkGroupSelectorCss from "./LinkGroupSelector.css";
 
 const classBase = "tradingLinkGroupSelector";
@@ -57,8 +58,8 @@ const useLinkGroupCss = () => {
 };
 
 /**
- * The colour dot of a link group (striped for unlinked; for `active`, the
- * colour of the workspace's active channel, ringed).
+ * The colour dot of a link group: a ChannelDot, haloed for `active` (in the
+ * colour of the workspace's active channel), a hollow ring for unlinked.
  */
 export const LinkGroupSwatch = ({
   group,
@@ -67,21 +68,20 @@ export const LinkGroupSwatch = ({
   group: LinkGroupId;
   groups?: readonly LinkGroupDefinition[];
 }) => {
-  useLinkGroupCss();
   const workspace = useOptionalWorkspaceChannel();
   const { id, color } = linkGroupDefinition(group, groups);
-  const swatchColor =
-    id === ACTIVE_LINK_GROUP && workspace
+  const unlinked = isUnlinkedGroup(id);
+  const swatchColor = unlinked
+    ? "var(--salt-separable-primary-borderColor)"
+    : id === ACTIVE_LINK_GROUP && workspace
       ? linkGroupDefinition(workspace.activeChannel, workspace.channels).color
       : color;
   return (
-    <span
-      aria-hidden
+    <ChannelDot
+      active={id === ACTIVE_LINK_GROUP}
       className={`${classBase}-swatch`}
-      data-link-group={isUnlinkedGroup(id) ? "unlinked" : id}
-      style={
-        { "--tradingLinkGroupSelector-color": swatchColor } as CSSProperties
-      }
+      color={swatchColor}
+      empty={unlinked}
     />
   );
 };
