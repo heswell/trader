@@ -1,4 +1,5 @@
 import {
+  ChannelDot,
   ACTIVE_LINK_GROUP,
   ChannelPicker,
   type ChannelPickerDensity,
@@ -75,7 +76,7 @@ const Panel = ({
         <span>{title}</span>
         <span className="cpDemo-panelChannel">
           {pinned ? <span className="cpDemo-pinned">Pinned</span> : null}
-          <span aria-hidden="true" className="cpDemo-dot" />
+          <ChannelDot active={!pinned} color={color} />
           <span>
             <span className="cpDemo-srOnly">{label} channel: </span>
             {selectedInstrument?.ric ?? "No instrument"}

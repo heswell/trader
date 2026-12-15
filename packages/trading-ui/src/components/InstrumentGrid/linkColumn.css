@@ -34,23 +34,6 @@
   opacity: 1;
 }
 
-.tradingLinkCell-dot {
-  display: inline-block;
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--channel-color);
-}
-
-/* the active channel is ringed, like the active segment of the picker */
-.tradingLinkCell-active.tradingLinkCell-dot,
-.tradingLinkCell-active .tradingLinkCell-dot {
-  box-shadow:
-    0 0 0 2px var(--salt-container-primary-background),
-    0 0 0 3.5px var(--channel-color);
-}
-
 .tradingLinkCell-menu .saltMenuGroup-label,
 .tradingLinkCell-menu [role="group"] > :first-child {
   white-space: nowrap;

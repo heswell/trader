@@ -5,6 +5,7 @@ import { formatPercent, formatPrice } from "../../utils/formatting";
 import { ToggleButton } from "@salt-ds/core";
 import cx from "clsx";
 import { type CSSProperties, forwardRef } from "react";
+import { ChannelDot } from "../ChannelDot";
 import type { ChannelPrice } from "./useChannelPrices";
 import { usePriceFlash } from "./usePriceFlash";
 
@@ -93,7 +94,7 @@ export const ChannelSegment = forwardRef<
       title={showRic ? undefined : name}
       value={channel.id}
     >
-      <span aria-hidden="true" className={`${classBase}-dot`} />
+      <ChannelDot active={active} color={channel.color} empty={!ric} />
       {showRic ? (
         <span className={`${classBase}-ric`}>{ric ?? "Link…"}</span>
       ) : null}

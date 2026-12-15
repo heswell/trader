@@ -4,6 +4,7 @@ Reference: [InstrumentPicker](../api/trading-ui.md#instrumentpicker),
 [InstrumentContextProvider](../api/trading-ui.md#instrumentcontextprovider),
 [LinkGroupProvider](../api/trading-ui.md#linkgroupprovider),
 [LinkGroupSelector](../api/trading-ui.md#linkgroupselector), [LinkGroupSwatch](../api/trading-ui.md#linkgroupswatch),
+[ChannelDot](../api/trading-ui.md#channeldot),
 [LinkGroupMenuButton](../api/trading-ui.md#linkgroupmenubutton), [PanelLinkGroupSelector](../api/trading-ui.md#panellinkgroupselector),
 [AccountSelector](../api/trading-ui.md#accountselector),
 [InstrumentLookupProvider](../api/trading-ui.md#instrumentlookupprovider),
@@ -11,7 +12,8 @@ Reference: [InstrumentPicker](../api/trading-ui.md#instrumentpicker),
 [useComponentLinkGroup](../api/trading-ui.md#usecomponentlinkgroup). The design (bus, transports, persistence of
 the chosen group) is in [ui-guide §5](../ui-guide.md#5-instrument-linking).
 
-Showcase: `#linking-providers`, `#selectors`, `#panel-link-group`, `#trader-workspace` (everything linked).
+Showcase: `#linking-providers`, `#selectors`, `#panel-link-group`, `#channel-dot`, `#trader-workspace` (everything
+linked).
 
 | Component | Tables | Notes |
 | --- | --- | --- |
@@ -20,6 +22,7 @@ Showcase: `#linking-providers`, `#selectors`, `#panel-link-group`, `#trader-work
 | `LinkGroupProvider` | – | Puts a subtree in `linkGroup`. A component's own `linkGroup` prop wins. |
 | `LinkGroupSelector` / `LinkGroupSwatch` | – | Colour picker over `DEFAULT_LINK_GROUPS` (red, green, blue, yellow) plus `unlinked`. Class base `tradingLinkGroupSelector`. |
 | `LinkGroupMenuButton` / `PanelLinkGroupSelector` | – | Icon-only selector for panel title bars (see [panel headers](#panel-headers)). |
+| `ChannelDot` | – | The one channel marker (see [channel marker](#channel-marker)). Class base `tradingChannelDot`. |
 | `AccountSelector` | `accounts` (via `useTradingAccounts` / `useSelectedAccount`) | Dropdown of enabled accounts visible to the user. |
 | `InstrumentLookupProvider` | `instruments` (once; nested providers reuse it) | Static data by ric for renderers and `setSelectedInstrument`. |
 
@@ -66,7 +69,7 @@ trader portal shows it in the workspace header; showcase: `#channel-picker-works
   `useOptionalWorkspaceChannel` outside one). Components in the `active` link group (`ACTIVE_LINK_GROUP`) follow it:
   `useComponentLinkGroup` resolves their `channel` to the active channel (the default group outside a provider).
   Components pinned to a colour keep theirs. Inside a provider the `LinkGroupSelector` offers "Active channel" first;
-  its swatch shows the active channel's colour with a ring.
+  its swatch shows the active channel's colour in a halo (see [channel marker](#channel-marker)).
 - **Portal wiring.** `apps/portal-host` wraps `PortalShell` in `PortalWorkspaceChannel` (the active channel is kept
   per portal in `localStorage`) and centres `WorkspaceChannelPicker` (the picker on the trading server's connection)
   in the workspace header (`workspaces.headerCenter`). `@heswell/trading-ui` is a shared module-federation singleton, so the remote panels see
@@ -99,8 +102,7 @@ whenever the selection changed (design: `docs/design/page-layout-chrome`). Anywh
 `LinkGroupSelector`.
 
 - `LinkGroupMenuButton` shows the group's swatch only and opens a Salt `Menu` of the groups. A pinned group is a plain
-  dot, following the active channel is a smaller dot in a soft halo of its colour (`--tradingLinkGroupSelector-haloSize`),
-  unlinked a hollow ring. Its accessible name and tooltip name the group (`Link group: Active channel (Green)`), so
+  dot, following the active channel is the haloed `ChannelDot`, unlinked a hollow ring. Its accessible name and tooltip name the group (`Link group: Active channel (Green)`), so
   assistive tech does not rely on the colour.
 - The contribution renders inside the feature's React tree but into the host's header, so `@vuu-ui/grid-layout` is a
   shared module-federation singleton (`scripts/features/sync-build-config.ts`).
@@ -111,6 +113,15 @@ whenever the selection changed (design: `docs/design/page-layout-chrome`). Anywh
   `App.css` gives every tab the button's width at both ends (labels stay centred, nothing shifts), and lifts tab
   contributions above Salt's `TabTrigger` hit area so they take their own clicks. The first visit to a panel whose
   remote module has not loaded yet still shifts once.
+
+## Channel marker
+
+`ChannelDot` is the one way a link channel is drawn: a 10px dot in the channel colour. The active channel (or a panel
+following it) is a smaller dot in a soft halo of its own colour (28% mix, `--tradingChannelDot-haloSize`, 3px), in the
+same outer box so nothing moves when the active channel changes. A channel with nothing on it is a hollow ring in its
+colour. It is used by `LinkGroupSwatch` (panel title link buttons and their menus, the inline `LinkGroupSelector`),
+the watchlist link column and its link menu, and the `ChannelPicker` segments and search. It is `aria-hidden`: the
+control holding it names the channel. Showcase: `#channel-dot`.
 
 ## Accounts
 

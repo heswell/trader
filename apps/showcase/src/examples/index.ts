@@ -35,6 +35,7 @@ import {
 } from "./ChannelPickerExamples";
 import { InstrumentPricesTicking } from "./InstrumentPricesTicking";
 import {
+  ChannelDotExample,
   LinkingProvidersExample,
   PanelLinkGroupExample,
   SelectorsExample,
@@ -522,6 +523,14 @@ export const examples: ShowcaseExample[] = [
     description:
       "InstrumentContextProvider (private bus), LinkGroupProvider subtrees and useSelectedInstrument.",
     Component: LinkingProvidersExample,
+  },
+  {
+    id: "channel-dot",
+    group: "Linking",
+    title: "Channel marker",
+    description:
+      "ChannelDot: the one link channel marker, plain, active (haloed) and empty, used by every link selector, the watchlist link column and the channel picker.",
+    Component: ChannelDotExample,
   },
   {
     id: "selectors",

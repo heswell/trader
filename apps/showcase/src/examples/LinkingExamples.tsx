@@ -1,5 +1,9 @@
 import {
   AccountSelector,
+  ACTIVE_LINK_GROUP,
+  ChannelDot,
+  ChannelPicker,
+  DEFAULT_LINK_GROUPS,
   InstrumentContextProvider,
   InstrumentLookupProvider,
   InstrumentPicker,
@@ -12,10 +16,11 @@ import {
   useInstrumentLookup,
   useSelectedAccount,
   useSelectedInstrument,
+  WorkspaceChannelProvider,
 } from "@heswell/trading-ui";
 import { Text } from "@salt-ds/core";
 import { GridLayout, GridLayoutItem } from "@vuu-ui/grid-layout";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 const column = {
   display: "flex",
@@ -177,3 +182,50 @@ export const PanelLinkGroupExample = () => {
     </div>
   );
 };
+
+/**
+ * ChannelDot, the one channel marker: plain, active (haloed) and empty
+ * (hollow), for each default channel, at the default and a larger size.
+ */
+export const ChannelDotExample = () => (
+  <div style={column}>
+    <WorkspaceChannelProvider defaultActiveChannel="red">
+      <div style={{ alignItems: "center", display: "flex", gap: 24 }}>
+        <Text styleAs="label">In use, following the active channel</Text>
+        <LinkGroupMenuButton
+          onChange={() => undefined}
+          value={ACTIVE_LINK_GROUP}
+        />
+        <LinkGroupSelector
+          onChange={() => undefined}
+          value={ACTIVE_LINK_GROUP}
+        />
+        <ChannelPicker density="compact" />
+      </div>
+    </WorkspaceChannelProvider>
+    {[undefined, 16].map((size) => (
+      <div
+        key={size ?? "default"}
+        style={{
+          display: "grid",
+          gap: 16,
+          gridTemplateColumns: "80px repeat(3, 80px)",
+          alignItems: "center",
+        }}
+      >
+        <Text styleAs="label">{size ? `${size}px` : "default"}</Text>
+        <Text styleAs="label">plain</Text>
+        <Text styleAs="label">active</Text>
+        <Text styleAs="label">empty</Text>
+        {DEFAULT_LINK_GROUPS.map((group) => (
+          <Fragment key={group.id}>
+            <Text>{group.label}</Text>
+            <ChannelDot color={group.color} size={size} />
+            <ChannelDot active color={group.color} size={size} />
+            <ChannelDot color={group.color} empty size={size} />
+          </Fragment>
+        ))}
+      </div>
+    ))}
+  </div>
+);
