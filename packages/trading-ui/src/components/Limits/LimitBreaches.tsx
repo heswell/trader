@@ -40,6 +40,12 @@ import {
   formatUtilisation,
   limitLabel,
 } from "./limitFormat";
+import {
+  killSwitchDenied,
+  type LimitRoles,
+  NEEDS_SUPERVISOR,
+  roleProps,
+} from "./limitRoles";
 
 import { useLimitsCss } from "./useLimitsCss";
 
@@ -152,6 +158,10 @@ interface Breach {
 }
 
 export interface LimitBreachesProps extends HTMLAttributes<HTMLDivElement> {
+  /** Whether the user is a supervisor. False disables what only they can do. Default true. */
+  canSupervise?: boolean;
+  /** Whether the user can trade, and so stop their accounts. Default true. */
+  canTrade?: boolean;
   defaultStatus?: BreachStatusFilter;
   defaultSeverity?: BreachSeverityFilter;
   /** The breach shown in the detail pane at first (e.g. from a notification). */
@@ -169,6 +179,8 @@ export interface LimitBreachesProps extends HTMLAttributes<HTMLDivElement> {
 export const LimitBreaches = forwardRef<HTMLDivElement, LimitBreachesProps>(
   function LimitBreaches(
     {
+      canSupervise = true,
+      canTrade = true,
       className,
       defaultBreachId,
       defaultSeverity = "all",
@@ -258,7 +270,10 @@ export const LimitBreaches = forwardRef<HTMLDivElement, LimitBreachesProps>(
             <ToggleButton value="warning">Warning</ToggleButton>
           </ToggleButtonGroup>
         </div>
-        <PendingRequests connectionState={connectionState} />
+        <PendingRequests
+          canSupervise={canSupervise}
+          connectionState={connectionState}
+        />
         <div className={`${classBase}-split`}>
           <div
             {...staleProps}
@@ -275,6 +290,8 @@ export const LimitBreaches = forwardRef<HTMLDivElement, LimitBreachesProps>(
           </div>
           <BreachDetail
             breach={selected}
+            canSupervise={canSupervise}
+            canTrade={canTrade}
             connectionState={connectionState}
             dataSource={dataSource}
             supervisor={supervisor}
@@ -302,10 +319,12 @@ const EVENT_COLUMNS = [
 
 const BreachDetail = ({
   breach,
+  canSupervise,
+  canTrade,
   connectionState,
   dataSource,
   supervisor,
-}: {
+}: LimitRoles & {
   breach: Breach | undefined;
   connectionState: ReturnType<typeof useStaleData>["connectionState"];
   dataSource: ReturnType<typeof useTradingDataSource>;
@@ -477,7 +496,10 @@ const BreachDetail = ({
           Escalate
         </Button>
         <Button
-          disabled={closed || chain.length === 0}
+          {...roleProps(
+            killSwitchDenied(chain[0]?.entityType, { canSupervise, canTrade }),
+            closed || chain.length === 0,
+          )}
           onClick={() => setDialog("kill")}
           sentiment="negative"
         >
@@ -496,6 +518,7 @@ const BreachDetail = ({
       {dialog === "kill" ? (
         <KillSwitchDialog
           breachId={breach.breachId}
+          canSupervise={canSupervise}
           connectionState={connectionState}
           dataSource={dataSource}
           defaultReason={`${limitLabel(breach.metric, breach.ric)} breach (${formatLimitAmount(breach.used)} of ${formatLimitAmount(breach.soft)})`}
@@ -509,8 +532,10 @@ const BreachDetail = ({
 
 /** Pending increase requests the user can see, with Approve / Reject. */
 const PendingRequests = ({
+  canSupervise,
   connectionState,
 }: {
+  canSupervise: boolean;
   connectionState: ReturnType<typeof useStaleData>["connectionState"];
 }) => {
   const requests = useTradingRows("limitRequests", {
@@ -532,6 +557,7 @@ const PendingRequests = ({
   });
   const [error, setError] = useState("");
   if (requests.rows.length === 0) return null;
+  const supervisorOnly = roleProps(canSupervise ? undefined : NEEDS_SUPERVISOR);
   const act = (
     rpcName: "approveLimitRequest" | "rejectLimitRequest",
     requestId: string,
@@ -565,12 +591,14 @@ const PendingRequests = ({
           </span>
           <span className={`${classBase}-spacer`} />
           <Button
+            {...supervisorOnly}
             onClick={() => act("rejectLimitRequest", String(r.requestId))}
             sentiment="neutral"
           >
             Reject
           </Button>
           <Button
+            {...supervisorOnly}
             onClick={() => act("approveLimitRequest", String(r.requestId))}
             sentiment="accented"
           >

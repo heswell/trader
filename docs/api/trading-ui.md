@@ -4450,7 +4450,7 @@ Props: `IncreaseRequestDialogProps`
 
 #### KillSwitchDialog
 
-*component* · [components/Limits/KillSwitchDialog.tsx](../../packages/trading-ui/src/components/Limits/KillSwitchDialog.tsx#L48)
+*component* · [components/Limits/KillSwitchDialog.tsx](../../packages/trading-ui/src/components/Limits/KillSwitchDialog.tsx#L51)
 
 Stop trading (the KillSwitch board): pick the account, its desk or the
 Firm, whether to cancel working orders, and a reason. Positions stay
@@ -4462,6 +4462,7 @@ Props: `KillSwitchDialogProps`
 | --- | --- | --- | --- |
 | `dataSource` | `DataSource` |  | Any OMS data source, subscribed, to send the RPC through. |
 | `connectionState?` | `TradingConnectionState` |  |  |
+| `canSupervise?` | `boolean` | `true` | Whether the user can stop a desk or the Firm too. Default true. |
 | `breachId?` | `string` |  | A breach this kill switch answers, recorded on its timeline. |
 | `defaultReason?` | `string` | `""` |  |
 | `onClose` | `() => void` |  |  |
@@ -4471,7 +4472,7 @@ Props: `KillSwitchDialogProps`
 
 #### LimitBreaches
 
-*component* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L169)
+*component* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L179)
 
 The breaches blotter (the Breaches board): today's breaches by status
 and severity, and for the selected one its timeline with Comment,
@@ -4482,6 +4483,8 @@ Props: `LimitBreachesProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `canSupervise?` | `boolean` | `true` | Whether the user is a supervisor. False disables what only they can do. Default true. |
+| `canTrade?` | `boolean` | `true` | Whether the user can trade, and so stop their accounts. Default true. |
 | `defaultStatus?` | `BreachStatusFilter` | `"open"` |  |
 | `defaultSeverity?` | `BreachSeverityFilter` | `"all"` |  |
 | `defaultBreachId?` | `string` |  | The breach shown in the detail pane at first (e.g. from a notification). |
@@ -4491,7 +4494,7 @@ Also accepts the standard HTML attributes and `ref`.
 
 #### LimitMonitor
 
-*component* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L172)
+*component* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L177)
 
 The limit monitor (the Main board): every limit's live usage as a tree by
 desk and entity, with utilisation bars, Show and family toggles, state
@@ -4502,6 +4505,8 @@ Props: `LimitMonitorProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `canSupervise?` | `boolean` | `true` | Whether the user is a supervisor. False disables what only they can do. Default true. |
+| `canTrade?` | `boolean` | `true` | Whether the user can trade, and so stop their accounts. Default true. |
 | `defaultShow?` | `LimitShow` | `"all"` |  |
 | `defaultFamily?` | `LimitFamily` | `"all"` |  |
 | `showContributors?` | `boolean` | `true` | Show the contributors pane for the selected limit. Default true. |
@@ -4510,7 +4515,7 @@ Also accepts the standard HTML attributes and `ref`.
 
 #### LimitSetup
 
-*component* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L1055)
+*component* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L1062)
 
 Limit setup: the limits, as a list (the Setup and SetupSession boards) or
 a tree of entities (SetupTree and SetupTreeSession), or the templates
@@ -4526,6 +4531,7 @@ Props: `LimitSetupProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `canSupervise?` | `boolean` |  | Whether the user is a supervisor. False disables changing limits and templates. Default true. |
 | `defaultLayout?` | `LimitSetupLayout` |  | Start with the limits as a list (default) or a tree of entities. |
 | `defaultShow?` | `LimitSetupShow` |  |  |
 | `defaultView?` | `LimitSetupView` | `"limits"` | Start on the limits (default) or the templates. |
@@ -4545,7 +4551,7 @@ A LimitState as a badge: OK plain, Warning outlined, Soft and Hard solid.
 
 #### LimitTemplates
 
-*component* · [components/Limits/LimitTemplates.tsx](../../packages/trading-ui/src/components/Limits/LimitTemplates.tsx#L583)
+*component* · [components/Limits/LimitTemplates.tsx](../../packages/trading-ui/src/components/Limits/LimitTemplates.tsx#L593)
 
 Limit templates (the Templates board): the list of templates, the
 selected one's limits, and the accounts it was applied to. A template is
@@ -4556,6 +4562,7 @@ Props: `LimitTemplatesProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
+| `canSupervise?` | `boolean` | `true` | Whether the user is a supervisor. False disables changing and applying templates. Default true. |
 | `defaultTemplateId?` | `string` |  |  |
 | `onApply?` | `(target: ApplyTemplateTarget) => void` |  | Apply a template; without it there are no Apply buttons. |
 | `onViewChange?` | `(view: LimitSetupView) => void` |  | Shows the Limits \| Templates toggle. |
@@ -4820,7 +4827,7 @@ registerLimitSetupRenderers(): void
 
 #### removeSelectedLimits
 
-*function* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L271)
+*function* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L272)
 
 Marks the selected rows for removal. EditableTable can't stop locked rows
 being selected, so their removal is undone; returns their keys. (The OMS
@@ -4842,7 +4849,7 @@ scopeLabel(scope: unknown, ric?: unknown): string
 
 #### sessionChangeRows
 
-*function* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L294)
+*function* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L295)
 
 The session's changes, as listed in the Save for approval dialog. `rows`
 has the limits and the rows added in the session, by key.
@@ -4898,7 +4905,7 @@ const LIMIT_FAMILIES: Readonly<{ readonly order: readonly ["ORDER_QTY", "ORDER_N
 
 #### LIMIT_SETUP_COLUMNS
 
-*const* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L159)
+*const* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L160)
 
 The setup grid's columns (the Setup board). In an edit session Warn %,
 Limit, Hard %, Period and Owner are edited in the cell; the rest are
@@ -4928,7 +4935,7 @@ const LIMIT_STATE_LABEL: Readonly<Record<string, string>>
 
 #### LIMIT_TEMPLATE_COLUMNS
 
-*const* · [components/Limits/LimitTemplates.tsx](../../packages/trading-ui/src/components/Limits/LimitTemplates.tsx#L156)
+*const* · [components/Limits/LimitTemplates.tsx](../../packages/trading-ui/src/components/Limits/LimitTemplates.tsx#L157)
 
 The columns of a template's grid (the Templates board).
 
@@ -4948,7 +4955,7 @@ const LIMIT_TEMPLATE_CSV_COLUMNS: readonly ["template", "metric", "period", "war
 
 #### limitBreachesTableConfig
 
-*const* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L99)
+*const* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L105)
 
 ```ts
 const limitBreachesTableConfig: TableConfig
@@ -4956,7 +4963,7 @@ const limitBreachesTableConfig: TableConfig
 
 #### limitMonitorTableConfig
 
-*const* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L96)
+*const* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L97)
 
 ```ts
 const limitMonitorTableConfig: TableConfig
@@ -5006,7 +5013,7 @@ Props of [`ApplyLimitTemplateDialog`](#applylimittemplatedialog).
 
 #### ApplyTemplateTarget
 
-*interface* · [components/Limits/LimitTemplates.tsx](../../packages/trading-ui/src/components/Limits/LimitTemplates.tsx#L214)
+*interface* · [components/Limits/LimitTemplates.tsx](../../packages/trading-ui/src/components/Limits/LimitTemplates.tsx#L215)
 
 Asks LimitSetup to apply a template in a limits edit session.
 
@@ -5046,13 +5053,13 @@ The limit an increase is asked for (a limitUtilisation or limitBreaches row).
 
 #### KillSwitchDialogProps
 
-*interface* · [components/Limits/KillSwitchDialog.tsx](../../packages/trading-ui/src/components/Limits/KillSwitchDialog.tsx#L25)
+*interface* · [components/Limits/KillSwitchDialog.tsx](../../packages/trading-ui/src/components/Limits/KillSwitchDialog.tsx#L26)
 
 Props of [`KillSwitchDialog`](#killswitchdialog).
 
 #### KillSwitchScope
 
-*interface* · [components/Limits/KillSwitchDialog.tsx](../../packages/trading-ui/src/components/Limits/KillSwitchDialog.tsx#L18)
+*interface* · [components/Limits/KillSwitchDialog.tsx](../../packages/trading-ui/src/components/Limits/KillSwitchDialog.tsx#L19)
 
 The entity a kill switch can be turned on for, and those above it.
 
@@ -5063,7 +5070,7 @@ The entity a kill switch can be turned on for, and those above it.
 
 #### LimitBreachesProps
 
-*interface* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L154)
+*interface* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L160)
 
 Props of [`LimitBreaches`](#limitbreaches).
 
@@ -5096,13 +5103,13 @@ One changed field of one limit, as listed before saving or approving.
 
 #### LimitMonitorProps
 
-*interface* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L144)
+*interface* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L145)
 
 Props of [`LimitMonitor`](#limitmonitor).
 
 #### LimitSetupProps
 
-*interface* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L350)
+*interface* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L351)
 
 Props of [`LimitSetup`](#limitsetup).
 
@@ -5118,7 +5125,7 @@ Props of [`LimitSetup`](#limitsetup).
 
 #### LimitTemplatesProps
 
-*interface* · [components/Limits/LimitTemplates.tsx](../../packages/trading-ui/src/components/Limits/LimitTemplates.tsx#L568)
+*interface* · [components/Limits/LimitTemplates.tsx](../../packages/trading-ui/src/components/Limits/LimitTemplates.tsx#L576)
 
 Props of [`LimitTemplates`](#limittemplates).
 
@@ -5191,7 +5198,7 @@ type ApplyTemplateMode = "missing" | "match"
 
 #### BreachSeverityFilter
 
-*type* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L51)
+*type* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L57)
 
 ```ts
 type BreachSeverityFilter = "all" | "hard" | "soft" | "warning"
@@ -5199,7 +5206,7 @@ type BreachSeverityFilter = "all" | "hard" | "soft" | "warning"
 
 #### BreachStatusFilter
 
-*type* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L50)
+*type* · [components/Limits/LimitBreaches.tsx](../../packages/trading-ui/src/components/Limits/LimitBreaches.tsx#L56)
 
 ```ts
 type BreachStatusFilter = "open" | "acknowledged" | "closed" | "all"
@@ -5223,7 +5230,7 @@ type LimitSetupLayout = "tree" | "list"
 
 #### LimitSetupShow
 
-*type* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L100)
+*type* · [components/Limits/LimitSetup.tsx](../../packages/trading-ui/src/components/Limits/LimitSetup.tsx#L101)
 
 ```ts
 type LimitSetupShow = "all" | "pending" | "temporary"
@@ -5239,7 +5246,7 @@ type LimitSetupView = "limits" | "templates"
 
 #### LimitShow
 
-*type* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L61)
+*type* · [components/Limits/LimitMonitor.tsx](../../packages/trading-ui/src/components/Limits/LimitMonitor.tsx#L62)
 
 Rows the Show toggle keeps.
 

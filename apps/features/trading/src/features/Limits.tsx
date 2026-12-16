@@ -7,7 +7,12 @@ import {
 } from "@heswell/trading-ui";
 import { ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
 import { type SyntheticEvent, useState } from "react";
-import { FeatureFrame, fillStyle, withFeatureRoot } from "./shared";
+import {
+  FeatureFrame,
+  fillStyle,
+  useEntitlements,
+  withFeatureRoot,
+} from "./shared";
 
 type LimitsView = "monitor" | "breaches" | "setup";
 
@@ -32,11 +37,14 @@ const useBreachCount = () => {
  * (acknowledge, escalate, temporary increases). Traders see their own
  * accounts' limits and those of their desk and the Firm; a supervisor sees
  * every desk's and approves increases. Limit setup edits limits in an edit
- * session saved as a change set for another supervisor to approve.
+ * session saved as a change set for another supervisor to approve. Actions
+ * the user's roles don't allow are disabled and say why; the OMS enforces
+ * the same rules.
  */
 const Limits = () => {
   const [view, setView] = useState<LimitsView>("monitor");
   const breaches = useBreachCount();
+  const { canTrade, isSupervisor } = useEntitlements();
   return (
     <FeatureFrame
       toolbar={
@@ -56,11 +64,25 @@ const Limits = () => {
       }
     >
       {view === "monitor" ? (
-        <LimitMonitor id="limits-monitor" style={fillStyle} />
+        <LimitMonitor
+          canSupervise={isSupervisor}
+          canTrade={canTrade}
+          id="limits-monitor"
+          style={fillStyle}
+        />
       ) : view === "breaches" ? (
-        <LimitBreaches id="limits-breaches" style={fillStyle} />
+        <LimitBreaches
+          canSupervise={isSupervisor}
+          canTrade={canTrade}
+          id="limits-breaches"
+          style={fillStyle}
+        />
       ) : (
-        <LimitSetup id="limits-setup" style={fillStyle} />
+        <LimitSetup
+          canSupervise={isSupervisor}
+          id="limits-setup"
+          style={fillStyle}
+        />
       )}
     </FeatureFrame>
   );

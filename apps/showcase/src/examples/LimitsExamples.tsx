@@ -310,6 +310,87 @@ const SetupExample = ({ layout }: { layout: "list" | "tree" }) => {
   );
 };
 
+const ROLE_USERS = [
+  { name: "dave", label: "Viewer (dave)", roles: ["trading-view"] },
+  {
+    name: "alice",
+    label: "Trader (alice)",
+    roles: ["trading-view", "trading-execute"],
+  },
+  {
+    name: "sam",
+    label: "Supervisor (sam)",
+    roles: ["trading-view", "trading-supervisor"],
+  },
+] as const;
+
+/** The limits views as each role sees them, as Oversight › Limits does. */
+export const LimitRolesExample = () => {
+  useDemoLimits();
+  useDemoTemplates();
+  const [user, setUser] = useState<(typeof ROLE_USERS)[number]>();
+  const [view, setView] = useState("monitor");
+  const signInAs = (name: string) => {
+    const next = ROLE_USERS.find((u) => u.name === name) ?? ROLE_USERS[0];
+    setCurrentUser({ name: next.name, authorizations: [...next.roles] });
+    setUser(next);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, and back to the showcase user on closing
+  useEffect(() => {
+    signInAs(ROLE_USERS[0].name);
+    return () => setCurrentUser({ name: SHOWCASE_USER, authorizations: [] });
+  }, []);
+  if (!user) return null;
+  const roles: readonly string[] = user.roles;
+  const canSupervise = roles.includes("trading-supervisor");
+  const canTrade = roles.includes("trading-execute");
+  // the local engine takes the user at subscribe: remount on a switch
+  const key = `${user.name}-${view}`;
+  const props = { canSupervise, style: { flex: 1, minHeight: 0 } };
+  return (
+    <div style={{ ...fill, display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ display: "flex", gap: 8 }}>
+        <ToggleButtonGroup
+          aria-label="Signed in as"
+          onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
+            signInAs(e.currentTarget.value)
+          }
+          value={user.name}
+        >
+          {ROLE_USERS.map(({ label, name }) => (
+            <ToggleButton key={name} value={name}>
+              {label}
+            </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+        <ToggleButtonGroup
+          aria-label="Limits view"
+          onChange={(e: SyntheticEvent<HTMLButtonElement>) =>
+            setView(e.currentTarget.value)
+          }
+          value={view}
+        >
+          <ToggleButton value="monitor">Limit monitor</ToggleButton>
+          <ToggleButton value="breaches">Breaches</ToggleButton>
+          <ToggleButton value="setup">Limit setup</ToggleButton>
+        </ToggleButtonGroup>
+      </div>
+      {view === "monitor" ? (
+        <LimitMonitor {...props} canTrade={canTrade} key={key} />
+      ) : view === "breaches" ? (
+        <LimitBreaches
+          {...props}
+          canTrade={canTrade}
+          defaultStatus="all"
+          key={key}
+        />
+      ) : (
+        <LimitSetup {...props} key={key} user={user.name} />
+      )}
+    </div>
+  );
+};
+
 const DEMO_CHANGES = [
   {
     limitKey: "ACC-US-01:ORDER_QTY",

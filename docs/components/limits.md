@@ -10,7 +10,7 @@ Reference: [LimitMonitor](../api/trading-ui.md#limitmonitor), [LimitBreaches](..
 [ApplyLimitTemplateDialog](../api/trading-ui.md#applylimittemplatedialog).
 
 Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`, `#limit-setup`,
-`#limit-setup-tree`, `#limit-templates`,
+`#limit-setup-tree`, `#limit-roles`, `#limit-templates`,
 `#limit-templates-view`. Feature: Oversight › Limits
 ([portal integration](../portal-integration.md#features)). Design: the trading limits boards
 ([docs/design](../design/README.md)). Server side: [OMS limits](../../packages/oms/README.md#limits).
@@ -24,9 +24,20 @@ Showcase: `#limit-monitor`, `#limit-breaches`, `#limit-ticket`, `#limit-setup`,
 | `LimitSetup` | `limitSetup` and, for the tree, `limitTree` (an edit session on each), `limitEntities`, `killSwitches`, `limitChangeSets` (pending), `limitChanges` (the set under review), `limitTemplates` and `limitTemplateLimits` (to apply) | `setLimitChangeReason`, `approveLimitChanges`, `rejectLimitChanges`, `withdrawLimitChanges` | editing and approving need `trading-supervisor`; the approver must not be the maker |
 | `LimitTemplates` | `limitTemplates`, `limitTemplateLimits` (an edit session, or an import session), `limitTemplateUses` (the selected template) | `createLimitTemplate` | view; changing a template needs `trading-supervisor`, but no approval |
 
-The OMS enforces every rule; the components only disable actions while disconnected. An approver must be someone
-other than the requester, so in local mode (where the user is `admin`) a request can be sent but not approved by
-the same user.
+The OMS enforces every rule. The components disable the actions below when told the user's roles, and some while
+disconnected. A disabled action stays focusable, and its tooltip says which role it needs. Both props default to true
+(nothing disabled); Oversight › Limits sets them from `useEntitlements()`.
+
+| Prop | When false, disables |
+| --- | --- |
+| `canSupervise` on `LimitMonitor` and `LimitBreaches` | Turn trading back on; Approve and Reject on increase requests; the kill switch for a desk or the Firm (also in `KillSwitchDialog`) |
+| `canTrade` on `LimitMonitor` and `LimitBreaches` | With `canSupervise` also false, the kill switch for an account |
+| `canSupervise` on `LimitSetup` | Edit limits and Review changes, and the `LimitTemplates` actions below |
+| `canSupervise` on `LimitTemplates` | New template, Duplicate, Import CSV…, Edit template and Apply. Export CSV still works |
+
+Request increase…, Acknowledge, Escalate and comments are open to everyone who can see the limit or breach. An
+approver must be someone other than the requester, so in local mode (where the user is `admin`) a request can be sent
+but not approved by the same user.
 
 | Component | Props |
 | --- | --- |

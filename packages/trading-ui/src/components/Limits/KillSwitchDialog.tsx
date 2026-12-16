@@ -9,6 +9,7 @@ import {
 } from "@salt-ds/core";
 import type { DataSource } from "@vuu-ui/vuu-data-types";
 import { Prompt } from "@vuu-ui/vuu-ui-controls";
+import { killSwitchDenied } from "./limitRoles";
 import { useLimitsCss } from "./useLimitsCss";
 import { type SyntheticEvent, useState } from "react";
 import { sendTradingRpc, TradingRpcError } from "../../data/tradingRpc";
@@ -26,6 +27,8 @@ export interface KillSwitchDialogProps extends KillSwitchScope {
   /** Any OMS data source, subscribed, to send the RPC through. */
   dataSource: DataSource;
   connectionState?: TradingConnectionState;
+  /** Whether the user can stop a desk or the Firm too. Default true. */
+  canSupervise?: boolean;
   /** A breach this kill switch answers, recorded on its timeline. */
   breachId?: string;
   defaultReason?: string;
@@ -47,6 +50,7 @@ const TYPE_LABEL: Record<string, string> = {
  */
 export const KillSwitchDialog = ({
   breachId,
+  canSupervise = true,
   connectionState,
   dataSource,
   defaultReason = "",
@@ -63,9 +67,12 @@ export const KillSwitchDialog = ({
   const [sending, setSending] = useState(false);
   const entity = entities.find((e) => e.entityId === entityId);
   const working = workingOrders?.(entityId);
+  const denied = (entityType?: string) =>
+    killSwitchDenied(entityType, { canSupervise });
+  const deniedScope = entities.map((e) => denied(e.entityType)).find(Boolean);
 
   const confirm = (): false => {
-    if (!reason.trim() || sending) return false;
+    if (!reason.trim() || sending || denied(entity?.entityType)) return false;
     setSending(true);
     sendTradingRpc(
       dataSource,
@@ -97,7 +104,8 @@ export const KillSwitchDialog = ({
     <Prompt
       className="tradingLimitsDialog"
       confirmButtonProps={{
-        disabled: !reason.trim() || sending,
+        disabled:
+          !reason.trim() || sending || Boolean(denied(entity?.entityType)),
         label: "Stop trading",
       }}
       onClose={onClose}
@@ -116,12 +124,19 @@ export const KillSwitchDialog = ({
           value={entityId}
         >
           {entities.map((e) => (
-            <ToggleButton key={e.entityId} value={e.entityId}>
+            <ToggleButton
+              disabled={Boolean(denied(e.entityType))}
+              key={e.entityId}
+              value={e.entityId}
+            >
               {TYPE_LABEL[e.entityType] ?? e.entityType}
             </ToggleButton>
           ))}
         </ToggleButtonGroup>
-        <FormFieldHelperText>{entity?.label}</FormFieldHelperText>
+        <FormFieldHelperText>
+          {entity?.label}
+          {deniedScope ? ` · ${deniedScope}` : ""}
+        </FormFieldHelperText>
       </FormField>
       <p className="tradingLimits-muted">
         The OMS rejects new orders and amends below {entityId} with KILL_SWITCH,

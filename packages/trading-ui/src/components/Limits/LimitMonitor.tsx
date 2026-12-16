@@ -49,6 +49,7 @@ import {
   type LimitFamily,
   limitLabel,
 } from "./limitFormat";
+import { killSwitchDenied, NEEDS_SUPERVISOR, roleProps } from "./limitRoles";
 
 import { useLimitsCss } from "./useLimitsCss";
 
@@ -142,6 +143,10 @@ const AGGREGATIONS = [
 ];
 
 export interface LimitMonitorProps extends HTMLAttributes<HTMLDivElement> {
+  /** Whether the user is a supervisor. False disables what only they can do. Default true. */
+  canSupervise?: boolean;
+  /** Whether the user can trade, and so stop their accounts. Default true. */
+  canTrade?: boolean;
   defaultShow?: LimitShow;
   defaultFamily?: LimitFamily;
   /** Show the contributors pane for the selected limit. Default true. */
@@ -172,6 +177,8 @@ const STATE_ORDER = [
 export const LimitMonitor = forwardRef<HTMLDivElement, LimitMonitorProps>(
   function LimitMonitor(
     {
+      canSupervise = true,
+      canTrade = true,
       className,
       defaultFamily = "all",
       defaultShow = "all",
@@ -343,7 +350,13 @@ export const LimitMonitor = forwardRef<HTMLDivElement, LimitMonitorProps>(
             Request increase…
           </Button>
           <Button
-            disabled={!selected || connectionState !== "connected"}
+            {...roleProps(
+              killSwitchDenied(selected?.entityType, {
+                canSupervise,
+                canTrade,
+              }),
+              !selected || connectionState !== "connected",
+            )}
             onClick={() => setDialog("kill")}
             sentiment="negative"
           >
@@ -362,6 +375,7 @@ export const LimitMonitor = forwardRef<HTMLDivElement, LimitMonitorProps>(
             </span>
             <span className={`${classBase}-spacer`} />
             <Button
+              {...roleProps(canSupervise ? undefined : NEEDS_SUPERVISOR)}
               appearance="bordered"
               onClick={() => release(String(k.entityId))}
               sentiment="neutral"
@@ -403,6 +417,7 @@ export const LimitMonitor = forwardRef<HTMLDivElement, LimitMonitorProps>(
         </div>
         {dialog === "kill" && selected ? (
           <KillSwitchDialog
+            canSupervise={canSupervise}
             connectionState={connectionState}
             dataSource={dataSource}
             entities={chain(selected.entityId)}
