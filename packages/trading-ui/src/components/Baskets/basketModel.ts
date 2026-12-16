@@ -1,10 +1,14 @@
 import {
   BasketCheckState,
+  BasketLineStatus,
   BasketStatus,
   isFinishedBasket,
+  OrdStatus,
+  RejectReason,
   Side,
 } from "@heswell/trading-schemas";
 import { formatQuantity } from "../../utils/formatting";
+import { WORKING_STATUSES } from "../../utils/orderStatus";
 import { parseQuantity } from "../OrderTicket/orderTicketModel";
 
 /** The baskets columns the page and panel read. */
@@ -28,8 +32,10 @@ export const BASKET_COLUMNS = [
   "cashUsd",
   "checkState",
   "checkText",
+  "sentBy",
   "sentAt",
   "sentValueUsd",
+  "filledValueUsd",
   "filledPct",
   "targetPct",
   "slippageBps",
@@ -61,7 +67,12 @@ export const BASKET_LINE_COLUMNS = [
   "maxQty",
   "capQty",
   "lineStatus",
+  "orderId",
+  "attempt",
   "filledQty",
+  "avgPx",
+  "arrivalPrice",
+  "targetQty",
   "slippageBps",
   "text",
 ];
@@ -86,8 +97,10 @@ export interface Basket {
   cashUsd: number;
   checkState: BasketCheckState;
   checkText: string;
+  sentBy: string;
   sentAt: number;
   sentValueUsd: number;
+  filledValueUsd: number;
   filledPct: number;
   targetPct: number;
   slippageBps: number;
@@ -118,7 +131,12 @@ export interface BasketLine {
   maxQty: number;
   capQty: number;
   lineStatus: string;
+  orderId: string;
+  attempt: number;
   filledQty: number;
+  avgPx: number;
+  arrivalPrice: number;
+  targetQty: number;
   slippageBps: number;
   text: string;
 }
@@ -147,8 +165,10 @@ export const toBasket = (row: Record<string, unknown>): Basket => ({
   cashUsd: num(row.cashUsd),
   checkState: str(row.checkState) as BasketCheckState,
   checkText: str(row.checkText),
+  sentBy: str(row.sentBy),
   sentAt: num(row.sentAt),
   sentValueUsd: num(row.sentValueUsd),
+  filledValueUsd: num(row.filledValueUsd),
   filledPct: num(row.filledPct),
   targetPct: num(row.targetPct),
   slippageBps: num(row.slippageBps),
@@ -180,7 +200,12 @@ export const toBasketLine = (row: Record<string, unknown>): BasketLine => ({
   maxQty: num(row.maxQty),
   capQty: num(row.capQty),
   lineStatus: str(row.lineStatus),
+  orderId: str(row.orderId),
+  attempt: num(row.attempt),
   filledQty: num(row.filledQty),
+  avgPx: num(row.avgPx),
+  arrivalPrice: num(row.arrivalPrice),
+  targetQty: num(row.targetQty),
   slippageBps: num(row.slippageBps),
   text: str(row.text),
 });
@@ -365,3 +390,118 @@ export const sendDuration = (orders: number) => {
   const seconds = Math.max(1, Math.ceil(orders / BASKET_SEND_RATE));
   return seconds === 1 ? "about a second" : `about ${seconds} seconds`;
 };
+
+/* ---------- a sent basket (the Live board) ---------- */
+
+/** The working view's filter: every line sent, or those in one state. */
+export type BasketLineFilter = "all" | "working" | "filled" | "rejected";
+
+const LIVE_STATUSES = new Set<string>([
+  BasketLineStatus.Pending,
+  ...WORKING_STATUSES,
+]);
+
+/** Which filter a sent line falls in, besides "all". */
+export const lineState = (
+  line: Pick<BasketLine, "lineStatus" | "leftOut">,
+): Exclude<BasketLineFilter, "all"> | undefined =>
+  line.lineStatus === OrdStatus.Rejected && !line.leftOut
+    ? "rejected"
+    : line.lineStatus === OrdStatus.Filled
+      ? "filled"
+      : LIVE_STATUSES.has(line.lineStatus)
+        ? "working"
+        : undefined;
+
+/**
+ * The lines of a sent basket, as the working view lists them: rejected
+ * lines first (they need the trader), then by weight, largest first. Lines
+ * left out before sending are not part of it.
+ */
+export const sentLines = (lines: readonly BasketLine[]) =>
+  lines
+    .filter(
+      (l) =>
+        l.attempt > 0 || (!l.leftOut && l.lineStatus !== "" && l.quantity > 0),
+    )
+    .sort(
+      (a, b) =>
+        Number(lineState(b) === "rejected") -
+          Number(lineState(a) === "rejected") ||
+        Number(a.leftOut) - Number(b.leftOut) ||
+        b.weightPct - a.weightPct ||
+        a.ric.localeCompare(b.ric),
+    );
+
+/** How many sent lines each filter shows. */
+export const lineCounts = (lines: readonly BasketLine[]) => {
+  const counts = { all: lines.length, working: 0, filled: 0, rejected: 0 };
+  for (const line of lines) {
+    const state = lineState(line);
+    if (state) counts[state] += 1;
+  }
+  return counts;
+};
+
+const REJECT_WORDS: Record<string, string> = {
+  [RejectReason.InstrumentHalted]: "halted",
+  [RejectReason.MarketClosed]: "market closed",
+  [RejectReason.KillSwitch]: "kill switch",
+  [RejectReason.ExceedsMaxQuantity]: "over a limit",
+  [RejectReason.ExceedsMaxNotional]: "over a limit",
+  [RejectReason.ExceedsMaxGrossNotional]: "over a limit",
+  [RejectReason.ExceedsOrderRate]: "order rate",
+  [RejectReason.AccountDisabled]: "account disabled",
+  [RejectReason.RestrictedInstrument]: "restricted",
+};
+
+/**
+ * A sent line's status in words: "Rejected: halted", "Waiting to send",
+ * "Not sent", "Left out", or undefined for an order status (the badge).
+ * A line's text is "REASON: detail".
+ */
+export const lineStatusLabel = (
+  line: Pick<BasketLine, "lineStatus" | "leftOut" | "text">,
+) => {
+  if (line.leftOut) return "Left out";
+  if (line.lineStatus === BasketLineStatus.Pending) return "Waiting to send";
+  if (line.lineStatus === BasketLineStatus.NotSent) return "Not sent";
+  if (line.lineStatus === OrdStatus.Rejected) {
+    const reason = line.text.split(":")[0]?.trim() ?? "";
+    const word = REJECT_WORDS[reason];
+    return word ? `Rejected: ${word}` : "Rejected";
+  }
+  return undefined;
+};
+
+/** Basis points with a sign, one decimal: +1.9, −3.7, 0.0. */
+export const formatBps = (bps: number) =>
+  `${bps > 0 ? "+" : bps < 0 ? "−" : ""}${Math.abs(bps).toFixed(1)}`;
+
+/**
+ * What slippage cost so far, USD: the filled value times the basket's
+ * value-weighted slippage. Positive is a cost.
+ */
+export const slippageCostUsd = (
+  basket: Pick<Basket, "filledValueUsd" | "slippageBps">,
+) => (basket.filledValueUsd * basket.slippageBps) / 10_000;
+
+/** "ACC-EU-01 · VWAP until 16:30 · sent 11:02 by carol". */
+export const sentSummary = (
+  basket: Pick<
+    Basket,
+    "account" | "strategy" | "endTime" | "sentAt" | "sentBy"
+  >,
+) =>
+  [
+    basket.account,
+    `${basket.strategy} ${basket.endTime ? `until ${basket.endTime}` : "to the close"}`,
+    basket.sentAt > 0
+      ? `sent ${new Date(basket.sentAt).toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })}${basket.sentBy ? ` by ${basket.sentBy}` : ""}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");

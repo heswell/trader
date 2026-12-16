@@ -23,6 +23,31 @@
   flex-shrink: 0;
 }
 
+/* Show in Orders on a basket: the orders shown are that basket's */
+.tradingOrderBlotter-basket {
+  align-items: center;
+  background: var(--salt-container-secondary-background);
+  border-radius: var(--salt-palette-corner-weak, 4px);
+  display: inline-flex;
+  font-size: var(--salt-text-label-fontSize);
+  gap: var(--salt-spacing-50);
+  height: var(--salt-size-base);
+  padding: 0 var(--salt-spacing-50) 0 var(--salt-spacing-100);
+}
+
+.tradingOrderBlotter-basketClear {
+  background: none;
+  border: 0;
+  color: var(--salt-content-secondary-foreground);
+  cursor: pointer;
+  font: inherit;
+  padding: 0 var(--salt-spacing-50);
+}
+
+.tradingOrderBlotter-basketClear:hover {
+  color: var(--salt-content-primary-foreground);
+}
+
 .tradingOrderBlotter-spacer {
   flex: 1 1 0;
 }

@@ -221,10 +221,10 @@ renders, and `notificationTopics` are the trading server's notification topics t
 | id | Nav | Path | Module | Role | navOrder | Badge / topics | Palette | Content |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 110 | Trading › Watchlist | `/trading/watchlist` | TradingWatchlist | trading-view | 100 | marketdata | Trading, 2×1 | InstrumentGrid (sparklines, watchlists, Buy / Sell) |
-| 114 | Trading › Orders | `/trading/orders` | TradingOrders | trading-view | 110 | `orders.working`; orders | Trading, 2×1 | OrderBlotter (read-only without trading-execute) |
+| 114 | Trading › Orders | `/trading/orders` | TradingOrders | trading-view | 110 | `orders.working`; orders | Trading, 2×1 | OrderBlotter (read-only without trading-execute); `?basket=<id>&basketName=` shows one basket's orders (Baskets' Show in Orders) |
 | 115 | Trading › Executions | `/trading/executions` | TradingFills | trading-view | 120 | fills | Trading, 2×1 | FillsBlotter |
 | 112 | Trading › Price ladder | `/trading/price-ladder` | TradingLadder | trading-execute | 130 | orders | Trading, 1×2 | PriceLadder (click-to-trade) |
-| 137 | Trading › Baskets | `/trading/baskets` | TradingBaskets | trading-view | 140 | | Trading, 2×1 | Baskets: the page (list, weights, check and send); as a panel one basket with fewer columns and Open in Baskets (`?basket=`) |
+| 137 | Trading › Baskets | `/trading/baskets` | TradingBaskets | trading-view | 140 | | Trading, 2×1 | Baskets: the page (list, weights, check and send); as a panel one basket with fewer columns and Open in Baskets (`?basket=`); Show in Orders on a sent basket |
 | 124 | — (palette only) | — | TradingTicket | trading-execute | — | orders | Trading, 1×2 | OrderTicket (`showInstrumentPicker`) |
 | 111 | Market › Market depth | `/market/depth` | TradingDepth | trading-view | 200 | marketdata | Market, 1×2 | MarketDepth (own orders for the chosen account) |
 | 117 | Market › Time & sales | `/market/time-and-sales` | TradingTape | trading-view | 210 | marketdata | Market, 1×2 | TradeTape |

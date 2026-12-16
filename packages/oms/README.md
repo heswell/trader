@@ -134,7 +134,9 @@ line.
 - Each line's order has `clOrdId` `basketId.ric.attempt` and `parentOrders.basketId`. After a restart a pending line
   whose order already exists is linked to it, never sent twice.
 - A line rejected when sent (a halted name, a kill switch since the check) does not stop the others.
-  `retryBasketLines` sends rejected lines again as a new attempt, as the caller.
+  `retryBasketLines` sends rejected lines again as a new attempt, as the caller. `leaveOutBasketLines` takes
+  rejected lines out instead: they are not retried, and their value leaves `sentValueUsd`, so `filledPct` is over
+  what is still meant to trade. `rejectedCount` counts only the rejected lines still in.
 - `cancelBasket` drops the lines not yet sent and cancels the working orders.
 - Status: `DRAFT`, then `SENDING` while lines wait their turn, `WORKING`, and `DONE` (or `CANCELLED`) once every
   order has finished. Lines follow their orders (`lineStatus`, `filledQty`, `avgPx`, `arrivalPrice`, `targetQty`).
@@ -295,6 +297,7 @@ viewport it has open.
 | `checkBasket` | `basketId` | `{basketId, state, messages, lines}` | The whole-basket check of a draft (see [Check and send](#check-and-send)). `lines` lists those not OK. |
 | `sendBasket` | `basketId, confirmed?` | as `checkBasket` | Checks again, then sends. Refused while `BLOCKED`; a `WARNING` needs `confirmed`. |
 | `retryBasketLines` | `basketId, rics?` | `{basketId}` | Send rejected lines again (all, or the comma-separated `rics`). |
+| `leaveOutBasketLines` | `basketId, rics?` | `{basketId}` | Leave out rejected lines (all, or the comma-separated `rics`). |
 | `cancelBasket` | `basketId` | `{basketId}` | Drop unsent lines, cancel working orders. |
 
 Errors to handle in the UI:

@@ -11,7 +11,8 @@ vuu-server. Local data therefore matches the server:
   - OMS: `accounts`, `parentOrders`, `childOrders`, `fills`, `positions`, `pnlHistory`, `accountPnlHistory`,
     `positionPrices`
   - Chart data ([docs/charting-data.md](../../docs/charting-data.md)) uses the server defaults except
-    `barHistory: 200`; `advance(ms)` also takes P&L history samples when due.
+    `barHistory: 200`; `advance(ms)` also takes P&L history samples when due, and steps baskets every
+    `BASKET_STEP_MS` as the OMS timer does, so a basket sends at its own pace.
 - RPCs use the server handlers (`handleOmsRpc`, `handleExchangeAdminRpc`), so the same validation and
   `CODE: message` errors apply:
   - order RPCs: `createOrder`, `amendOrder`, `cancelOrder`, `cancelAll`

@@ -192,7 +192,7 @@ export const examples: ShowcaseExample[] = [
     group: "Baskets",
     title: "Baskets page",
     description:
-      "Index baskets: New basket (UK 100 by default, 10m shorthand, index or equal weights), the weights grid (type a weight, Enter commits, Esc reverts, Delete leaves a name out), Scale the rest or Keep as cash, then F9 for Check and send and F9 again to send. Use ?baskets=UK100 for a live book on every UK 100 name; the local market has no session close, so VWAP needs an until time.",
+      "Index baskets: New basket (UK 100 by default, 10m shorthand, index or equal weights), the weights grid (type a weight, Enter commits, Esc reverts, Delete leaves a name out), Scale the rest or Keep as cash, then F9 for Check and send and F9 again to send. A sent basket shows progress against the schedule and slippage, rejected lines first with Retry and Leave out, Cancel the rest, and Show in Orders (the Orders blotter below, filtered to the basket). Use ?baskets=UK100 for a live book on every UK 100 name; the local market has no session close, so VWAP needs an until time.",
     Component: BasketsPageExample,
   },
   {
@@ -200,7 +200,7 @@ export const examples: ShowcaseExample[] = [
     group: "Baskets",
     title: "Panels side by side",
     description:
-      "Baskets as workspace panels: one basket each, picked from a list, with fewer columns. Open in Baskets reports the basket it would open on the page.",
+      "Baskets as workspace panels: one basket each, picked from a list, with fewer columns: a draft's weights, or a sent basket's progress. Open in Baskets and Show in Orders report the basket they would open.",
     Component: BasketsPanelsExample,
   },
   {

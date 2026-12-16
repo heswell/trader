@@ -17,16 +17,19 @@ and is sent as one ordinary parent order per name. Drafts are private to their o
 | New basket (dialog) | `basketDefinitions`, `basketConstituents` | `createBasket` | |
 | Draft and weights grid | `basketLinePrices` | `editCell`, `addBasketLine`, `scaleBasketWeights`, `resetBasketWeights` | owner only |
 | Check and send (dialog) | – | `checkBasket`, `sendBasket`, `editCell` (Cut to, Leave out) | |
+| A sent basket | `basketLinePrices` | `retryBasketLines`, `leaveOutBasketLines`, `cancelBasket` | anyone who may trade the account |
 
-Only `Baskets` is exported: its parts (the list, the draft, the grid and the dialogs) are internal.
+Only `Baskets` is exported: its parts (the list, the draft, the grid, the dialogs and the working view) are
+internal.
 
 ## The page and the panel
 
 `Baskets` is both. As a page (the default) it has the basket list (drafts, working, done; Up / Down move) beside the
 selected basket, and New basket. With `panel` it shows one basket, picked from a dropdown and saved with the
-workspace item (`persistKey`), with fewer columns (RIC, Weight %, Quantity, Value USD, Check), and Open in Baskets
-(`onOpenPage(basketId)`). The feature passes `panel` when it runs in a workspace and opens
-`/trading/baskets?basket=<id>`.
+workspace item (`persistKey`), with fewer columns (a draft: RIC, Weight %, Quantity, Value USD, Check; a sent
+basket: RIC, Status, Filled, Slip bps), and Open in Baskets (`onOpenPage(basketId)`). The feature passes `panel` when
+it runs in a workspace and opens `/trading/baskets?basket=<id>`; its Show in Orders opens
+`/trading/orders?basket=<id>&basketName=<name>`, which the Orders feature passes to `OrderBlotter` as `basketId`.
 
 | Prop | |
 | --- | --- |
@@ -34,6 +37,7 @@ workspace item (`persistKey`), with fewer columns (RIC, Weight %, Quantity, Valu
 | `panel` | The workspace panel layout. |
 | `persistKey` | Where the panel keeps its basket (default `baskets`). |
 | `onOpenPage` | Open in Baskets, from the panel. |
+| `onShowInOrders` | Show in Orders on a sent basket, with its id and name. Without it the button is hidden. |
 
 ## Keyboard
 
@@ -50,6 +54,8 @@ Everything works without the mouse:
 | Anywhere in the basket | F9 or Ctrl / Cmd + Enter | Check and send |
 | Check and send | F9 | send (a warning counts as confirmed) |
 | | Esc | keep editing |
+| A sent basket | Left / Right | the All, Working, Filled and Rejected filter |
+| | Tab | Retry and Leave out on each rejected line, Show in Orders, Cancel the rest |
 
 ## Weights
 
@@ -67,7 +73,22 @@ stop the send. The footer gives the order count and how long sending takes at 50
 
 When the market has no session close (the local simulator), a VWAP basket needs an Until time.
 
-## Sent baskets
+## A sent basket
 
-A sent basket shows filled against the schedule, slippage, rejected lines and each line's order. This is a plain
-read-only view for now: the working view (progress, retry, cancel the rest, Show in Orders) is phase 5 of the plan.
+The working view (the Live board) shows:
+
+- the share filled against the schedule (VWAP's volume curve, else the orders' own targets), as a bar with a
+  marker where the schedule is;
+- the filled value, the value-weighted slippage to arrival and its cost in USD (positive is worse than the price
+  when the basket was sent);
+- every line's order: status, quantity, filled, arrival and average price, slippage and the order id, rejected
+  lines first, with All / Working / Filled / Rejected and their counts.
+
+A rejected line (a halted name, a kill switch since the check) does not stop the others. Retry sends it again as a
+new order, as you; Leave out takes it out of the basket, so the progress is over what is still meant to trade. With
+more than one rejected, Retry all and Leave out all act on every one.
+
+Cancel the rest asks first, with the same prompt as Cancel all in Orders: it cancels the basket's working orders and
+drops the lines not sent yet. What has filled stays filled. Show in Orders opens the Orders blotter on the basket's
+orders, every status, with a Basket chip that goes back to every order (`OrderBlotter`'s `basketId`,
+`basketLabel`, `onBasketClear`).

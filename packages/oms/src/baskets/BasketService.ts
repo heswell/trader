@@ -12,6 +12,7 @@ import {
   isFinishedBasket,
   isTerminalStatus,
   OrdStatus,
+  type LeaveOutBasketLinesRequest,
   type RetryBasketLinesRequest,
   type SendBasketRequest,
   type TradingPhase,
@@ -513,12 +514,7 @@ export class BasketService {
         `basket ${basket.basketId} was cancelled`,
       );
     }
-    const rics = request.rics
-      ? new Set(request.rics.split(",").map((r) => r.trim()))
-      : undefined;
-    const lines = basket.lines.filter(
-      (l) => l.lineStatus === OrdStatus.Rejected && (!rics || rics.has(l.ric)),
-    );
+    const lines = this.#rejected(basket, request.rics);
     if (lines.length === 0) {
       return fail(RejectReason.InvalidRequest, "no rejected lines to retry");
     }
@@ -537,6 +533,50 @@ export class BasketService {
     this.#onStateChange();
     this.step();
     return { ok: true, value: { basketId: basket.basketId } };
+  }
+
+  /**
+   * Leave out rejected lines of a sent basket (all, or those in `rics`):
+   * they are not retried, and their value leaves `sentValueUsd`, so the
+   * basket's progress is over what is still meant to trade. Anyone who may
+   * trade the account.
+   */
+  leaveOut(
+    user: TradingUser,
+    request: LeaveOutBasketLinesRequest,
+  ): OmsResult<BasketResponse> {
+    const sent = this.#sentFor(user, request.basketId);
+    if (!sent.ok) return sent;
+    const basket = sent.value;
+    const lines = this.#rejected(basket, request.rics);
+    if (lines.length === 0) {
+      return fail(
+        RejectReason.InvalidRequest,
+        "no rejected lines to leave out",
+      );
+    }
+    for (const line of lines) {
+      line.leftOut = true;
+      basket.sentValueUsd = Math.max(0, basket.sentValueUsd - line.valueUsd);
+    }
+    basket.lastUpdate = this.#clock();
+    this.#follow(basket);
+    this.#write(basket);
+    this.#onStateChange();
+    return { ok: true, value: { basketId: basket.basketId } };
+  }
+
+  /** A sent basket's rejected lines still in it (all, or those in `rics`). */
+  #rejected(basket: Basket, rics?: string) {
+    const only = rics
+      ? new Set(rics.split(",").map((r) => r.trim()))
+      : undefined;
+    return basket.lines.filter(
+      (l) =>
+        !l.leftOut &&
+        l.lineStatus === OrdStatus.Rejected &&
+        (!only || only.has(l.ric)),
+    );
   }
 
   /**
@@ -1020,7 +1060,9 @@ export class BasketService {
           !isFinishedLine(l),
       ),
       filledCount: count((l) => l.lineStatus === OrdStatus.Filled),
-      rejectedCount: count((l) => l.lineStatus === OrdStatus.Rejected),
+      rejectedCount: count(
+        (l) => !l.leftOut && l.lineStatus === OrdStatus.Rejected,
+      ),
       finishedCount: basket.lines.filter((l) => !l.leftOut && isFinishedLine(l))
         .length,
       created: basket.created,

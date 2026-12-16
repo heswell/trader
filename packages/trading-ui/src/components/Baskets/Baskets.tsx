@@ -13,7 +13,7 @@ import basketsCss from "./Baskets.css";
 import { BasketList } from "./BasketList";
 import { basketSections, isDraft } from "./basketModel";
 import { BasketDraft, basketOptionLabel } from "./BasketDraft";
-import { BasketSent } from "./BasketSent";
+import { BasketWorking } from "./BasketWorking";
 import { CheckSendDialog } from "./CheckSendDialog";
 import { NewBasketDialog } from "./NewBasketDialog";
 import {
@@ -40,6 +40,11 @@ export interface BasketsProps {
   persistKey?: string;
   /** The panel's Open in Baskets: go to the page with this basket. */
   onOpenPage?: (basketId: string) => void;
+  /**
+   * Show in Orders on a sent basket: the Orders blotter filtered to its
+   * orders (OrderBlotter's `basketId`). Without it the button is hidden.
+   */
+  onShowInOrders?: (basketId: string, name: string) => void;
 }
 
 const useBasketsCss = () => {
@@ -71,6 +76,7 @@ const BasketsContent = ({
   className,
   defaultBasketId,
   onOpenPage,
+  onShowInOrders,
   panel = false,
   persistKey = "baskets",
   style,
@@ -149,10 +155,17 @@ const BasketsContent = ({
       picker={picker}
     />
   ) : (
-    <BasketSent
+    <BasketWorking
+      actions={actions}
       basket={basket}
+      compact={panel}
       lines={lines}
       onOpenPage={openPage}
+      onShowInOrders={
+        onShowInOrders
+          ? () => onShowInOrders(basket.basketId, basket.name)
+          : undefined
+      }
       picker={picker}
     />
   );

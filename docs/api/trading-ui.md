@@ -4,7 +4,7 @@
 
 Every export of `@heswell/trading-ui`: React components, hooks, providers, data access, instrument linking, connection state, notifications and utilities. Guides: [components](../components/README.md), [catalogue](components.md), [UI guide](../ui-guide.md), [getting started](../getting-started.md).
 
-Imports: `@heswell/trading-ui`. 809 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-ui`. 817 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
@@ -15,7 +15,7 @@ Imports: `@heswell/trading-ui`. 809 exports. Types are shown as written in the s
 - **notifications**: [DEFAULT_DEDUPE_MS](#default_dedupe_ms), [DEFAULT_NOTIFICATION_KINDS](#default_notification_kinds), [DEFAULT_RATE_LIMIT](#default_rate_limit), [describeOrderEvent](#describeorderevent), [describeSuppressed](#describesuppressed), [FillEventTracker](#filleventtracker), [FillSound](#fillsound), [NotificationGate](#notificationgate), [NotificationGateOptions](#notificationgateoptions), [orderEventFromFill](#ordereventfromfill), [orderEventFromParentOrder](#ordereventfromparentorder), [orderEventKey](#ordereventkey), [orderEventKindForStatus](#ordereventkindforstatus), [OrderEventPriceFormat](#ordereventpriceformat), [OrderEventToast](#ordereventtoast), [ParentOrderEventTracker](#parentordereventtracker), [RateLimit](#ratelimit), [rpcRejectEvent](#rpcrejectevent), [ToastStatus](#toaststatus), [TRADING_ORDER_EVENT_KINDS](#trading_order_event_kinds), [TradingNotificationKinds](#tradingnotificationkinds), [TradingNotificationsContextValue](#tradingnotificationscontextvalue), [TradingNotificationSettings](#tradingnotificationsettings), [TradingNotificationsProvider](#tradingnotificationsprovider), [TradingNotificationsProviderProps](#tradingnotificationsproviderprops), [TradingNotificationToast](#tradingnotificationtoast), [TradingOrderEvent](#tradingorderevent), [TradingOrderEventKind](#tradingordereventkind), [useTradingNotifications](#usetradingnotifications)
 - **feature-root**: [ensureLinkBusBroadcast](#ensurelinkbusbroadcast), [notificationLease](#notificationlease), [TradingFeatureRoot](#tradingfeatureroot), [TradingFeatureRootProps](#tradingfeaturerootprops), [useInTradingFeatureRoot](#useintradingfeatureroot)
 - **components/AccountSelector**: [AccountSelector](#accountselector), [AccountSelectorProps](#accountselectorprops), [useSelectedAccount](#useselectedaccount), [useTradingAccounts](#usetradingaccounts)
-- **components/Baskets**: [Basket](#basket), [BASKET_COLUMNS](#basket_columns), [BASKET_LINE_COLUMNS](#basket_line_columns), [BASKET_SEND_RATE](#basket_send_rate), [BasketActions](#basketactions), [BasketDefinitionRow](#basketdefinitionrow), [BasketLine](#basketline), [Baskets](#baskets), [basketSections](#basketsections), [BasketSections](#basketsections-1), [BasketsProps](#basketsprops), [basketSummary](#basketsummary), [basketTotals](#baskettotals), [BasketTotals](#baskettotals-1), [CheckTone](#checktone), [findBasket](#findbasket), [formatUsd](#formatusd), [formatUsdShort](#formatusdshort), [formatWeight](#formatweight), [isDraft](#isdraft), [lineCheckLabel](#linechecklabel), [parseNotional](#parsenotional), [parseWeight](#parseweight), [sendDuration](#sendduration), [sortBasketLines](#sortbasketlines), [statusLabel](#statuslabel), [toBasket](#tobasket), [toBasketLine](#tobasketline), [useBasketActions](#usebasketactions), [useBasketDefinitions](#usebasketdefinitions), [useBasketLines](#usebasketlines), [useBaskets](#usebaskets), [weightsShort](#weightsshort)
+- **components/Baskets**: [Basket](#basket), [BASKET_COLUMNS](#basket_columns), [BASKET_LINE_COLUMNS](#basket_line_columns), [BASKET_SEND_RATE](#basket_send_rate), [BasketActions](#basketactions), [BasketDefinitionRow](#basketdefinitionrow), [BasketLine](#basketline), [BasketLineFilter](#basketlinefilter), [Baskets](#baskets), [basketSections](#basketsections), [BasketSections](#basketsections-1), [BasketsProps](#basketsprops), [basketSummary](#basketsummary), [basketTotals](#baskettotals), [BasketTotals](#baskettotals-1), [CheckTone](#checktone), [findBasket](#findbasket), [formatBps](#formatbps), [formatUsd](#formatusd), [formatUsdShort](#formatusdshort), [formatWeight](#formatweight), [isDraft](#isdraft), [lineCheckLabel](#linechecklabel), [lineCounts](#linecounts), [lineState](#linestate), [lineStatusLabel](#linestatuslabel), [parseNotional](#parsenotional), [parseWeight](#parseweight), [sendDuration](#sendduration), [sentLines](#sentlines), [sentSummary](#sentsummary), [slippageCostUsd](#slippagecostusd), [sortBasketLines](#sortbasketlines), [statusLabel](#statuslabel), [toBasket](#tobasket), [toBasketLine](#tobasketline), [useBasketActions](#usebasketactions), [useBasketDefinitions](#usebasketdefinitions), [useBasketLines](#usebasketlines), [useBaskets](#usebaskets), [weightsShort](#weightsshort)
 - **components/ChannelDot**: [ChannelDot](#channeldot), [ChannelDotProps](#channeldotprops)
 - **components/ChannelPicker**: [CHANNEL_PICKER_SOURCE](#channel_picker_source), [ChannelPicker](#channelpicker), [ChannelPickerDensity](#channelpickerdensity), [ChannelPickerProps](#channelpickerprops)
 - **components/ChannelRowMarkers**: [CHANNEL_LINK_ACTION](#channel_link_action), [CHANNEL_ROW_CLASS](#channel_row_class), [channelLinkLabel](#channellinklabel), [channelLinkMenuItem](#channellinkmenuitem), [ChannelRics](#channelrics), [channelRowClassName](#channelrowclassname), [channelRowColorRules](#channelrowcolorrules), [ChannelRowMarkers](#channelrowmarkers), [handleChannelLinkAction](#handlechannellinkaction), [useChannelRics](#usechannelrics), [useChannelRowMarkers](#usechannelrowmarkers)
@@ -2970,7 +2970,7 @@ Props of [`AccountSelector`](#accountselector).
 
 #### Baskets
 
-*component* · [components/Baskets/Baskets.tsx](../../packages/trading-ui/src/components/Baskets/Baskets.tsx#L61)
+*component* · [components/Baskets/Baskets.tsx](../../packages/trading-ui/src/components/Baskets/Baskets.tsx#L66)
 
 Baskets (the basket-trading boards): the user's drafts and the sent
 baskets they can see. A draft is sized and checked here, then sent as
@@ -2988,6 +2988,7 @@ Props: `BasketsProps`
 | `panel?` | `boolean` | `false` | The workspace panel (board 6): one basket, picked from a list, with fewer columns. Its choice is saved with the panel under `persistKey`. |
 | `persistKey?` | `string` | `"baskets"` | Saves the panel's basket (default "baskets"). |
 | `onOpenPage?` | `(basketId: string) => void` |  | The panel's Open in Baskets: go to the page with this basket. |
+| `onShowInOrders?` | `(basketId: string, name: string) => void` |  | Show in Orders on a sent basket: the Orders blotter filtered to its orders (OrderBlotter's `basketId`). Without it the button is hidden. |
 
 ### Hooks (components/Baskets)
 
@@ -3039,7 +3040,7 @@ useBaskets(): { baskets: Basket[]; dataSource: DataSource; }
 
 #### basketSections
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L199)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L224)
 
 The list's sections: drafts, working (sending or working), done; newest first.
 
@@ -3049,7 +3050,7 @@ basketSections(baskets: readonly Basket[]): BasketSections
 
 #### basketSummary
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L236)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L261)
 
 The list's second line: "Buy · 97 names · 10.0m USD"; a finished basket
 shows the day it was sent instead of its notional.
@@ -3060,7 +3061,7 @@ basketSummary(basket: Basket): string
 
 #### basketTotals
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L321)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L346)
 
 The footer: counts and totals over the lines that are not left out.
 
@@ -3078,9 +3079,19 @@ The basket with `basketId`, if the user can see it.
 findBasket(baskets: readonly Basket[], basketId: string | undefined): Basket | undefined
 ```
 
+#### formatBps
+
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L478)
+
+Basis points with a sign, one decimal: +1.9, −3.7, 0.0.
+
+```ts
+formatBps(bps: number): string
+```
+
 #### formatUsd
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L220)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L245)
 
 Whole USD with grouping: 9,999,274.
 
@@ -3090,7 +3101,7 @@ formatUsd(usd: number): string
 
 #### formatUsdShort
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L211)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L236)
 
 USD in short: 10.0m, 650k, 900.
 
@@ -3100,7 +3111,7 @@ formatUsdShort(usd: number): string
 
 #### formatWeight
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L358)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L383)
 
 A weight % to two decimals.
 
@@ -3110,7 +3121,7 @@ formatWeight(weightPct: number): string
 
 #### isDraft
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L189)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L214)
 
 True while the basket can still be edited and sent.
 
@@ -3120,7 +3131,7 @@ isDraft(basket: Pick<Basket, "status">): boolean
 
 #### lineCheckLabel
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L271)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L296)
 
 The Check column: a short label, its tone, and the full text for the tooltip.
 
@@ -3128,9 +3139,41 @@ The Check column: a short label, its tone, and the full text for the tooltip.
 lineCheckLabel(line: BasketLine, { compact = false }: { compact?: boolean } = {}): { label: string; tone: CheckTone; title: string }
 ```
 
+#### lineCounts
+
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L437)
+
+How many sent lines each filter shows.
+
+```ts
+lineCounts(lines: readonly BasketLine[]): { all: number; working: number; filled: number; rejected: number; }
+```
+
+#### lineState
+
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L405)
+
+Which filter a sent line falls in, besides "all".
+
+```ts
+lineState(line: Pick<BasketLine, "lineStatus" | "leftOut">): Exclude<BasketLineFilter, "all"> | undefined
+```
+
+#### lineStatusLabel
+
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L463)
+
+A sent line's status in words: "Rejected: halted", "Waiting to send",
+"Not sent", "Left out", or undefined for an order status (the badge).
+A line's text is "REASON: detail".
+
+```ts
+lineStatusLabel(line: Pick<BasketLine, "lineStatus" | "leftOut" | "text">): string | undefined
+```
+
 #### parseNotional
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L347)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L372)
 
 Notional input: `10m`, `2.5m`, `750k`, `1,000,000`. NaN if not a number.
 
@@ -3140,7 +3183,7 @@ parseNotional(text: string): number
 
 #### parseWeight
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L350)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L375)
 
 Weight input: `4`, `4.25`, `4.25%`. NaN if not a weight.
 
@@ -3150,7 +3193,7 @@ parseWeight(text: string): number
 
 #### sendDuration
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L364)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L389)
 
 "about 2 seconds" to send `orders` at the OMS pace.
 
@@ -3158,9 +3201,42 @@ parseWeight(text: string): number
 sendDuration(orders: number): string
 ```
 
+#### sentLines
+
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L421)
+
+The lines of a sent basket, as the working view lists them: rejected
+lines first (they need the trader), then by weight, largest first. Lines
+left out before sending are not part of it.
+
+```ts
+sentLines(lines: readonly BasketLine[]): BasketLine[]
+```
+
+#### sentSummary
+
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L490)
+
+"ACC-EU-01 · VWAP until 16:30 · sent 11:02 by carol".
+
+```ts
+sentSummary(basket: Pick< Basket, "account" | "strategy" | "endTime" | "sentAt" | "sentBy" >): string
+```
+
+#### slippageCostUsd
+
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L485)
+
+What slippage cost so far, USD: the filled value times the basket's
+value-weighted slippage. Positive is a cost.
+
+```ts
+slippageCostUsd(basket: Pick<Basket, "filledValueUsd" | "slippageBps">): number
+```
+
 #### sortBasketLines
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L259)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L284)
 
 The grid's order: lines that need attention first (over a limit, then
 near one), then by index weight, largest first. Editing a weight never
@@ -3172,7 +3248,7 @@ sortBasketLines(lines: readonly BasketLine[]): BasketLine[]
 
 #### statusLabel
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L246)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L271)
 
 Status as the panel's picker shows it: Draft, Sending, Working, Done, Cancelled.
 
@@ -3182,7 +3258,7 @@ statusLabel(status: BasketStatus | string): string
 
 #### toBasket
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L130)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L148)
 
 A `baskets` row as a Basket.
 
@@ -3192,7 +3268,7 @@ toBasket(row: Record<string, unknown>): Basket
 
 #### toBasketLine
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L164)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L184)
 
 A `basketLines` (or `basketLinePrices`) row as a BasketLine.
 
@@ -3202,7 +3278,7 @@ toBasketLine(row: Record<string, unknown>): BasketLine
 
 #### weightsShort
 
-*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L343)
+*function* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L368)
 
 True when the weights add up to less than 100% (within 0.005).
 
@@ -3214,7 +3290,7 @@ weightsShort(weightPct: number): boolean
 
 #### BASKET_COLUMNS
 
-*const* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L11)
+*const* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L15)
 
 The baskets columns the page and panel read.
 
@@ -3224,7 +3300,7 @@ const BASKET_COLUMNS: string[]
 
 #### BASKET_LINE_COLUMNS
 
-*const* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L45)
+*const* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L51)
 
 The basketLinePrices columns of the weights grid.
 
@@ -3234,7 +3310,7 @@ const BASKET_LINE_COLUMNS: string[]
 
 #### BASKET_SEND_RATE
 
-*const* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L361)
+*const* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L386)
 
 Pace of sending (BASKET_SEND_RATE in the OMS), orders a second.
 
@@ -3246,7 +3322,7 @@ const BASKET_SEND_RATE: 50
 
 #### Basket
 
-*interface* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L69)
+*interface* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L80)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -3269,8 +3345,10 @@ const BASKET_SEND_RATE: 50
 | `cashUsd` | `number` |  |  |
 | `checkState` | `BasketCheckState` |  |  |
 | `checkText` | `string` |  |  |
+| `sentBy` | `string` |  |  |
 | `sentAt` | `number` |  |  |
 | `sentValueUsd` | `number` |  |  |
+| `filledValueUsd` | `number` |  |  |
 | `filledPct` | `number` |  |  |
 | `targetPct` | `number` |  |  |
 | `slippageBps` | `number` |  |  |
@@ -3295,7 +3373,7 @@ const BASKET_SEND_RATE: 50
 
 #### BasketLine
 
-*interface* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L102)
+*interface* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L115)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -3317,13 +3395,18 @@ const BASKET_SEND_RATE: 50
 | `maxQty` | `number` |  |  |
 | `capQty` | `number` |  |  |
 | `lineStatus` | `string` |  |  |
+| `orderId` | `string` |  |  |
+| `attempt` | `number` |  |  |
 | `filledQty` | `number` |  |  |
+| `avgPx` | `number` |  |  |
+| `arrivalPrice` | `number` |  |  |
+| `targetQty` | `number` |  |  |
 | `slippageBps` | `number` |  |  |
 | `text` | `string` |  |  |
 
 #### BasketSections
 
-*interface* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L192)
+*interface* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L217)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -3339,7 +3422,7 @@ Props of [`Baskets`](#baskets).
 
 #### BasketTotals
 
-*interface* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L310)
+*interface* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L335)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -3360,9 +3443,19 @@ Props of [`Baskets`](#baskets).
 type BasketActions = ReturnType<typeof useBasketActions>
 ```
 
+#### BasketLineFilter
+
+*type* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L397)
+
+The working view's filter: every line sent, or those in one state.
+
+```ts
+type BasketLineFilter = "all" | "working" | "filled" | "rejected"
+```
+
 #### CheckTone
 
-*type* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L268)
+*type* · [components/Baskets/basketModel.ts](../../packages/trading-ui/src/components/Baskets/basketModel.ts#L293)
 
 ```ts
 type CheckTone = "error" | "warning" | "neutral" | "muted"
@@ -6234,7 +6327,7 @@ An option as typed: `AAPL 200c`, `aapl.oq 200p jan`, `stech 4100c dec27`.
 
 #### OrderBlotter
 
-*component* · [components/OrderBlotter/OrderBlotter.tsx](../../packages/trading-ui/src/components/OrderBlotter/OrderBlotter.tsx#L763)
+*component* · [components/OrderBlotter/OrderBlotter.tsx](../../packages/trading-ui/src/components/OrderBlotter/OrderBlotter.tsx#L794)
 
 Order blotter on `parentOrders`: status badge, fill progress, tick-formatted
 avg price, filter tabs, per-row amend / cancel (enabled only for NEW,
@@ -6255,6 +6348,9 @@ Props: `OrderBlotterProps`
 | `useEditSession?` | `boolean` | `false` | Amend through the server edit session instead of the amendOrder RPC: opening the amend dialog begins the session (snapshotting the order), Amend applies editCell + endEditSession, Close discards it. If the order changed in between the save is refused as stale. Default false. |
 | `readOnly?` | `boolean` | `false` | Hide amend / cancel controls, e.g. for users without trading-execute (the OMS rejects their requests anyway). Default false. |
 | `showOrderBook?` | `boolean` | `true` | Offer the Order book button: the selected order's L2 depth and L3 queue position, in the shell's context panel (a dialog outside a portal shell). The panel follows the selection. Default true. |
+| `basketId?` | `string` |  | Show only one basket's orders (Show in Orders on a basket), with a chip saying so in the toolbar. |
+| `basketLabel?` | `string` |  | The basket's name, for the chip. Default the basketId. |
+| `onBasketClear?` | `() => void` |  | Called from the chip's close button: show every order again. |
 
 Also accepts the standard HTML attributes and `ref`.
 
