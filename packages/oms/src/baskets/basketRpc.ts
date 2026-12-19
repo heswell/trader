@@ -68,6 +68,14 @@ export const handleBasketRpc = (
             validated.value as RpcRequestParams<"retryBasketLines">,
           ),
         );
+      case RpcName.LeaveOutBasketLines:
+        return toRpcResult(
+          rpcName,
+          baskets.leaveOut(
+            user,
+            validated.value as RpcRequestParams<"leaveOutBasketLines">,
+          ),
+        );
       case RpcName.ScaleBasketWeights:
       case RpcName.ResetBasketWeights:
       case RpcName.DeleteBasket:

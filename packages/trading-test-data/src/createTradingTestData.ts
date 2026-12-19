@@ -9,6 +9,7 @@ import {
   systemClock,
 } from "@heswell/exchange-sim/engine";
 import {
+  BASKET_STEP_MS,
   type ClientAdminRpcName,
   connectClientFlowToSim,
   exchangeMetricsSource,
@@ -435,6 +436,7 @@ export const createTradingTestData = ({
   // ------------------------------------------------------------ lifecycle
   let running = false;
   let algoElapsed = 0;
+  let basketElapsed = 0;
   const start = () => {
     if (running || clock) return;
     running = true;
@@ -810,6 +812,13 @@ export const createTradingTestData = ({
         if (algoElapsed >= algoEvery) {
           algoElapsed -= algoEvery;
           omsService.engine.stepAlgos();
+        }
+        // as the OMS timer does: baskets send at their pace, not one burst
+        // per advance()
+        basketElapsed += dt;
+        if (basketElapsed >= BASKET_STEP_MS) {
+          basketElapsed -= BASKET_STEP_MS;
+          omsService.baskets.step();
         }
         elapsed += dt;
       }

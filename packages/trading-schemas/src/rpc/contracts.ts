@@ -83,6 +83,7 @@ export const RpcName = Object.freeze({
   CheckBasket: "checkBasket",
   SendBasket: "sendBasket",
   RetryBasketLines: "retryBasketLines",
+  LeaveOutBasketLines: "leaveOutBasketLines",
   CancelBasket: "cancelBasket",
   TimeSeries: "timeSeries",
   SetTimeSeriesWindow: "setTimeSeriesWindow",
@@ -152,6 +153,7 @@ export const BASKET_RPC_NAMES = Object.freeze([
   RpcName.CheckBasket,
   RpcName.SendBasket,
   RpcName.RetryBasketLines,
+  RpcName.LeaveOutBasketLines,
   RpcName.CancelBasket,
 ] as const);
 /**
@@ -363,6 +365,14 @@ export const retryBasketLinesParams = object({
   rics: optional(string({ minLength: 0, maxLength: 4000 })),
 });
 export type RetryBasketLinesRequest = Infer<typeof retryBasketLinesParams>;
+
+/**
+ * Leave out rejected lines of a sent basket (all of them, or those in
+ * `rics`, comma separated): they are not retried, and no longer count
+ * towards the basket's progress.
+ */
+export const leaveOutBasketLinesParams = retryBasketLinesParams;
+export type LeaveOutBasketLinesRequest = RetryBasketLinesRequest;
 
 /** One line of a checkBasket result. */
 export interface BasketCheckLine {
@@ -1029,6 +1039,7 @@ export interface RpcContracts {
   checkBasket: [BasketIdRequest, BasketCheckResponse];
   sendBasket: [SendBasketRequest, BasketCheckResponse];
   retryBasketLines: [RetryBasketLinesRequest, BasketResponse];
+  leaveOutBasketLines: [LeaveOutBasketLinesRequest, BasketResponse];
   cancelBasket: [BasketIdRequest, BasketResponse];
   timeSeries: [TimeSeriesRequest, TimeSeriesResponse];
   setTimeSeriesWindow: [
@@ -1163,6 +1174,7 @@ const validators = {
   checkBasket: basketIdParams,
   sendBasket: sendBasketParams,
   retryBasketLines: retryBasketLinesParams,
+  leaveOutBasketLines: leaveOutBasketLinesParams,
   cancelBasket: basketIdParams,
   timeSeries: timeSeriesParams,
   setTimeSeriesWindow: setTimeSeriesWindowParams,

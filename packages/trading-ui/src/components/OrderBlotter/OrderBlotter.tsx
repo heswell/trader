@@ -145,6 +145,15 @@ export interface OrderBlotterProps
    * portal shell). The panel follows the selection. Default true.
    */
   showOrderBook?: boolean;
+  /**
+   * Show only one basket's orders (Show in Orders on a basket), with a
+   * chip saying so in the toolbar.
+   */
+  basketId?: string;
+  /** The basket's name, for the chip. Default the basketId. */
+  basketLabel?: string;
+  /** Called from the chip's close button: show every order again. */
+  onBasketClear?: () => void;
 }
 
 /** The order the blotter's order book panel shows. */
@@ -230,8 +239,11 @@ interface OrderBlotterInnerProps extends OrderBlotterProps {
 const OrderBlotterInner = forwardRef<HTMLDivElement, OrderBlotterInnerProps>(
   function OrderBlotterInner(
     {
+      basketId,
+      basketLabel,
       className,
       defaultTab = "working",
+      onBasketClear,
       notify: notifyEnabled = true,
       onError,
       onOrderSelect,
@@ -298,11 +310,12 @@ const OrderBlotterInner = forwardRef<HTMLDivElement, OrderBlotterInnerProps>(
       const filter = andFilters(
         orderBlotterTabFilter(tab),
         filterRic ? `ric = ${filterString(filterRic)}` : "",
+        basketId ? `basketId = ${filterString(basketId)}` : "",
       );
       dataSource.filter = { filter };
       mirror.filter = { filter };
       clear();
-    }, [tab, filterRic, dataSource, mirror, clear]);
+    }, [tab, filterRic, basketId, dataSource, mirror, clear]);
 
     const fail = useCallback(
       (err: unknown, orderId?: string) => {
@@ -533,6 +546,24 @@ const OrderBlotterInner = forwardRef<HTMLDivElement, OrderBlotterInnerProps>(
               </ToggleButton>
             ))}
           </ToggleButtonGroup>
+          {basketId ? (
+            <span className={`${classBase}-basket`}>
+              <span>
+                Basket <b>{basketLabel || basketId}</b>
+              </span>
+              {onBasketClear ? (
+                <button
+                  aria-label="Show every order"
+                  className={`${classBase}-basketClear`}
+                  onClick={onBasketClear}
+                  title="Show every order"
+                  type="button"
+                >
+                  ✕
+                </button>
+              ) : null}
+            </span>
+          ) : null}
           <span className={`${classBase}-spacer`} />
           <ExportCsvButton
             dataSource={dataSource}

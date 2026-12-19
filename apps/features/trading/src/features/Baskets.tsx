@@ -11,6 +11,8 @@ import { FeatureFrame, fillStyle, withFeatureRoot } from "./shared";
 
 /** The page's route (catalog.ts `path`); `?basket=` picks the basket. */
 const BASKETS_PATH = "/trading/baskets";
+/** Orders' route; `?basket=` (and `basketName=`) filters it to one basket. */
+const ORDERS_PATH = "/trading/orders";
 
 interface BasketsFeatureProps {
   /** A workspace panel: one basket, picked from a list (board 6). */
@@ -29,6 +31,11 @@ const RoutedBaskets = ({ panel }: BasketsFeatureProps) => {
           ? (basketId) =>
               navigate(`${BASKETS_PATH}?basket=${encodeURIComponent(basketId)}`)
           : undefined
+      }
+      onShowInOrders={(basketId, name) =>
+        navigate(
+          `${ORDERS_PATH}?${new URLSearchParams({ basket: basketId, basketName: name })}`,
+        )
       }
       panel={panel}
       style={fillStyle}

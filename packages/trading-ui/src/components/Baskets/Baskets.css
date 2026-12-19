@@ -60,7 +60,7 @@
 
 .tradingBaskets-spacer,
 .tradingBasketDraft-spacer,
-.tradingBasketSent-spacer {
+.tradingBasketWorking-spacer {
   flex: 1;
 }
 
@@ -156,7 +156,7 @@
 }
 
 .tradingBasketList-track,
-.tradingBasketSent-track {
+.tradingBasketWorking-track {
   background: var(--tradingBaskets-track);
   border-radius: 2px;
   display: inline-block;
@@ -167,7 +167,7 @@
 }
 
 .tradingBasketList-track i,
-.tradingBasketSent-track i {
+.tradingBasketWorking-track i {
   background: var(--tradingBaskets-bar);
   display: block;
   height: 100%;
@@ -180,7 +180,7 @@
 /* a draft */
 
 .tradingBasketDraft,
-.tradingBasketSent {
+.tradingBasketWorking {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -189,7 +189,7 @@
 }
 
 .tradingBasketDraft-header,
-.tradingBasketSent-header {
+.tradingBasketWorking-header {
   align-items: center;
   border-bottom: 1px solid var(--tradingBaskets-line);
   display: flex;
@@ -287,7 +287,7 @@
 }
 
 .tradingBasketDraft-footer,
-.tradingBasketSent-footer {
+.tradingBasketWorking-footer {
   align-items: center;
   border-top: 1px solid var(--tradingBaskets-line);
   color: var(--tradingBaskets-muted);
@@ -321,7 +321,7 @@
 
 .tradingBasketDraft-link,
 .tradingBasketGrid-link,
-.tradingBasketSent-link {
+.tradingBasketWorking-link {
   background: none;
   border: 0;
   color: var(
@@ -337,14 +337,14 @@
 /* the weights grid */
 
 .tradingBasketGrid,
-.tradingBasketSent-lines {
+.tradingBasketWorking-lines {
   flex: 1;
   min-height: 0;
   overflow: auto;
 }
 
 .tradingBasketGrid table,
-.tradingBasketSent-lines table {
+.tradingBasketWorking-lines table {
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -353,8 +353,8 @@
 
 .tradingBasketGrid th,
 .tradingBasketGrid td,
-.tradingBasketSent-lines th,
-.tradingBasketSent-lines td {
+.tradingBasketWorking-lines th,
+.tradingBasketWorking-lines td {
   border-bottom: 1px solid var(--tradingBaskets-line);
   height: 26px;
   overflow: hidden;
@@ -365,7 +365,7 @@
 }
 
 .tradingBasketGrid thead th,
-.tradingBasketSent-lines thead th {
+.tradingBasketWorking-lines thead th {
   background: var(--salt-container-primary-background);
   color: var(--salt-content-secondary-foreground);
   font-weight: 700;
@@ -403,7 +403,7 @@
 }
 
 .tradingBasketGrid .tradingBasketGrid-num,
-.tradingBasketSent-lines .tradingBasketSent-num {
+.tradingBasketWorking-lines .tradingBasketWorking-num {
   text-align: right;
 }
 
@@ -499,26 +499,26 @@
 
 /* a sent basket */
 
-.tradingBasketSent-name {
+.tradingBasketWorking-name {
   font-weight: 700;
 }
 
-.tradingBasketSent-side[data-side="BUY"] {
+.tradingBasketWorking-side[data-side="BUY"] {
   color: var(--salt-status-success-foreground-informative);
   font-weight: 700;
 }
 
-.tradingBasketSent-side[data-side="SELL"] {
+.tradingBasketWorking-side[data-side="SELL"] {
   color: var(--tradingBaskets-error);
   font-weight: 700;
 }
 
-.tradingBasketSent-status,
-.tradingBasketSent-muted {
+.tradingBasketWorking-status,
+.tradingBasketWorking-muted {
   color: var(--tradingBaskets-muted);
 }
 
-.tradingBasketSent-summary {
+.tradingBasketWorking-summary {
   align-items: flex-end;
   border-bottom: 1px solid var(--tradingBaskets-line);
   display: flex;
@@ -526,24 +526,31 @@
   padding: var(--salt-spacing-100);
 }
 
-.tradingBasketSent-progress {
+.tradingBasketWorking-progress {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 6px;
 }
 
-.tradingBasketSent-progress > span:first-child {
+.tradingBasketWorking-progress > span:first-child {
   display: flex;
   justify-content: space-between;
 }
 
-.tradingBasketSent-track {
+.tradingBasketWorking-progress > .tradingBasketWorking-track {
+  border-radius: 4px;
+  display: block;
+  flex: none;
   height: 8px;
   overflow: visible;
 }
 
-.tradingBasketSent-track em {
+.tradingBasketWorking-progress > .tradingBasketWorking-track i {
+  border-radius: 4px;
+}
+
+.tradingBasketWorking-track em {
   background: var(--salt-content-primary-foreground);
   bottom: -3px;
   position: absolute;
@@ -551,7 +558,7 @@
   width: 2px;
 }
 
-.tradingBasketSent-summary dl {
+.tradingBasketWorking-summary dl {
   display: grid;
   gap: 2px var(--salt-spacing-300);
   grid-auto-flow: column;
@@ -559,19 +566,171 @@
   margin: 0;
 }
 
-.tradingBasketSent-summary dt {
+.tradingBasketWorking-summary dt {
   color: var(--tradingBaskets-muted);
   font-size: 11px;
 }
 
-.tradingBasketSent-summary dd {
+.tradingBasketWorking-summary dd {
   font-size: 15px;
   font-weight: 700;
   margin: 0;
 }
 
-.tradingBasketSent-summary dd[data-bad] {
+.tradingBasketWorking-summary dd[data-bad] {
   color: var(--tradingBaskets-error);
+}
+
+.tradingBasketWorking-progress {
+  flex: 0 1 300px;
+}
+
+.tradingBasketWorking-summary {
+  align-items: center;
+  gap: 36px;
+  padding: 12px var(--salt-spacing-100);
+}
+
+.tradingBasketWorking-summary dl {
+  column-gap: 36px;
+}
+
+.tradingBasketWorking[data-compact] .tradingBasketWorking-summary,
+.tradingBasketWorking[data-compact] .tradingBasketWorking-summary dl {
+  gap: 2px var(--salt-spacing-200);
+}
+
+.tradingBasketWorking[data-compact] .tradingBasketWorking-progress {
+  flex: 1 1 auto;
+}
+
+.tradingBasketWorking-filters {
+  align-items: center;
+  border-bottom: 1px solid var(--tradingBaskets-line);
+  display: flex;
+  flex: none;
+  gap: var(--salt-spacing-100);
+  padding: var(--salt-spacing-75) var(--salt-spacing-100);
+}
+
+.tradingBasketWorking-error {
+  color: var(--tradingBaskets-error);
+  margin: 0;
+  padding: var(--salt-spacing-50) var(--salt-spacing-100);
+}
+
+.tradingBasketWorking-lines tbody th {
+  font-weight: 600;
+}
+
+.tradingBasketWorking-lines tr[data-rejected] th,
+.tradingBasketWorking-lines tr[data-rejected] td {
+  background: var(--tradingBaskets-errorBg);
+}
+
+.tradingBasketWorking-lines tr[data-left-out] th,
+.tradingBasketWorking-lines tr[data-left-out] td {
+  color: var(--tradingBaskets-muted);
+}
+
+.tradingBasketWorking-lineStatus[data-tone="error"] {
+  color: var(--tradingBaskets-error);
+  font-weight: 700;
+}
+
+.tradingBasketWorking-filled {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--salt-spacing-100);
+}
+
+.tradingBasketWorking-filled .tradingBasketWorking-track {
+  flex: none;
+  height: 4px;
+  overflow: hidden;
+  width: 72px;
+}
+
+.tradingBasketWorking-filled .tradingBasketWorking-track i[data-done] {
+  background: var(--tradingBaskets-done);
+}
+
+.tradingBasketWorking-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tradingBasketWorking-link:hover {
+  text-decoration: underline;
+}
+
+.tradingBasketWorking-lines th:nth-child(1) {
+  width: 84px;
+}
+
+.tradingBasketWorking:not([data-compact])
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(2) {
+  width: auto;
+}
+
+.tradingBasketWorking:not([data-compact])
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(3) {
+  width: 140px;
+}
+
+.tradingBasketWorking:not([data-compact])
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(4),
+.tradingBasketWorking:not([data-compact])
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(6),
+.tradingBasketWorking:not([data-compact])
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(7),
+.tradingBasketWorking:not([data-compact])
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(8) {
+  width: 96px;
+}
+
+.tradingBasketWorking:not([data-compact])
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(5) {
+  width: 170px;
+}
+
+.tradingBasketWorking:not([data-compact])
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(9) {
+  width: 84px;
+}
+
+.tradingBasketWorking[data-compact]
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(2) {
+  width: auto;
+}
+
+.tradingBasketWorking[data-compact]
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(3),
+.tradingBasketWorking[data-compact]
+  .tradingBasketWorking-lines
+  thead
+  th:nth-child(4) {
+  width: 80px;
 }
 
 /* New basket */

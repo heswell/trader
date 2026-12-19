@@ -341,6 +341,48 @@ describe("basket send", () => {
     ).toMatchObject({ errorMessage: expect.stringContaining("no rejected") });
   });
 
+  test("leaveOutBasketLines takes a rejected line out of the basket's progress", () => {
+    const { oms, sim, run } = setup();
+    const rows = new Map<string, Record<string, unknown>>();
+    oms.tables.basket = (row) => {
+      const key = row.basketId as string;
+      rows.set(key, { ...rows.get(key), ...row });
+    };
+    const id = create(oms, { strategy: AlgoStrategy.Dma });
+    const basket = oms.baskets.get(id);
+    const ric = basket?.lines.filter((l) => l.quantity > 0).at(-1)
+      ?.ric as string;
+    data(handleBasketRpc(oms, "sendBasket", { basketId: id }, alice));
+    sim.haltInstrument(ric);
+    run(4_000);
+    const before = rows.get(id);
+    expect(before?.rejectedCount).toBe(1);
+    expect(before?.filledPct as number).toBeLessThan(100);
+
+    expect(
+      handleBasketRpc(oms, "leaveOutBasketLines", { basketId: id }, bob),
+    ).toMatchObject({ errorMessage: expect.stringContaining("no basket") });
+    data(
+      handleBasketRpc(
+        oms,
+        "leaveOutBasketLines",
+        { basketId: id, rics: ric },
+        alice,
+      ),
+    );
+    const after = rows.get(id);
+    expect(after?.rejectedCount).toBe(0);
+    expect(after?.sentValueUsd as number).toBeLessThan(
+      before?.sentValueUsd as number,
+    );
+    // every line still in the basket filled, so it is 100% done
+    expect(after?.filledPct as number).toBeGreaterThan(99);
+    expect(basket?.lines.find((l) => l.ric === ric)?.leftOut).toBe(true);
+    expect(
+      handleBasketRpc(oms, "retryBasketLines", { basketId: id }, alice),
+    ).toMatchObject({ errorMessage: expect.stringContaining("no rejected") });
+  });
+
   test("cancelBasket drops unsent lines and cancels working orders", () => {
     const { oms, run } = setup();
     const id = create(oms);

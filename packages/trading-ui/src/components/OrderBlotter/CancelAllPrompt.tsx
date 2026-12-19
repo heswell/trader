@@ -18,6 +18,11 @@ export interface CancelAllPromptProps {
    * orders on it, not only the user's.
    */
   account?: string;
+  /**
+   * Cancel the rest of a basket: its working orders (`summary.count`) are
+   * cancelled and its `pending` lines, not sent yet, are dropped.
+   */
+  basket?: { name: string; pending: number };
   summary: WorkingOrderSummary;
 }
 
@@ -34,6 +39,7 @@ export const CancelAllPrompt = ({
   onConfirm,
   ric: onlyRic,
   account,
+  basket,
   summary: { byRic, count, others },
 }: CancelAllPromptProps) => {
   useComponentCssInjection({
@@ -58,10 +64,10 @@ export const CancelAllPrompt = ({
             ref={keepRef}
             sentiment="neutral"
           >
-            Keep orders
+            {basket ? "Keep working" : "Keep orders"}
           </Button>
           <Button appearance="solid" onClick={onConfirm} sentiment="negative">
-            Cancel {ordersLabel(count)}
+            {basket ? "Cancel the rest" : `Cancel ${ordersLabel(count)}`}
           </Button>
         </>
       }
@@ -72,9 +78,24 @@ export const CancelAllPrompt = ({
       showCancelButton={false}
       showConfirmButton={false}
       status="error"
-      title="Cancel all orders?"
+      title={
+        basket ? `Cancel the rest of ${basket.name}?` : "Cancel all orders?"
+      }
     >
-      {onlyRic ? (
+      {basket ? (
+        <p className={`${classBase}-text`}>
+          This sends a cancel for{" "}
+          <strong>
+            {count === 1
+              ? "the basket's 1 working order"
+              : `the basket's ${count} working orders`}
+          </strong>
+          {basket.pending > 0
+            ? ` and drops the ${basket.pending === 1 ? "1 line" : `${basket.pending} lines`} not sent yet`
+            : ""}
+          . Algo orders stop slicing; what has filled stays filled.
+        </p>
+      ) : onlyRic ? (
         <p className={`${classBase}-text`}>
           This sends a cancel for{" "}
           <strong>
@@ -112,7 +133,7 @@ export const CancelAllPrompt = ({
           stop slicing.
         </p>
       )}
-      {!onlyRic && byRic.length > 0 ? (
+      {!onlyRic && !basket && byRic.length > 0 ? (
         <ul
           aria-label="Working orders by instrument"
           className={`${classBase}-rics`}

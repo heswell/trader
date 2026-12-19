@@ -1,5 +1,5 @@
 import { getTradingTestData } from "@heswell/trading-test-data";
-import { Baskets } from "@heswell/trading-ui";
+import { Baskets, OrderBlotter } from "@heswell/trading-ui";
 import { useState } from "react";
 
 const fill = { height: "100%", minHeight: 0 } as const;
@@ -27,12 +27,33 @@ const BooksNote = () =>
     </p>
   );
 
-export const BasketsPageExample = () => (
-  <div style={{ ...fill, display: "flex", flexDirection: "column" }}>
-    <BooksNote />
-    <Baskets style={{ flex: 1, minHeight: 0 }} />
-  </div>
-);
+/**
+ * The page. Show in Orders opens the Orders blotter below, filtered to the
+ * basket, as the portal's Orders page does with `?basket=`.
+ */
+export const BasketsPageExample = () => {
+  const [orders, setOrders] = useState<{ basketId: string; name: string }>();
+  return (
+    <div style={{ ...fill, display: "flex", flexDirection: "column" }}>
+      <BooksNote />
+      <Baskets
+        onShowInOrders={(basketId, name) => setOrders({ basketId, name })}
+        style={{ flex: 1, minHeight: 0 }}
+      />
+      {orders ? (
+        <OrderBlotter
+          basketId={orders.basketId}
+          basketLabel={orders.name}
+          defaultTab="all"
+          key={orders.basketId}
+          onBasketClear={() => setOrders(undefined)}
+          showChildOrders={false}
+          style={{ flex: "0 0 40%", minHeight: 0 }}
+        />
+      ) : null}
+    </div>
+  );
+};
 
 /** Board 6: two panels side by side, each one basket picked from a list. */
 export const BasketsPanelsExample = () => {
@@ -41,19 +62,19 @@ export const BasketsPanelsExample = () => {
     <div style={{ ...fill, display: "flex", flexDirection: "column" }}>
       <BooksNote />
       {opened ? (
-        <p style={{ margin: 0, padding: "4px 8px" }}>
-          Open in Baskets: {opened}
-        </p>
+        <p style={{ margin: 0, padding: "4px 8px" }}>{opened}</p>
       ) : null}
       <div style={{ display: "flex", flex: 1, gap: 8, minHeight: 0 }}>
         <Baskets
-          onOpenPage={setOpened}
+          onOpenPage={(id) => setOpened(`Open in Baskets: ${id}`)}
+          onShowInOrders={(id) => setOpened(`Show in Orders: ${id}`)}
           panel
           persistKey="showcase-left"
           style={{ flex: 1, minWidth: 0 }}
         />
         <Baskets
-          onOpenPage={setOpened}
+          onOpenPage={(id) => setOpened(`Open in Baskets: ${id}`)}
+          onShowInOrders={(id) => setOpened(`Show in Orders: ${id}`)}
           panel
           persistKey="showcase-right"
           style={{ flex: 1, minWidth: 0 }}

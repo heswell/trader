@@ -23,10 +23,17 @@ import {
   basketSections,
   basketSummary,
   basketTotals,
+  formatBps,
   lineCheckLabel,
+  lineCounts,
+  lineStatusLabel,
   parseNotional,
   parseWeight,
+  OrderBlotter,
   sendDuration,
+  sentLines,
+  sentSummary,
+  slippageCostUsd,
   sortBasketLines,
   TradingDataProvider,
 } from "../src";
@@ -52,7 +59,12 @@ const line = (over: Partial<BasketLine>): BasketLine => ({
   maxQty: 0,
   capQty: 0,
   lineStatus: "",
+  orderId: "",
+  attempt: 0,
   filledQty: 0,
+  avgPx: 0,
+  arrivalPrice: 0,
+  targetQty: 0,
   slippageBps: 0,
   text: "",
   ...over,
@@ -184,6 +196,62 @@ describe("basket model", () => {
     expect(sections.drafts.map((b) => b.basketId)).toEqual(["4"]);
     expect(sections.working.map((b) => b.basketId)).toEqual(["3", "2"]);
     expect(sections.done.map((b) => b.basketId)).toEqual(["1"]);
+  });
+});
+
+describe("a sent basket", () => {
+  test("rejected lines first, then by weight; lines left out before sending are not listed", () => {
+    const sent = sentLines([
+      line({
+        ric: "A.L",
+        weightPct: 5,
+        attempt: 1,
+        lineStatus: "PARTIALLY_FILLED",
+      }),
+      line({ ric: "B.L", weightPct: 1, attempt: 1, lineStatus: "REJECTED" }),
+      line({ ric: "C.L", weightPct: 9, leftOut: true, lineStatus: "NOT_SENT" }),
+      line({ ric: "D.L", weightPct: 3, attempt: 1, lineStatus: "FILLED" }),
+    ]);
+    expect(sent.map((l) => l.ric)).toEqual(["B.L", "A.L", "D.L"]);
+    expect(lineCounts(sent)).toEqual({
+      all: 3,
+      working: 1,
+      filled: 1,
+      rejected: 1,
+    });
+  });
+
+  test("statuses, slippage and the sent line", () => {
+    expect(
+      lineStatusLabel({
+        lineStatus: "REJECTED",
+        leftOut: false,
+        text: "INSTRUMENT_HALTED: TSCO.L is halted",
+      }),
+    ).toBe("Rejected: halted");
+    expect(
+      lineStatusLabel({ lineStatus: "REJECTED", leftOut: true, text: "" }),
+    ).toBe("Left out");
+    expect(
+      lineStatusLabel({ lineStatus: "PENDING", leftOut: false, text: "" }),
+    ).toBe("Waiting to send");
+    expect(
+      lineStatusLabel({ lineStatus: "FILLED", leftOut: false, text: "" }),
+    ).toBeUndefined();
+    expect(formatBps(1.94)).toBe("+1.9");
+    expect(formatBps(-3.7)).toBe("−3.7");
+    expect(
+      slippageCostUsd({ filledValueUsd: 4_690_000, slippageBps: 1.9 }),
+    ).toBeCloseTo(891.1);
+    expect(
+      sentSummary({
+        account: "ACC-EU-01",
+        strategy: "VWAP",
+        endTime: "16:30",
+        sentAt: 0,
+        sentBy: "carol",
+      }),
+    ).toBe("ACC-EU-01 · VWAP until 16:30");
   });
 });
 
@@ -357,5 +425,139 @@ describe("Baskets (local data)", () => {
     expect(screen.queryByLabelText("Notional, USD")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Open in Baskets" }));
     expect(opened).toEqual([created.value.basketId]);
+  });
+  test("a working basket: rejected first, Leave out, Show in Orders, Cancel the rest", async () => {
+    const admin = { name: "admin", authorizations: [] };
+    const created = testData.omsService.baskets.create(admin, {
+      definitionId: "UK100",
+      side: Side.Buy,
+      notional: 2_000_000,
+      name: "Working test",
+    });
+    if (!created.ok) throw Error(created.text);
+    const { basketId } = created.value;
+    // the largest line is halted before it is sent: a warning, so confirmed
+    const [halted] = testData.omsService.baskets
+      .get(basketId)
+      ?.lines.filter((l) => l.quantity > 0)
+      .sort((a, b) => b.weightPct - a.weightPct)
+      .map((l) => l.ric) ?? [""];
+    testData.sim.haltInstrument(halted);
+    const sent = testData.omsService.baskets.send(admin, {
+      basketId,
+      confirmed: true,
+    });
+    if (!sent.ok) throw Error(sent.text);
+    tick(3_000);
+
+    const shown: string[] = [];
+    render(
+      <Baskets
+        defaultBasketId={basketId}
+        onShowInOrders={(id, name) => shown.push(`${id} ${name}`)}
+      />,
+      { wrapper: Wrapper },
+    );
+    const table = await screen.findByRole("table", { name: "Basket orders" });
+    await waitFor(() => {
+      tick();
+      const [first] = within(table).getAllByRole("row").slice(1);
+      expect(first.getAttribute("aria-label")).toBe(halted);
+      expect(first.textContent).toContain("Rejected: halted");
+      expect(screen.getByRole("radio", { name: "Rejected 1" })).toBeTruthy();
+    });
+    expect(
+      screen.getByText(/· VWAP to the close · sent \d\d:\d\d by admin$/),
+    ).toBeTruthy();
+
+    // Leave out: no longer rejected, and no longer part of the progress
+    fireEvent.click(
+      screen.getByRole("button", { name: `Leave out ${halted}` }),
+    );
+    await waitFor(() => {
+      tick();
+      expect(screen.getByRole("radio", { name: "Rejected 0" })).toBeTruthy();
+    });
+    expect(
+      within(table).getByRole("row", { name: halted }).textContent,
+    ).toContain("Left out");
+
+    fireEvent.click(screen.getByRole("button", { name: "Show in Orders" }));
+    expect(shown).toEqual([`${basketId} Working test`]);
+
+    // Cancel the rest asks first, as Cancel all does
+    fireEvent.click(screen.getByRole("button", { name: "Cancel the rest" }));
+    const prompt = await screen.findByRole("dialog", {
+      name: /Cancel the rest of Working test\?/,
+    });
+    fireEvent.click(
+      within(prompt).getByRole("button", { name: "Cancel the rest" }),
+    );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    tick(1_000);
+    expect(testData.omsService.baskets.get(basketId)?.status).toBe(
+      BasketStatus.Cancelled,
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "Cancel the rest" }),
+      ).toBeNull(),
+    );
+    // 97 rows re-render on every tick: slower than bun's 5 s default
+  }, 20_000);
+
+  test("the panel's working layout: four columns, Show in Orders in the footer", async () => {
+    const [basket] = testData.omsService.baskets
+      .exportState()
+      .baskets.filter((b) => b.name === "Working test");
+    const shown: string[] = [];
+    render(
+      <Baskets
+        defaultBasketId={basket.basketId}
+        onShowInOrders={(id) => shown.push(id)}
+        panel
+        persistKey="working-panel"
+      />,
+      { wrapper: Wrapper },
+    );
+    const picker = await screen.findByRole("combobox", { name: "Basket" });
+    await waitFor(() => {
+      tick();
+      expect(picker.textContent).toContain("Working test · Cancelled");
+    });
+    expect(
+      screen.getAllByRole("columnheader").map((h) => h.textContent),
+    ).toEqual(["RIC", "Status", "Filled", "Slip bps"]);
+    expect(screen.getByText("Rejected")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Show in Orders" }));
+    expect(shown).toEqual([basket.basketId]);
+  });
+
+  test("Orders shows one basket's orders with Show in Orders' basketId", async () => {
+    const [basket] = testData.omsService.baskets
+      .exportState()
+      .baskets.filter((b) => b.name === "Working test");
+    const orders = basket.lines.filter((l) => l.orderId);
+    expect(orders.length).toBeGreaterThan(50);
+    const cleared: boolean[] = [];
+    render(
+      <OrderBlotter
+        basketId={basket.basketId}
+        basketLabel="Working test"
+        defaultTab="all"
+        onBasketClear={() => cleared.push(true)}
+        showChildOrders={false}
+      />,
+      { wrapper: Wrapper },
+    );
+    await waitFor(() => {
+      tick();
+      expect(screen.getByText(`${orders.length} orders`)).toBeTruthy();
+    });
+    expect(screen.getByText("Working test").closest("span")?.textContent).toBe(
+      "Basket Working test",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Show every order" }));
+    expect(cleared).toEqual([true]);
   });
 });
