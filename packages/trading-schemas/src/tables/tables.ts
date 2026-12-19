@@ -472,6 +472,70 @@ export const timeSeriesBuckets = defineTable({
   ],
 });
 
+/**
+ * Basket definitions: indices a basket can be built from. Reference data,
+ * written once at start-up (exchangeSim.basketFile adds or replaces them).
+ */
+export const basketDefinitions = defineTable({
+  module: EXCHANGE_MODULE,
+  name: "basketDefinitions",
+  keyField: "basketId",
+  description:
+    "Indices a basket can be built from: the built-in UK 100, US 100 and HK 80 (every equity on the venue, weighted by simulated market value) and any from exchangeSim.basketFile.",
+  columns: [
+    { name: "basketId", dataType: "string", description: "e.g. UK100." },
+    { name: "name", dataType: "string", description: "e.g. UK 100." },
+    {
+      name: "currency",
+      dataType: "string",
+      description: "Currency of every constituent.",
+    },
+    {
+      name: "exchange",
+      dataType: "string",
+      description: "MIC of the constituents.",
+    },
+    { name: "constituentCount", dataType: "int" },
+    {
+      name: "weightSource",
+      dataType: "string",
+      description: "Simulated market value | File.",
+    },
+    {
+      name: "liveBooks",
+      dataType: "boolean",
+      description:
+        "Every constituent always has a live book (named in exchangeSim.basketBooks).",
+    },
+  ],
+});
+
+/** Constituents of each basket definition and their weights. */
+export const basketConstituents = defineTable({
+  module: EXCHANGE_MODULE,
+  name: "basketConstituents",
+  keyField: "key",
+  description:
+    "Constituents of each basket definition, largest weight first; key 'basketId|ric' (see basketConstituentKey).",
+  joinFields: ["ric"],
+  columns: [
+    { name: "key", dataType: "string" },
+    { name: "basketId", dataType: "string" },
+    { name: "ric", dataType: "string" },
+    {
+      name: "weight",
+      dataType: "double",
+      description:
+        "Share of the basket's value, 0..1; a definition's weights sum to 1.",
+    },
+    {
+      name: "rank",
+      dataType: "int",
+      description: "1 for the largest weight.",
+    },
+  ],
+});
+
 export const optionAnalytics = defineTable({
   module: EXCHANGE_MODULE,
   name: "optionAnalytics",
@@ -2191,6 +2255,8 @@ export const exchangeTables = {
   simSession,
   timeSeriesBuckets,
   optionAnalytics,
+  basketDefinitions,
+  basketConstituents,
 } as const;
 /**
  * Limits by entity, for the setup's Tree view: one row per entity, and one
@@ -2293,6 +2359,8 @@ export type TradingTableName = keyof typeof tradingTables;
 export type TradingJoinName = keyof typeof tradingJoins;
 
 export type InstrumentRow = RowOf<typeof instruments>;
+export type BasketDefinitionRow = RowOf<typeof basketDefinitions>;
+export type BasketConstituentRow = RowOf<typeof basketConstituents>;
 export type PriceRow = RowOf<typeof prices>;
 export type DepthRow = RowOf<typeof depth>;
 export type TradeRow = RowOf<typeof trades>;

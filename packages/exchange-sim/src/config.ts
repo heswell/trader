@@ -19,6 +19,20 @@ export interface ExchangeSimConfig {
    */
   indices: string;
   /**
+   * Comma separated basket definitions (UK100, US100, HK80, or an id from
+   * basketFile) whose constituents always get a live book, in addition to
+   * activeInstruments / instruments. Empty = none (the default here, so
+   * tests and the browser simulator stay small); the servers' application
+   * files set UK100.
+   */
+  basketBooks: string;
+  /**
+   * Basket definitions file (JSON, see BasketFileSpec in
+   * reference/baskets.ts), read by the servers at start-up: its definitions
+   * replace built-in ones with the same id and add the rest. Empty = none.
+   */
+  basketFile: string;
+  /**
    * Comma separated rics to list futures on (quarterly expiries): equities
    * (single-stock futures) or synthetic indices (listed as if named in
    * `indices`). Each future and its underlying (an index's constituents)
@@ -219,6 +233,8 @@ export const DEFAULT_CONFIG: Readonly<ExchangeSimConfig> = Object.freeze({
   activeInstruments: 200,
   instruments: "",
   indices: "",
+  basketBooks: "",
+  basketFile: "",
   futures: "",
   futuresContracts: 2,
   options: "",

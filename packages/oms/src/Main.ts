@@ -10,6 +10,7 @@ import {
   createExchangeSimulator,
   ExchangeModule,
   loadExchangeSimConfig,
+  readBasketFile,
   type SimPermissionMode,
 } from "@heswell/exchange-sim";
 import { MetricsCollector } from "@heswell/trading-metrics";
@@ -43,8 +44,10 @@ export default async function main(
     persistenceBaseDir?: string;
   } = {},
 ) {
+  const simConfig = loadExchangeSimConfig(config);
   const sim = createExchangeSimulator({
-    config: loadExchangeSimConfig(config),
+    config: simConfig,
+    basketFile: readBasketFile(simConfig.basketFile),
   });
   const oms = createOms(sim.gateway, {
     config: loadOmsConfig(config),

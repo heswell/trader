@@ -115,6 +115,8 @@ export const EXCHANGE_TABLE_NAMES: readonly ExchangeTableName[] = [
   "simSession",
   "timeSeriesBuckets",
   "optionAnalytics",
+  "basketDefinitions",
+  "basketConstituents",
   "instrumentPrices",
 ];
 export const OMS_TABLE_NAMES: readonly OmsLocalTableName[] = [
@@ -359,6 +361,8 @@ export const createTradingTestData = ({
   const simSession = tableFor(exchangeTables.simSession);
   const timeSeriesBuckets = tableFor(exchangeTables.timeSeriesBuckets);
   const optionAnalytics = tableFor(exchangeTables.optionAnalytics);
+  const basketDefinitions = tableFor(exchangeTables.basketDefinitions);
+  const basketConstituents = tableFor(exchangeTables.basketConstituents);
   const omsTableMap = forEachTable(
     Object.keys(omsTables) as OmsTableName[],
     (name) => tableFor(omsTables[name]),
@@ -402,6 +406,8 @@ export const createTradingTestData = ({
     simSession: simSession.engineTable,
     timeSeriesBuckets: timeSeriesBuckets.engineTable,
     optionAnalytics: optionAnalytics.engineTable,
+    basketDefinitions: basketDefinitions.engineTable,
+    basketConstituents: basketConstituents.engineTable,
   });
   for (const name of Object.keys(omsTableMap) as OmsTableName[]) {
     omsService.tables.attach(name, omsTableMap[name].engineTable);
@@ -490,6 +496,8 @@ export const createTradingTestData = ({
     simSession,
     timeSeriesBuckets,
     optionAnalytics,
+    basketDefinitions,
+    basketConstituents,
     instrumentPrices: instrumentPricesJoin,
   };
   const exchangeSchemas = forEachTable(

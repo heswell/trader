@@ -51,6 +51,9 @@ export interface ExchangeTables {
   timeSeriesBuckets?: PublishTable;
   /** Option values and Greeks; omit to skip (see OptionAnalyticsPublisher). */
   optionAnalytics?: PublishTable;
+  /** Basket reference data; both or neither (see publishBaskets). */
+  basketDefinitions?: PublishTable;
+  basketConstituents?: PublishTable;
 }
 
 export interface PublisherOptions {

@@ -49,6 +49,12 @@ boards are now history, the code is the source of truth), **Superseded**.
 | Order ticket concept | Built | [page](https://claude.ai/artifact/MxNxyfCP55hoipn4bX9LHk) | [plan](https://claude.ai/artifact/D8tjXywxUAy7i94uyHne4F) | [order-ticket-concept](order-ticket-concept/README.md) |
 | Price ladder (following the market, header / footer, mid line, compact rows, queue view, Cancel all prompt; canvas holds the ladder as built only and is kept current) | Built (#170–#174); Following On \| Off, book in footer, orders beyond: building | [canvas](https://claude.ai/artifact/8M8CcNjsrJmJhhJ7WXNwQo) | | [price-ladder](price-ladder/README.md) |
 
+## Baskets
+
+| Design | Status | Canvas | Plan doc | Sources |
+| --- | --- | --- | --- | --- |
+| Basket trading (index definitions, weights grid, whole-basket check before sending, working view with schedule, slippage and retry) | Approved 2026-12-15; phase 1 in review | [canvas](https://claude.ai/artifact/HN7tPuSHMJ7D1Q7Bt7jhtf) | [plan](https://claude.ai/artifact/4mKzyp7CkXm8T54J2Gnouh) | [basket-trading](basket-trading/README.md) |
+
 ## Orders, fills and blotters
 
 | Design | Status | Canvas | Plan doc | Sources |

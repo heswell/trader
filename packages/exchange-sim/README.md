@@ -52,6 +52,8 @@ serverConfig.withModule(ExchangeModule(sim));   // starts ticking once its table
 | `bars` | `ric\|interval\|start` | OHLCV candles per instrument and `barIntervals` interval (`1s`, `5s`, `10s`, `1m`, `5m`), built from trades. The current bar updates in place on each flush; `barHistory` closed bars are kept per series (oldest deleted). Intervals are exchange-clock (wall) time; intervals with no trades are gaps. `barBackfill` seeds synthetic history at startup. |
 | `timeSeriesBuckets` | `subId\|field\|bucket` | M4 buckets (first / min / max / last and their times) of each time-series subscription, opened and moved by `setTimeSeriesWindow`, closed by `closeTimeSeries` or after a 60 s lease. A client filters a viewport on its `subId`. See docs/timeseries-downsampling.md. |
 | `optionAnalytics` | `ric` | Every `optionAnalyticsIntervalMs`, each listed option's model value (`theo`) and Greeks: Black-76 on the forward at the surface vol. `impliedVol` is the vol implied by the book's mid (a liquid strike) or the theoretical quote's; vols are as priced on the sim's clock and `baseVol` divides by √`timeScale`. Vega is per vol point, theta per calendar day. |
+| `basketDefinitions` | `basketId` | Indices a basket can be built from, written once at attach: name, currency, venue, number of names, where the weights come from, and whether every constituent has a live book (`basketBooks`). |
+| `basketConstituents` | `basketId\|ric` | Each definition's names and weights (fractions summing to 1), largest first, with a rank. |
 | `bookSamples` | `ric\|time` | Every `bookSampleIntervalMs`, a snapshot of each book's published top 5 levels: bid/ask/mid, spreadBps, touch sizes, top-5 cumulative depth, imbalance. `bookSampleHistory` samples per instrument. |
 
 See [docs/charting-data.md](../../docs/charting-data.md) for the chart data semantics.
@@ -128,6 +130,15 @@ nothing visible changed.
   `S × exp(futuresCarryRate × τ)`, times a basis that mean-reverts (sd `futuresBasisBps`, half-life
   `futuresBasisHalfLifeSec`); impact on a future goes into that basis. The roster is the equity one
   plus an always-on informed bot that trades the future back towards fair.
+- **Baskets.** Three built-in definitions a basket can be built from: UK 100 (every `XLON` equity, 97 names),
+  US 100 (`XNAS`, 101) and HK 80 (`XHKG`, 80). Names are generic, and weights are each name's simulated market value
+  (shares outstanding × reference price, in USD) over the total, so they are not a real index's weights. The
+  universe still has names that have left the real indices. `basketBooks` gives a definition's constituents live
+  books; the servers set `UK100` (49 books on top of the default 200). `basketFile` names a JSON file,
+  `{ "baskets": [{ "id": "UK100", "name": "FTSE 100", "constituents": [{ "ric": "AZN.L", "weight": 8.1 }, ...] }] }`:
+  weights in any positive unit, scaled to sum to 1. A definition replaces the built-in one with the same id; others
+  are added. An unknown or non-equity ric, a ric listed twice, a weight that is not positive or names in more than
+  one currency stop start-up, with every problem listed. The browser simulator reads no file.
 - **Options** (off by default). `options` lists equity rics or
   synthetic indices. Each gets European options on the next `optionsExpiries` (2) monthly expiries (third Friday at
   `sessionClose`), calls and puts on `optionsStrikes` (10) strikes each side of at-the-money. Strikes step by a 1 / 2 /
@@ -263,6 +274,8 @@ Set `exchangeSim.<key>` in application.conf, or `EXCHANGE_SIM_<UPPER_SNAKE_KEY>`
 | `activeInstruments` | 200 | Instruments with a live book. |
 | `instruments` | `""` | Comma-separated rics to simulate; overrides `activeInstruments`. |
 | `indices` | `""` | Comma-separated synthetic indices to publish (`STECH`, `SUK`); their constituents get books. |
+| `basketBooks` | `""` | Comma-separated basket definitions (`UK100`, `US100`, `HK80`, or an id from `basketFile`) whose constituents always get a live book, after the active set. The server configs set `UK100`. |
+| `basketFile` | `""` | Basket definitions file (JSON), read by the servers at start-up; see Baskets below. |
 | `futures` | `""` | Comma-separated equity rics or synthetic indices to list futures on (each future and its underlying, or the index's constituents, get a book). |
 | `futuresContracts` | 2 | Quarterly contracts listed per underlying. |
 | `options` | `""` | Comma-separated equity rics or synthetic indices to list options on. |
