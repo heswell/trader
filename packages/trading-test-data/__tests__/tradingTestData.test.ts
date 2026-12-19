@@ -150,7 +150,7 @@ describe("determinism", () => {
     expect(other.oms.getTable("parentOrders").data.length).toBe(1);
     expect(td.oms.getTable("parentOrders").data.length).toBe(0);
     other.dispose();
-    expect(td.engine.getTableList().length).toBe(56);
+    expect(td.engine.getTableList().length).toBe(59);
   });
 
   test("advance requires a manual clock", () => {
@@ -953,5 +953,52 @@ describe("order ticket rows (orderEntry)", () => {
       type: "ERROR_RESULT",
     });
     ds.unsubscribe();
+  });
+});
+
+describe("basket drafts", () => {
+  test("createBasket and editCell on basketLinePrices, as on the server", async () => {
+    const created = td.rpc(
+      "createBasket",
+      { definitionId: "UK100", side: "BUY", notional: 5_000_000 },
+      ADMIN,
+    );
+    expect(created).toMatchObject({ type: "SUCCESS_RESULT" });
+    const { basketId } = (created as { data: { basketId: string } }).data;
+    const baskets = td.oms.getTable("baskets");
+    const basket = baskets.findByKey(basketId);
+    expect(basket?.[baskets.map.owner]).toBe("admin");
+    expect(basket?.[baskets.map.strategy]).toBe("VWAP");
+    expect(basket?.[baskets.map.valueUsd] as number).toBeLessThanOrEqual(
+      5_000_000,
+    );
+    expect(basket?.[baskets.map.valueUsd] as number).toBeGreaterThan(4_900_000);
+
+    const lines = td.oms.getTable("basketLines");
+    const row = lines.data.find((r) => r[lines.map.basketId] === basketId);
+    const key = String(row?.[lines.map.key]);
+    setCurrentUser(ADMIN);
+    const ds = createDs(td.oms, "basketLinePrices");
+    await ds.subscribe({ range: RANGE }, () => undefined);
+    const edited = await ds.rpcRequest?.({
+      type: "VIEWPORT_RPC_CALL",
+      rpcName: "editCell",
+      namedParams: {},
+      params: { key, column: "weightPct", data: 1.5 },
+    } as never);
+    expect(edited).toMatchObject({ type: "SUCCESS_RESULT" });
+    expect(lines.findByKey(key)?.[lines.map.weightPct]).toBe(1.5);
+
+    // another user's editCell on the draft is refused
+    setCurrentUser({ name: "bob", authorizations: [] });
+    const bobDs = createDs(td.oms, "basketLinePrices");
+    await bobDs.subscribe({ range: RANGE }, () => undefined);
+    const refused = await bobDs.rpcRequest?.({
+      type: "VIEWPORT_RPC_CALL",
+      rpcName: "editCell",
+      namedParams: {},
+      params: { key, column: "weightPct", data: 9 },
+    } as never);
+    expect(refused).toMatchObject({ type: "ERROR_RESULT" });
   });
 });

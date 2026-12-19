@@ -30,6 +30,7 @@ const oms = createOms(sim.gateway, {
 | `src/flow/BackgroundFlow.ts` | Simulated "other traders". |
 | `src/flow/ClientFlow.ts`, `clientPersonas.ts` | Client bots: simulated clients sending algo orders. |
 | `src/flow/simScenarios.ts` | Connects the client bots to an in-process exchange: fair value, control log, scenario actions. |
+| `src/baskets/*` | Basket drafts: built from an index definition, sized by USD notional (see [Baskets](#baskets)). |
 | `src/modules/oms/*` | Vuu module: tables, RPC handler, edit session, permission filter. |
 | `src/notifications/OmsNotifier.ts` | Turns engine events into notifications: rejects, and risk-limit warnings / breaches. |
 | `src/modules/notifications/OmsNotificationModule.ts` | vuu-server's generic `NOTIFICATIONS` module fed by `OmsNotifier`. |
@@ -39,8 +40,8 @@ const oms = createOms(sim.gateway, {
 These are the `trading-schemas` OMS tables: `accounts`, `parentOrders`, `childOrders`, `fills`, `positions`, `pnlHistory`,
 `accountPnlHistory`, `clientBots`, `clientBotParams`, `limitEntities`, `limits`, `limitUtilisation`, `limitBreaches`,
 `limitBreachEvents`, `limitRequests`, `killSwitches`, `limitOverrides`, `limitSetup`, `limitChangeSets`,
-`limitChanges`, `limitTemplates`, `limitTemplateLimits`, `limitTemplateUses`, `limitTree`, plus the
-`positionPrices` join (positions ⟕ EXCHANGE prices).
+`limitChanges`, `limitTemplates`, `limitTemplateLimits`, `limitTemplateUses`, `limitTree`, `baskets`, `basketLines`,
+plus the `positionPrices` join (positions ⟕ EXCHANGE prices) and the `basketLinePrices` join (basketLines ⟕ prices).
 EXCHANGE must be registered first.
 
 - `accounts` is seeded with 3 desks, 5 traders and 7 accounts, plus the Sim clients desk (`SIM-CLIENTS`, owner
@@ -84,6 +85,30 @@ EXCHANGE must be registered first.
   the same way, and so are `limitTemplateUses` (`useId`) and `limitTree` (`nodeId`). `limitChangeSets` (`changeSetId`) is open to every user,
   since a set can span entities. So are `limitTemplates` (`templateId`) and `limitTemplateLimits`
   (`templateLimitKey`), since a template has no entity.
+
+- `baskets` (`basketId`, `BSK-<n>`) and `basketLines` (`basketId|ric`) are basket drafts. See [Baskets](#baskets).
+  A draft is seen only by its owner; a sent basket (a later phase) by everyone who can see its account.
+
+## Baskets
+
+A basket is an index definition (the EXCHANGE `basketDefinitions`: UK 100, US 100, HK 80, or one from
+`exchangeSim.basketFile`) sized by a USD notional. Phase 2 of the basket plan: drafts only, nothing is sent yet.
+
+- `createBasket` makes a draft with every constituent at its index weight. The account defaults to the first enabled
+  account the user may trade, the strategy to `VWAP`, the end time to the close.
+- Each included line gets weight × notional ÷ (price × USD rate), rounded **down** to the lot (HK board lots). The
+  price is last, else mid, else the reference price, taken whenever the basket changes. The quantities never add up
+  to more than the notional: when the weights add up to more than 100%, each is sized as its share of the total.
+  Whatever is not used is `cashUsd`.
+- Changing one weight never moves the others. `scaleBasketWeights` (*Scale the rest to 100%*) rescales the lines
+  whose weight was not set by hand (`edited` false), keeping their proportions. `resetBasketWeights` (*Reset to
+  index*) puts every weight back and removes added names. Leaving the remainder as cash needs no call.
+- Edited with `editCell`: on `baskets` the name, side, notional, account, strategy and endTime; on `basketLines` or
+  the `basketLinePrices` join the weightPct, leftOut and strategy (empty = the basket's). Other columns are refused.
+- `addBasketLine` adds an equity in the basket's currency, or puts back one left out at a new weight.
+- Only the owner can change or delete a draft; to anyone else its id does not exist.
+- Drafts are an OMS state extension (`baskets`): journaled on every change and kept in snapshots, so they survive a
+  restart. Quantities are sized again at the prices after the restart.
 
 ## Limits
 
@@ -227,6 +252,11 @@ viewport it has open.
 | `amendOrder` | `orderId, quantity?, price?, stopPrice?` | `{orderId, status}` | `stopPrice` only for a stop that has not triggered (`INVALID_STOP_PRICE` after). A waiting stop is amended at once (`REPLACED`). Otherwise status is `REPLACED`, or `PARTIALLY_FILLED` if the order already has fills, or `PENDING_REPLACE` with latency. Quantity must be at least `cumQty`. Risk is re-checked on the remaining quantity. |
 | `cancelOrder` | `orderId` | `{orderId, status}` | Status is `CANCELLED`, or `PENDING_CANCEL` with latency. |
 | `cancelAll` | `account?, ric?, side?` | `{orderIds}` | With no `account`, cancels the caller's own working orders. With `account`, cancels all working orders of that visible account (supervisor use). Orders with a request in flight are skipped. |
+| `createBasket` | `definitionId, side, notional, name?, account?, strategy?, endTime?` | `{basketId}` | A draft at the index weights (see [Baskets](#baskets)). `account` must be visible to the user. |
+| `addBasketLine` | `basketId, ric, weightPct` | `{basketId}` | An equity in the basket's currency not yet in it, or one left out. |
+| `scaleBasketWeights` | `basketId` | `{basketId}` | Scale the lines not set by hand so the weights add up to 100%. Refused when the hand-set weights reach 100%. |
+| `resetBasketWeights` | `basketId` | `{basketId}` | Back to the index weights; added names removed. |
+| `deleteBasket` | `basketId` | `{basketId}` | Owner only. |
 
 Errors to handle in the UI:
 
@@ -456,7 +486,8 @@ quality apply as for any client order (there is no second algo engine).
 
 ## Permissions
 
-Each OMS table and `positionPrices` has a Vuu permission function (`omsPermissionFunction`).
+Each OMS table and `positionPrices` has a Vuu permission function (`omsPermissionFunction`). `baskets`,
+`basketLines` and `basketLinePrices` use `basketsPermissionFunction`: a draft only for its owner.
 
 - It builds a `PermissionFilter("account", visibleAccounts)` per viewport from the logged-in user (`name` +
   `authorizations`).

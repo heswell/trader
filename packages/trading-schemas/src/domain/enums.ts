@@ -274,6 +274,17 @@ export const AlgoStrategy = Object.freeze({
 export type AlgoStrategy = ValueOf<typeof AlgoStrategy>;
 export const ALGO_STRATEGIES = values(AlgoStrategy);
 
+/**
+ * Where a basket is in its life. A draft is seen and edited only by its
+ * owner; sending it (a later phase) makes it visible to everyone who can see
+ * its account.
+ */
+export const BasketStatus = Object.freeze({
+  Draft: "DRAFT",
+} as const);
+export type BasketStatus = ValueOf<typeof BasketStatus>;
+export const BASKET_STATUSES = values(BasketStatus);
+
 /** Bot categories driven by the exchange-sim `setBotRate` admin RPC. */
 export const BotType = Object.freeze({
   MarketMaker: "MARKET_MAKER",

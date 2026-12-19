@@ -83,6 +83,16 @@ describe("OmsModule over the Vuu protocol", () => {
     },
     rics: () => sim.books.map((b) => b.ric),
     log: () => {},
+    basketDefinitions: () => [
+      {
+        id: "UKTEST",
+        name: "UK test",
+        currency: "GBX",
+        exchange: "XLON",
+        weightSource: "File",
+        constituents: [{ ric: "VOD.L", weight: 1 }],
+      },
+    ],
   });
   // Stand-alone OMS config (permissive auth over plain HTTP) on ephemeral
   // ports. Permissive auth grants no roles, so the test's credential provider
@@ -191,6 +201,8 @@ describe("OmsModule over the Vuu protocol", () => {
         "clientBots",
         "clientBotParams",
         "orderEntry",
+        "baskets",
+        "basketLines",
         "limitEntities",
         "limits",
         "limitUtilisation",
@@ -1338,6 +1350,105 @@ describe("OmsModule over the Vuu protocol", () => {
     ).toMatchObject({ type: "ERROR_RESULT" });
     expect(
       await alice.rpc(OMS_MODULE, vp, "closeOrderEntry", { entryId: key }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+  });
+
+  test("basket drafts: createBasket, editCell through basketLinePrices, owner only", async () => {
+    const lineColumns = [
+      "key",
+      "ric",
+      "owner",
+      "weightPct",
+      "quantity",
+      "valueUsd",
+      "bid",
+      "ask",
+    ];
+    const linesVp = await alice.createViewport(
+      OMS_MODULE,
+      "basketLinePrices",
+      lineColumns,
+    );
+    const created = await alice.rpc(OMS_MODULE, linesVp, "createBasket", {
+      definitionId: "UKTEST",
+      side: "BUY",
+      notional: 1_000_000,
+    });
+    expect(created.type).toBe("SUCCESS_RESULT");
+    const basketId = String(created.data?.basketId);
+    const key = `${basketId}|VOD.L`;
+    const first = await alice.row(
+      linesVp,
+      (r) => r.key === key && (r.quantity as number) > 0,
+    );
+    expect(first.valueUsd as number).toBeLessThanOrEqual(1_000_000);
+
+    // a line's weight is edited on the join; a joined column is not
+    expect(
+      await alice.rpc(OMS_MODULE, linesVp, "editCell", {
+        key,
+        column: "weightPct",
+        data: 50,
+      }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    await alice.row(linesVp, (r) => r.key === key && r.weightPct === 50);
+    expect(
+      await alice.rpc(OMS_MODULE, linesVp, "editCell", {
+        key,
+        column: "bid",
+        data: 1,
+      }),
+    ).toMatchObject({ type: "ERROR_RESULT" });
+
+    // the basket row, edited directly
+    const basketVp = await alice.createViewport(OMS_MODULE, "baskets", [
+      "basketId",
+      "owner",
+      "notional",
+      "strategy",
+      "status",
+    ]);
+    await alice.row(
+      basketVp,
+      (r) => r.basketId === basketId && r.strategy === "VWAP",
+    );
+    expect(
+      await alice.rpc(OMS_MODULE, basketVp, "editCell", {
+        key: basketId,
+        column: "notional",
+        data: 2_000_000,
+      }),
+    ).toMatchObject({ type: "SUCCESS_RESULT" });
+    await alice.row(
+      basketVp,
+      (r) => r.basketId === basketId && r.notional === 2_000_000,
+    );
+
+    // bob sees neither the draft nor its lines, and cannot change them
+    const bobBaskets = await bob.createViewport(OMS_MODULE, "baskets", [
+      "basketId",
+    ]);
+    const bobLines = await bob.createViewport(
+      OMS_MODULE,
+      "basketLinePrices",
+      lineColumns,
+    );
+    await Bun.sleep(100);
+    expect(bob.rowsOf(bobBaskets)).toEqual([]);
+    expect(bob.rowsOf(bobLines)).toEqual([]);
+    expect(
+      await bob.rpc(OMS_MODULE, bobLines, "editCell", {
+        key,
+        column: "weightPct",
+        data: 1,
+      }),
+    ).toMatchObject({ type: "ERROR_RESULT" });
+    expect(
+      await bob.rpc(OMS_MODULE, bobBaskets, "deleteBasket", { basketId }),
+    ).toMatchObject({ type: "ERROR_RESULT" });
+
+    expect(
+      await alice.rpc(OMS_MODULE, basketVp, "deleteBasket", { basketId }),
     ).toMatchObject({ type: "SUCCESS_RESULT" });
   });
 

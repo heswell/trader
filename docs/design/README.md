@@ -53,7 +53,7 @@ boards are now history, the code is the source of truth), **Superseded**.
 
 | Design | Status | Canvas | Plan doc | Sources |
 | --- | --- | --- | --- | --- |
-| Basket trading (index definitions, weights grid, whole-basket check before sending, working view with schedule, slippage and retry) | Approved 2026-12-15; phase 1 in review | [canvas](https://claude.ai/artifact/HN7tPuSHMJ7D1Q7Bt7jhtf) | [plan](https://claude.ai/artifact/4mKzyp7CkXm8T54J2Gnouh) | [basket-trading](basket-trading/README.md) |
+| Basket trading (index definitions, weights grid, whole-basket check before sending, working view with schedule, slippage and retry) | Approved 2026-12-15; phases 1–2 in review | [canvas](https://claude.ai/artifact/HN7tPuSHMJ7D1Q7Bt7jhtf) | [plan](https://claude.ai/artifact/4mKzyp7CkXm8T54J2Gnouh) | [basket-trading](basket-trading/README.md) |
 
 ## Orders, fills and blotters
 

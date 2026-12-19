@@ -2011,6 +2011,161 @@ export const orderEntry = defineTable({
 });
 
 /** Draft columns of orderEntry that editCell / updateOrderEntry may set. */
+/**
+ * Baskets: an index definition sized by USD notional, one row per basket.
+ * A draft is seen only by its owner; every row carries owner, account and
+ * status so the permission filter can tell (see the OMS README "Baskets").
+ */
+export const baskets = defineTable({
+  module: OMS_MODULE,
+  name: "baskets",
+  keyField: "basketId",
+  description:
+    "Baskets: an index definition sized by USD notional, its side, account and strategy, and totals over its lines.",
+  columns: [
+    { name: "basketId", dataType: "string" },
+    { name: "name", dataType: "string" },
+    {
+      name: "definitionId",
+      dataType: "string",
+      description: "The basketDefinitions row it was built from.",
+    },
+    { name: "owner", dataType: "string", description: "User who created it." },
+    { name: "account", dataType: "string" },
+    { name: "side", dataType: "string", description: "Side" },
+    {
+      name: "notional",
+      dataType: "double",
+      description: "Amount to trade, USD. Quantities never add up to more.",
+    },
+    {
+      name: "strategy",
+      dataType: "string",
+      description: "AlgoStrategy for every line without its own.",
+    },
+    {
+      name: "endTime",
+      dataType: "string",
+      description: "Session time HH:MM to finish by; empty = the close.",
+    },
+    { name: "status", dataType: "string", description: "BasketStatus" },
+    { name: "currency", dataType: "string" },
+    {
+      name: "lineCount",
+      dataType: "int",
+      description: "Lines included (not left out).",
+    },
+    { name: "leftOutCount", dataType: "int" },
+    {
+      name: "changedCount",
+      dataType: "int",
+      description: "Lines left out, added, or with a weight set by hand.",
+    },
+    {
+      name: "weightPct",
+      dataType: "double",
+      description: "Weights of the included lines added up, %.",
+    },
+    {
+      name: "valueUsd",
+      dataType: "double",
+      description: "Quantity x price of every included line, USD.",
+    },
+    {
+      name: "cashUsd",
+      dataType: "double",
+      description:
+        "Notional not used: rounding to the lot, and weights under 100%.",
+    },
+    { name: "created", dataType: "epochtimestamp" },
+    { name: "lastUpdate", dataType: "epochtimestamp" },
+  ],
+});
+
+/** A basket's lines: one per name, with its weight and quantity. */
+export const basketLines = defineTable({
+  module: OMS_MODULE,
+  name: "basketLines",
+  keyField: "key",
+  description:
+    "Each basket's names: index weight, weight, quantity at the sizing price; key 'basketId|ric' (see basketLineKey).",
+  joinFields: ["ric"],
+  columns: [
+    { name: "key", dataType: "string" },
+    { name: "basketId", dataType: "string" },
+    { name: "ric", dataType: "string" },
+    {
+      name: "owner",
+      dataType: "string",
+      description: "The basket's (for the permission filter).",
+    },
+    { name: "account", dataType: "string", description: "The basket's." },
+    { name: "status", dataType: "string", description: "The basket's." },
+    { name: "side", dataType: "string", description: "The basket's." },
+    {
+      name: "indexWeightPct",
+      dataType: "double",
+      description: "Weight in the index definition, %; 0 for an added name.",
+    },
+    { name: "weightPct", dataType: "double", description: "Weight, %." },
+    {
+      name: "leftOut",
+      dataType: "boolean",
+      description: "Not traded; its weight is kept for Put back.",
+    },
+    {
+      name: "added",
+      dataType: "boolean",
+      description: "Not in the index definition.",
+    },
+    {
+      name: "edited",
+      dataType: "boolean",
+      description: "Weight set by hand: Scale the rest to 100% leaves it.",
+    },
+    {
+      name: "quantity",
+      dataType: "long",
+      description:
+        "Weight x notional / (price x USD rate), rounded down to the lot; 0 when left out.",
+    },
+    {
+      name: "price",
+      dataType: "double",
+      description:
+        "Price the quantity was sized at: last, else mid, else reference.",
+    },
+    { name: "valueUsd", dataType: "double" },
+    { name: "lotSize", dataType: "int" },
+    {
+      name: "strategy",
+      dataType: "string",
+      description: "AlgoStrategy for this line; empty = the basket's.",
+    },
+    { name: "lastUpdate", dataType: "epochtimestamp" },
+  ],
+});
+
+/** Basket columns the owner edits on a draft (editCell). */
+export const BASKET_EDITABLE_COLUMNS = Object.freeze([
+  "name",
+  "side",
+  "notional",
+  "account",
+  "strategy",
+  "endTime",
+] as const);
+export type BasketEditableColumn = (typeof BASKET_EDITABLE_COLUMNS)[number];
+
+/** Basket line columns the owner edits on a draft (editCell). */
+export const BASKET_LINE_EDITABLE_COLUMNS = Object.freeze([
+  "weightPct",
+  "leftOut",
+  "strategy",
+] as const);
+export type BasketLineEditableColumn =
+  (typeof BASKET_LINE_EDITABLE_COLUMNS)[number];
+
 export const ORDER_ENTRY_EDITABLE_COLUMNS = Object.freeze([
   "ric",
   "side",
@@ -2233,6 +2388,22 @@ export const orderEntryPrices = defineJoin({
   description: "orderEntry x prices on ric (the order ticket).",
 });
 
+/**
+ * basketLines x prices on ric: the weights grid. Edits on this join write
+ * the basketLines columns (BasketService).
+ */
+export const basketLinePrices = defineJoin({
+  module: OMS_MODULE,
+  name: "basketLinePrices",
+  baseTable: basketLines,
+  joinTable: prices,
+  left: "ric",
+  right: "ric",
+  type: "LeftOuterJoin",
+  joinColumns: ["bid", "ask", "last", "close", "change", "changePct", "phase"],
+  description: "basketLines x prices on ric (the basket weights grid).",
+});
+
 export const exchangeTables = {
   instruments,
   prices,
@@ -2332,6 +2503,8 @@ export const omsTables = {
   clientBots,
   clientBotParams,
   orderEntry,
+  baskets,
+  basketLines,
   limitEntities,
   limits,
   limitUtilisation,
@@ -2353,6 +2526,7 @@ export const tradingJoins = {
   instrumentPrices,
   positionPrices,
   orderEntryPrices,
+  basketLinePrices,
 } as const;
 
 export type TradingTableName = keyof typeof tradingTables;
@@ -2370,6 +2544,8 @@ export type ChildOrderRow = RowOf<typeof childOrders>;
 export type FillRow = RowOf<typeof fills>;
 export type PositionRow = RowOf<typeof positions>;
 export type OrderEntryRow = RowOf<typeof orderEntry>;
+export type BasketRow = RowOf<typeof baskets>;
+export type BasketLineRow = RowOf<typeof basketLines>;
 export type BarRow = RowOf<typeof bars>;
 export type BookSampleRow = RowOf<typeof bookSamples>;
 export type TimeSeriesBucketRow = RowOf<typeof timeSeriesBuckets>;

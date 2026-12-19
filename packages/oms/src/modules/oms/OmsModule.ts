@@ -9,6 +9,8 @@ import {
 } from "@heswell/vuu-server";
 import { canAdminSim } from "@heswell/exchange-sim/engine";
 import {
+  BasketStatus,
+  basketLinePrices,
   OMS_MODULE,
   orderEntryPrices,
   positionPrices,
@@ -28,8 +30,8 @@ export interface OmsModuleOptions {
   /** Start the background flow / mark timers once all tables are loaded (default true). */
   autoStart?: boolean;
   /**
-   * Register the joins on EXCHANGE prices (positionPrices, and the order
-   * ticket's orderEntryPrices). Requires
+   * Register the joins on EXCHANGE prices (positionPrices, the order
+   * ticket's orderEntryPrices and the basket weights' basketLinePrices). Requires
    * the EXCHANGE module in the same server, registered first. Default true.
    */
   positionPrices?: boolean;
@@ -46,6 +48,8 @@ const TABLES: readonly OmsTableName[] = [
   "clientBots",
   "clientBotParams",
   "orderEntry",
+  "baskets",
+  "basketLines",
   "limitEntities",
   "limits",
   "limitUtilisation",
@@ -140,6 +144,23 @@ export const limitsPermissionFunction =
 export const orderEntryPermissionFunction: PermissionFunction = (viewport) =>
   PermissionFilter("user", new Set([viewport.user.name]));
 
+/**
+ * baskets / basketLines (and basketLinePrices): a draft only for its owner;
+ * a sent basket for everyone who can see its account, as orders are.
+ */
+export const basketsPermissionFunction =
+  (oms: OmsService): PermissionFunction =>
+  (viewport) => {
+    const user = viewport.user.name;
+    const access = oms.accessFor(viewport.user);
+    return PermissionFilter(
+      (row) =>
+        row.get("owner") === user ||
+        (row.get("status") !== BasketStatus.Draft &&
+          (access.all || access.accounts.has(String(row.get("account"))))),
+    );
+  };
+
 /** clientBots / clientBotParams: every row for sim admins, none otherwise. */
 export const clientBotsPermissionFunction =
   (oms: OmsService): PermissionFunction =>
@@ -188,6 +209,7 @@ export const OmsModule = (
   const permissionFunction = omsPermissionFunction(oms);
   const simAdminPermission = clientBotsPermissionFunction(oms);
   const limitsPermission = limitsPermissionFunction(oms);
+  const basketsPermission = basketsPermissionFunction(oms);
   const defs = createOmsTableDefs();
   const provider = (name: OmsTableName) => (table: ProviderTable) =>
     new OmsTableProvider(table, name, onLoad, onStop);
@@ -202,7 +224,9 @@ export const OmsModule = (
           ? limitsPermission
           : name === "orderEntry"
             ? orderEntryPermissionFunction
-            : permissionFunction;
+            : name === "baskets" || name === "basketLines"
+              ? basketsPermission
+              : permissionFunction;
     factory = factory.addTable(defs[name], provider(name), serviceFactory);
   }
   // Copied rows have already been through the source viewport's permission
@@ -219,6 +243,12 @@ export const OmsModule = (
       .addJoinTable(
         toServerJoinFactory(orderEntryPrices, {
           permissionFunction: orderEntryPermissionFunction,
+        }),
+        serviceFactory,
+      )
+      .addJoinTable(
+        toServerJoinFactory(basketLinePrices, {
+          permissionFunction: basketsPermission,
         }),
         serviceFactory,
       );

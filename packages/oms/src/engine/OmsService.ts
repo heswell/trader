@@ -1,4 +1,9 @@
-import { Random } from "@heswell/exchange-sim/engine";
+import { type BasketDefinition, Random } from "@heswell/exchange-sim/engine";
+import {
+  BASKET_STATE,
+  BasketService,
+  type BasketState,
+} from "../baskets/BasketService";
 import {
   type CheckLimitsRequest,
   type CheckLimitsResponse,
@@ -83,6 +88,8 @@ export interface OmsServiceOptions {
   logger?: OmsLogger;
   /** Engine warnings; defaults to logger.warn (tests capture them). */
   log?: (message: string) => void;
+  /** The EXCHANGE basket definitions baskets are built from (default none). */
+  basketDefinitions?: () => readonly BasketDefinition[];
 }
 
 /**
@@ -100,6 +107,8 @@ export class OmsService {
   readonly logger: OmsLogger;
   /** Order ticket rows (the orderEntry table). */
   readonly orderEntry: OrderEntryService;
+  /** Basket drafts (the baskets and basketLines tables). */
+  readonly baskets: BasketService;
   /** Breaches, temporary increases and kill switches. */
   readonly limitMonitor: LimitMonitor;
   /** Limit setup: edit sessions saved as change sets, approved by a checker. */
@@ -224,6 +233,19 @@ export class OmsService {
       tables: this.tables,
       accessFor: (user) => this.accessFor(user),
       clock: this.#clock,
+    });
+    this.baskets = new BasketService({
+      gateway: this.gateway,
+      tables: this.tables,
+      accessFor: (user) => this.accessFor(user),
+      accounts: () => this.engine.accounts.values(),
+      definitions: options.basketDefinitions ?? (() => []),
+      clock: this.#clock,
+      onStateChange: () => this.engine.touchState(BASKET_STATE),
+    });
+    this.engine.registerState(BASKET_STATE, {
+      exportState: () => this.baskets.exportState(),
+      restoreState: (state) => this.baskets.restoreState(state as BasketState),
     });
     if (config.pnlHistoryIntervalMs > 0) {
       this.pnlHistory = new PnlHistory(this.tables, {

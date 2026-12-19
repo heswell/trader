@@ -52,6 +52,7 @@ export default async function main(
   const oms = createOms(sim.gateway, {
     config: loadOmsConfig(config),
     rics: () => sim.books.map((book) => book.ric),
+    basketDefinitions: () => sim.basketDefinitions,
     logger: getLogger("trader.oms"),
   });
   // client bots: fair value, control log and scenario actions

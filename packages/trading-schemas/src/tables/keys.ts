@@ -47,6 +47,10 @@ export const bookEventKey = (ric: string, seq: number) => `${ric}${SEP}${seq}`;
 export const basketConstituentKey = (basketId: string, ric: string) =>
   `${basketId}${SEP}${ric}`;
 
+/** Key of a `basketLines` row. */
+export const basketLineKey = (basketId: string, ric: string) =>
+  `${basketId}${SEP}${ric}`;
+
 /** Key of a `pnlHistory` row. */
 export const pnlHistoryKey = (account: string, ric: string, time: number) =>
   `${account}${SEP}${ric}${SEP}${time}`;

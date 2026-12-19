@@ -13,6 +13,9 @@ import {
   connectClientFlowToSim,
   exchangeMetricsSource,
   handleClientAdminRpc,
+  handleBasketEditCell,
+  handleBasketRpc,
+  type BasketRpcName,
   handleLimitsRpc,
   type LimitsRpcName,
   handleOmsRpc,
@@ -29,6 +32,9 @@ import {
 import { canAdminSim } from "@heswell/exchange-sim/engine";
 import {
   CLIENT_ADMIN_RPC_NAMES,
+  BASKET_RPC_NAMES,
+  BasketStatus,
+  basketLinePrices,
   LIMITS_RPC_NAMES,
   EXCHANGE_ADMIN_RPC_NAMES,
   EXCHANGE_QUERY_RPC_NAMES,
@@ -86,7 +92,8 @@ export type ExchangeTableName =
 export type OmsLocalTableName =
   | OmsTableName
   | "positionPrices"
-  | "orderEntryPrices";
+  | "orderEntryPrices"
+  | "basketLinePrices";
 export type TradingLocalTableName =
   | ExchangeTableName
   | OmsLocalTableName
@@ -130,6 +137,8 @@ export const OMS_TABLE_NAMES: readonly OmsLocalTableName[] = [
   "clientBots",
   "clientBotParams",
   "orderEntry",
+  "baskets",
+  "basketLines",
   "limitEntities",
   "limits",
   "limitUtilisation",
@@ -147,6 +156,7 @@ export const OMS_TABLE_NAMES: readonly OmsLocalTableName[] = [
   "limitTree",
   "positionPrices",
   "orderEntryPrices",
+  "basketLinePrices",
 ];
 
 export const METRICS_TABLE_NAMES: readonly MetricsTableName[] = [
@@ -268,6 +278,8 @@ const isOmsRpc = (name: string): name is OmsRpcName =>
   (OMS_RPC_NAMES as readonly string[]).includes(name);
 const isOrderEntryRpc = (name: string): name is OrderEntryRpcName =>
   (ORDER_ENTRY_RPC_NAMES as readonly string[]).includes(name);
+const isBasketRpc = (name: string): name is BasketRpcName =>
+  (BASKET_RPC_NAMES as readonly string[]).includes(name);
 const isClientAdminRpc = (name: string): name is ClientAdminRpcName =>
   (CLIENT_ADMIN_RPC_NAMES as readonly string[]).includes(name);
 const isLimitsRpc = (name: string): name is LimitsRpcName =>
@@ -326,6 +338,7 @@ export const createTradingTestData = ({
   const omsService = new OmsService(sim.gateway, {
     config: { ...(seed === undefined ? {} : { seed }), ...omsConfig },
     rics: () => sim.books.map((book) => book.ric),
+    basketDefinitions: () => sim.basketDefinitions,
     clock: now,
   });
   // before the EXCHANGE tables attach, so `scenarios` lists the client ones
@@ -381,6 +394,12 @@ export const createTradingTestData = ({
   const orderEntryPricesJoin = joinTableFor(
     orderEntryPrices,
     omsTableMap.orderEntry,
+    prices,
+  );
+
+  const basketLinePricesJoin = joinTableFor(
+    basketLinePrices,
+    omsTableMap.basketLines,
     prices,
   );
 
@@ -442,6 +461,8 @@ export const createTradingTestData = ({
       return handleOmsRpc(omsService, rpcName, params, user);
     if (isOrderEntryRpc(rpcName))
       return handleOrderEntryRpc(omsService, rpcName, params, user);
+    if (isBasketRpc(rpcName))
+      return handleBasketRpc(omsService, rpcName, params, user);
     if (isClientAdminRpc(rpcName))
       return handleClientAdminRpc(omsService, rpcName, params, user);
     if (isLimitsRpc(rpcName))
@@ -526,6 +547,7 @@ export const createTradingTestData = ({
     ...omsTableMap,
     positionPrices: positionPricesJoin,
     orderEntryPrices: orderEntryPricesJoin,
+    basketLinePrices: basketLinePricesJoin,
   };
   const omsSchemas = forEachTable(
     OMS_TABLE_NAMES,
@@ -536,6 +558,7 @@ export const createTradingTestData = ({
     ...rpcServices(CLIENT_ADMIN_RPC_NAMES, () => oms),
     ...rpcServices(LIMITS_RPC_NAMES, () => oms),
     ...rpcServices(ORDER_ENTRY_RPC_NAMES, () => oms),
+    ...rpcServices(BASKET_RPC_NAMES, () => oms),
     {
       // As OmsRpcHandler: orders are only entered with createOrder.
       rpcName: "addRow",
@@ -600,6 +623,40 @@ export const createTradingTestData = ({
       },
     },
   ];
+  // Basket drafts edit their rows directly too (baskets, and the lines
+  // through basketLinePrices), written by BasketService.
+  const basketServices = (table: "baskets" | "basketLines"): RpcService[] => [
+    ...omsServices,
+    {
+      rpcName: "editCell",
+      service: async (request) => {
+        const user =
+          request.context.type === "VIEWPORT_CONTEXT"
+            ? oms.userForViewport(request.context.viewPortId)
+            : getCurrentUser();
+        return handleBasketEditCell(
+          omsService,
+          table,
+          request.params as { key?: unknown; column?: unknown; data?: unknown },
+          user,
+        ) as Awaited<ReturnType<RpcService["service"]>>;
+      },
+    },
+  ];
+  const basketsServices = basketServices("baskets");
+  const basketLinesServices = basketServices("basketLines");
+  // Basket drafts: the owner's only; a sent basket by account (as OmsModule).
+  const basketRows: PermissionFunction = (viewport) => {
+    const access = omsService.accessFor(viewport.user);
+    return PermissionFilter(
+      (row) =>
+        row.get("owner") === viewport.user.name ||
+        (row.get("status") !== BasketStatus.Draft &&
+          (access.all || access.accounts.has(String(row.get("account"))))),
+    );
+  };
+  const isBasketTable = (name: OmsLocalTableName) =>
+    name === "baskets" || name === "basketLines" || name === "basketLinePrices";
   const isOrderEntryTable = (name: OmsLocalTableName) =>
     name === "orderEntry" || name === "orderEntryPrices";
   // clientBots / clientBotParams: sim admins only (as OmsModule)
@@ -628,11 +685,15 @@ export const createTradingTestData = ({
     services: forEachTable(OMS_TABLE_NAMES, (name) =>
       isOrderEntryTable(name)
         ? orderEntryServices
-        : name === "limitSetup" || name === "limitTemplateLimits"
-          ? limitSetupServices
-          : name === "limitTree"
-            ? limitTreeServices
-            : omsServices,
+        : name === "baskets"
+          ? basketsServices
+          : isBasketTable(name)
+            ? basketLinesServices
+            : name === "limitSetup" || name === "limitTemplateLimits"
+              ? limitSetupServices
+              : name === "limitTree"
+                ? limitTreeServices
+                : omsServices,
     ),
     visualLinks: visualLinksFor<OmsLocalTableName>(omsTables, OMS_TABLE_NAMES),
     permissionFunctions: forEachTable(OMS_TABLE_NAMES, (name) =>
@@ -646,7 +707,9 @@ export const createTradingTestData = ({
             ? limitRows
             : isOrderEntryTable(name)
               ? ownRows
-              : permission,
+              : isBasketTable(name)
+                ? basketRows
+                : permission,
     ),
     onCreateDataSource,
     // beginEditSession uses the source table's hooks and services,
