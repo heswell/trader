@@ -23,9 +23,8 @@ const toRpcResult = (rpcName: BasketRpcName, result: OmsResult<unknown>) =>
     : rpcError(result.reason, result.text);
 
 /**
- * Transport-independent basket RPCs (createBasket, addBasketLine,
- * scaleBasketWeights, resetBasketWeights, deleteBasket), for the trading
- * server's OmsRpcHandler and the engine-local data.
+ * Transport-independent basket RPCs (see BASKET_RPC_NAMES), for the
+ * trading server's OmsRpcHandler and the engine-local data.
  */
 export const handleBasketRpc = (
   oms: OmsService,
@@ -56,9 +55,24 @@ export const handleBasketRpc = (
             validated.value as RpcRequestParams<"addBasketLine">,
           ),
         );
+      case RpcName.SendBasket:
+        return toRpcResult(
+          rpcName,
+          baskets.send(user, validated.value as RpcRequestParams<"sendBasket">),
+        );
+      case RpcName.RetryBasketLines:
+        return toRpcResult(
+          rpcName,
+          baskets.retry(
+            user,
+            validated.value as RpcRequestParams<"retryBasketLines">,
+          ),
+        );
       case RpcName.ScaleBasketWeights:
       case RpcName.ResetBasketWeights:
-      case RpcName.DeleteBasket: {
+      case RpcName.DeleteBasket:
+      case RpcName.CheckBasket:
+      case RpcName.CancelBasket: {
         const { basketId } =
           validated.value as RpcRequestParams<"deleteBasket">;
         const result =
@@ -66,7 +80,11 @@ export const handleBasketRpc = (
             ? baskets.scaleWeights(user, basketId)
             : rpcName === RpcName.ResetBasketWeights
               ? baskets.resetWeights(user, basketId)
-              : baskets.delete(user, basketId);
+              : rpcName === RpcName.CheckBasket
+                ? baskets.check(user, basketId)
+                : rpcName === RpcName.CancelBasket
+                  ? baskets.cancel(user, basketId)
+                  : baskets.delete(user, basketId);
         return toRpcResult(rpcName, result);
       }
     }

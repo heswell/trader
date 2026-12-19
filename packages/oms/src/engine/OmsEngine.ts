@@ -105,6 +105,8 @@ export interface ParentOrder extends OrderInfo {
   stopPrice?: number;
   /** STOP / STOP_LIMIT: OMS clock time the stop triggered (child sent). */
   triggeredAt?: number;
+  /** The basket that sent it. */
+  basketId?: string;
 }
 
 /**
@@ -264,6 +266,8 @@ export interface LimitOverrideRow {
 export interface RequestContext {
   user: string;
   access?: AccessScope;
+  /** A basket line's order: tagged with the basket (parentOrders.basketId). */
+  basketId?: string;
 }
 
 export type OmsResult<T> =
@@ -1151,6 +1155,35 @@ export class OmsEngine {
     return this.parents.get(orderId);
   }
 
+  /**
+   * Why createOrder would refuse an order's algo settings (strategy, end
+   * time, duration) now; undefined when they resolve, or for DMA.
+   */
+  algoParamsError(
+    request: CreateOrderRequest,
+  ): { reason: RejectReason; text: string } | undefined {
+    if ((request.strategy ?? AlgoStrategy.Dma) === AlgoStrategy.Dma) {
+      return undefined;
+    }
+    const resolved = resolveAlgoParams(
+      request,
+      this.#schedule(),
+      this.#clock(),
+    );
+    return resolved.ok
+      ? undefined
+      : { reason: resolved.reason, text: resolved.text };
+  }
+
+  /** A trader's parent order by its clOrdId (a basket resuming after a restart). */
+  findOrderByClOrdId(trader: string, clOrdId: string) {
+    if (!this.#clOrdIdsByTrader.get(trader)?.has(clOrdId)) return undefined;
+    for (const order of this.parents.values()) {
+      if (order.trader === trader && order.clOrdId === clOrdId) return order;
+    }
+    return undefined;
+  }
+
   getPosition(account: string, ric: string) {
     return this.positions.get(positionKey(account, ric));
   }
@@ -1477,6 +1510,7 @@ export class OmsEngine {
       strategy,
       ...(algo ? { algo, childSeq: 0 } : {}),
       ...(stop ? { stopPrice: request.stopPrice } : {}),
+      ...(ctx.basketId ? { basketId: ctx.basketId } : {}),
     };
     this.parents.set(parent.orderId, parent);
 
@@ -2215,6 +2249,7 @@ export class OmsEngine {
       targetQty: parent.algo ? parent.algo.targetQty : parent.state.quantity,
       stopPrice: parent.stopPrice ?? 0,
       triggeredAt: parent.triggeredAt ?? 0,
+      basketId: parent.basketId ?? "",
     });
   }
 

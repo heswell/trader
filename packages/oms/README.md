@@ -66,6 +66,7 @@ EXCHANGE must be registered first.
     filled by now; equals `quantity` for DMA). See [Algo orders](#algo-orders).
   - Stop columns: `stopPrice` (0 unless `STOP` / `STOP_LIMIT`) and `triggeredAt` (clock time the stop triggered;
     0 while waiting). See [Stop orders](#stop-orders).
+  - `basketId`: the basket that sent the order; empty otherwise. See [Baskets](#baskets).
 - `childOrders` holds the exchange-facing orders (`<orderId>-<n>`) with the exchange `exchangeOrderId`: one for a
   DMA order, many for an algo order.
 - `fills` has one row per execution (`execId`), keyed by parent `orderId` and `childOrderId`.
@@ -87,12 +88,13 @@ EXCHANGE must be registered first.
   (`templateLimitKey`), since a template has no entity.
 
 - `baskets` (`basketId`, `BSK-<n>`) and `basketLines` (`basketId|ric`) are basket drafts. See [Baskets](#baskets).
-  A draft is seen only by its owner; a sent basket (a later phase) by everyone who can see its account.
+  A draft is seen only by its owner; a sent basket by everyone who can see its account.
 
 ## Baskets
 
 A basket is an index definition (the EXCHANGE `basketDefinitions`: UK 100, US 100, HK 80, or one from
-`exchangeSim.basketFile`) sized by a USD notional. Phase 2 of the basket plan: drafts only, nothing is sent yet.
+`exchangeSim.basketFile`) sized by a USD notional, checked as a whole, then sent as one ordinary parent order per
+line.
 
 - `createBasket` makes a draft with every constituent at its index weight. The account defaults to the first enabled
   account the user may trade, the strategy to `VWAP`, the end time to the close.
@@ -107,8 +109,37 @@ A basket is an index definition (the EXCHANGE `basketDefinitions`: UK 100, US 10
   the `basketLinePrices` join the weightPct, leftOut and strategy (empty = the basket's). Other columns are refused.
 - `addBasketLine` adds an equity in the basket's currency, or puts back one left out at a new weight.
 - Only the owner can change or delete a draft; to anyone else its id does not exist.
-- Drafts are an OMS state extension (`baskets`): journaled on every change and kept in snapshots, so they survive a
-  restart. Quantities are sized again at the prices after the restart.
+- Baskets are an OMS state extension (`baskets`): journaled on every change and kept in snapshots, so they survive a
+  restart. Drafts are sized again at the prices after the restart; a sent basket's quantities are fixed.
+
+### Check and send
+
+- `checkBasket` checks every line as the order it would send: a `MARKET` parent, `DAY`, worked by the line's strategy
+  (else the basket's). It runs the account, kill switch, instrument and order checks (`staticReject`), then every
+  limit (`limitChecks`), and the algo settings as `createOrder` resolves them.
+- Gross position limits are added up over all the lines: one order at a time could not see the lines still to come,
+  so a basket over a gross limit is refused before its first order, even when every line fits on its own.
+- The result is on the rows (`checkState`, `checkText`, and the line's `maxQty`) and in the RPC's data:
+  - `BLOCKED`: the account cannot trade, the algo settings cannot work, or a line is over a limit. A basket never
+    overrides a limit, soft or hard: cut the line (to `maxQty`) or leave it out.
+  - `WARNING`: near a limit, a halted name (rejected when sent unless it resumes), or a line under one lot (not sent).
+  - The order rate is not checked: sending is paced below it.
+- Any change to the draft clears the check. `sendBasket` checks again first; a `WARNING` needs `confirmed`.
+- Sending is paced: `BASKET_SEND_RATE` (50) orders a second, `BASKET_SEND_BURST` (10) at once, and never past 80% of
+  an order rate limit on the account. `BasketService.step` runs on the OMS timer every `BASKET_STEP_MS` (100 ms).
+- Each line's order has `clOrdId` `basketId.ric.attempt` and `parentOrders.basketId`. After a restart a pending line
+  whose order already exists is linked to it, never sent twice.
+- A line rejected when sent (a halted name, a kill switch since the check) does not stop the others.
+  `retryBasketLines` sends rejected lines again as a new attempt, as the caller.
+- `cancelBasket` drops the lines not yet sent and cancels the working orders.
+- Status: `DRAFT`, then `SENDING` while lines wait their turn, `WORKING`, and `DONE` (or `CANCELLED`) once every
+  order has finished. Lines follow their orders (`lineStatus`, `filledQty`, `avgPx`, `arrivalPrice`, `targetQty`).
+  The basket adds them up: `filledValueUsd`, `filledPct` and `targetPct` of `sentValueUsd`, value-weighted
+  `slippageBps`, and counts by status. A finished order dropped by retention keeps its last values on the line.
+- Once sent, a basket is seen by everyone who can see its account; anyone who may trade the account can retry or
+  cancel it. Only the owner deletes it: a draft, or a finished basket (its orders stay).
+- Measured on an M2 with three UK 100 baskets working (291 VWAP orders): `stepAlgos` 1.2 ms p50, 4.1 ms p95 a slice;
+  `BasketService.step` writes only baskets that changed.
 
 ## Limits
 
@@ -256,7 +287,11 @@ viewport it has open.
 | `addBasketLine` | `basketId, ric, weightPct` | `{basketId}` | An equity in the basket's currency not yet in it, or one left out. |
 | `scaleBasketWeights` | `basketId` | `{basketId}` | Scale the lines not set by hand so the weights add up to 100%. Refused when the hand-set weights reach 100%. |
 | `resetBasketWeights` | `basketId` | `{basketId}` | Back to the index weights; added names removed. |
-| `deleteBasket` | `basketId` | `{basketId}` | Owner only. |
+| `deleteBasket` | `basketId` | `{basketId}` | Owner only: a draft, or a finished basket (its orders stay). |
+| `checkBasket` | `basketId` | `{basketId, state, messages, lines}` | The whole-basket check of a draft (see [Check and send](#check-and-send)). `lines` lists those not OK. |
+| `sendBasket` | `basketId, confirmed?` | as `checkBasket` | Checks again, then sends. Refused while `BLOCKED`; a `WARNING` needs `confirmed`. |
+| `retryBasketLines` | `basketId, rics?` | `{basketId}` | Send rejected lines again (all, or the comma-separated `rics`). |
+| `cancelBasket` | `basketId` | `{basketId}` | Drop unsent lines, cancel working orders. |
 
 Errors to handle in the UI:
 

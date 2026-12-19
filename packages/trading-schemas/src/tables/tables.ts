@@ -1219,6 +1219,11 @@ export const parentOrders = defineTable({
       description:
         "STOP / STOP_LIMIT: clock time the stop triggered and the order went to the exchange; 0 while waiting (and for other types).",
     },
+    {
+      name: "basketId",
+      dataType: "string",
+      description: "The basket that sent the order; empty for any other order.",
+    },
   ],
   links: [{ fromColumn: "account", toTable: "accounts", toColumn: "account" }],
 });
@@ -2077,6 +2082,63 @@ export const baskets = defineTable({
       description:
         "Notional not used: rounding to the lot, and weights under 100%.",
     },
+    {
+      name: "checkState",
+      dataType: "string",
+      description:
+        "BasketCheckState of the last checkBasket: empty, OK, WARNING or BLOCKED.",
+    },
+    {
+      name: "checkText",
+      dataType: "string",
+      description: "Why the basket is blocked or needs confirming.",
+    },
+    {
+      name: "sentBy",
+      dataType: "string",
+      description: "User who sent it; empty for a draft.",
+    },
+    { name: "sentAt", dataType: "epochtimestamp" },
+    {
+      name: "sentValueUsd",
+      dataType: "double",
+      description: "Value of the lines sent, at their sizing prices.",
+    },
+    {
+      name: "filledValueUsd",
+      dataType: "double",
+      description: "Filled quantity x average price of every line, USD.",
+    },
+    {
+      name: "filledPct",
+      dataType: "double",
+      description: "filledValueUsd / sentValueUsd, %.",
+    },
+    {
+      name: "targetPct",
+      dataType: "double",
+      description:
+        "Where the algo schedules say the basket should be by now, % of sentValueUsd.",
+    },
+    {
+      name: "slippageBps",
+      dataType: "double",
+      description:
+        "Value-weighted slippage of the fills against each order's arrival price, bps (positive = worse).",
+    },
+    {
+      name: "pendingCount",
+      dataType: "int",
+      description: "Lines waiting to be sent.",
+    },
+    { name: "workingCount", dataType: "int" },
+    { name: "filledCount", dataType: "int" },
+    { name: "rejectedCount", dataType: "int" },
+    {
+      name: "finishedCount",
+      dataType: "int",
+      description: "Lines whose order is finished, or that were not sent.",
+    },
     { name: "created", dataType: "epochtimestamp" },
     { name: "lastUpdate", dataType: "epochtimestamp" },
   ],
@@ -2141,6 +2203,57 @@ export const basketLines = defineTable({
       name: "strategy",
       dataType: "string",
       description: "AlgoStrategy for this line; empty = the basket's.",
+    },
+    {
+      name: "checkState",
+      dataType: "string",
+      description: "BasketCheckState of this line in the last checkBasket.",
+    },
+    {
+      name: "checkText",
+      dataType: "string",
+      description:
+        "The limit it breaks or is near, or why it will not be sent.",
+    },
+    {
+      name: "maxQty",
+      dataType: "long",
+      description:
+        "Largest quantity that stays within the line's own limits (cut to it); 0 = no limit applies.",
+    },
+    {
+      name: "lineStatus",
+      dataType: "string",
+      description:
+        "Once sent: PENDING, NOT_SENT or the order's OrdStatus; empty for a draft.",
+    },
+    {
+      name: "orderId",
+      dataType: "string",
+      description: "The line's parent order.",
+    },
+    {
+      name: "attempt",
+      dataType: "int",
+      description: "1 for the first send, then +1 per retry (in the clOrdId).",
+    },
+    { name: "filledQty", dataType: "long" },
+    { name: "avgPx", dataType: "double" },
+    { name: "arrivalPrice", dataType: "double" },
+    {
+      name: "targetQty",
+      dataType: "long",
+      description: "What the algo schedule says should be filled by now.",
+    },
+    {
+      name: "slippageBps",
+      dataType: "double",
+      description: "avgPx against arrivalPrice, bps (positive = worse).",
+    },
+    {
+      name: "text",
+      dataType: "string",
+      description: "The reject reason and text of the last attempt.",
     },
     { name: "lastUpdate", dataType: "epochtimestamp" },
   ],

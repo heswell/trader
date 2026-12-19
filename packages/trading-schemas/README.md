@@ -54,14 +54,14 @@ ModuleFactory.withNameSpace(EXCHANGE_MODULE)
 | Table | Key | Columns |
 |---|---|---|
 | `accounts` | `account` | name, desk, owner, currency, maxOrderQty, maxOrderNotional, maxPositionNotional, maxDeltaUsd (net delta per underlying), enabled |
-| `parentOrders` | `orderId` | clOrdId?, trader, *order columns*, version, notional, arrivalPrice, slippageBps, timeToFirstFill, timeToComplete, strategy, algoStart, algoEnd, participationPct, targetQty |
+| `parentOrders` | `orderId` | clOrdId?, trader, *order columns*, version, notional, arrivalPrice, slippageBps, timeToFirstFill, timeToComplete, strategy, algoStart, algoEnd, participationPct, targetQty, basketId |
 | `childOrders` | `childOrderId` | parentOrderId, exchangeOrderId?, *order columns* |
 | `fills` | `execId` | orderId (parent), childOrderId, tradeId, account, trader, ric, side, quantity, price, notional (includes contractMultiplier), currency, liquidity (ADDED \| REMOVED \| AUCTION \| SETTLEMENT), timestamp |
 | `positions` | `id` = `account\|ric` | account, ric, quantity (net), boughtQty, soldQty, avgCost, markPx, marketValue, realizedPnl, unrealizedPnl, totalPnl (value and P&L include contractMultiplier), currency, exchange, sector, instrumentType, underlying, marketValueUsd, totalPnlUsd, delta (shares equivalent), deltaUsd, gamma, vegaUsd (per vol point), lastUpdate |
 | `pnlHistory` | `id` = `account\|ric\|time` (`pnlHistoryKey`) | account, ric, time, quantity, avgCost, markPx, marketValue, realizedPnl, unrealizedPnl, totalPnl, grossExposure, netExposure, totalPnlUsd, marketValueUsd, currency |
 | `accountPnlHistory` | `id` = `account\|time` (`accountPnlHistoryKey`) | account, time, positions, realizedPnl, unrealizedPnl, totalPnl, grossExposure, netExposure (USD) |
-| `baskets` | `basketId` | name, definitionId, owner, account, side, notional (USD), strategy, endTime, status (`BasketStatus`), currency, lineCount, leftOutCount, changedCount, weightPct, valueUsd, cashUsd, created, lastUpdate |
-| `basketLines` | `key` = `basketId\|ric` (`basketLineKey`) | basketId, ric, owner, account, status, side (the basket's), indexWeightPct, weightPct, leftOut, added, edited, quantity, price (the sizing price), valueUsd, lotSize, strategy (empty = the basket's), lastUpdate |
+| `baskets` | `basketId` | name, definitionId, owner, account, side, notional (USD), strategy, endTime, status (`BasketStatus`), currency, lineCount, leftOutCount, changedCount, weightPct, valueUsd, cashUsd, checkState (`BasketCheckState`), checkText, sentBy, sentAt, sentValueUsd, filledValueUsd, filledPct, targetPct, slippageBps, pendingCount, workingCount, filledCount, rejectedCount, finishedCount, created, lastUpdate |
+| `basketLines` | `key` = `basketId\|ric` (`basketLineKey`) | basketId, ric, owner, account, status, side (the basket's), indexWeightPct, weightPct, leftOut, added, edited, quantity, price (the sizing price), valueUsd, lotSize, strategy (empty = the basket's), checkState, checkText, maxQty, lineStatus (PENDING, NOT_SENT or the order's OrdStatus), orderId, attempt, filledQty, avgPx, arrivalPrice, targetQty, slippageBps, text, lastUpdate |
 
 Chart data semantics: [docs/charting-data.md](../../docs/charting-data.md).
 

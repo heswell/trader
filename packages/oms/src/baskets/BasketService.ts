@@ -4,18 +4,27 @@ import {
   BASKET_EDITABLE_COLUMNS,
   BASKET_LINE_EDITABLE_COLUMNS,
   type AddBasketLineRequest,
+  type BasketCheckResponse,
+  BasketCheckState,
+  BasketLineStatus,
   type BasketResponse,
   BasketStatus,
+  isFinishedBasket,
+  isTerminalStatus,
+  OrdStatus,
+  type RetryBasketLinesRequest,
+  type SendBasketRequest,
+  type TradingPhase,
   basketFieldParams,
   basketLineFieldParams,
   basketLineKey,
   type CreateBasketRequest,
   InstrumentType,
   RejectReason,
-  type Side,
+  Side,
   usdPerUnit,
 } from "@heswell/trading-schemas";
-import type { OmsResult } from "../engine/OmsEngine";
+import type { OmsEngine, OmsResult, ParentOrder } from "../engine/OmsEngine";
 import type { OmsGateway } from "../engine/gateway";
 import type { TableSink } from "../modules/oms/TableSink";
 import {
@@ -24,6 +33,7 @@ import {
   type TradingUser,
 } from "../permissions/access";
 import { referencePrice } from "../risk/preTradeRisk";
+import { basketLineOrder, checkBasket } from "./basketCheck";
 
 /** A basket's name: its weight, and the quantity it was last sized to. */
 export interface BasketLine {
@@ -42,6 +52,22 @@ export interface BasketLine {
   price: number;
   valueUsd: number;
   lotSize: number;
+  /** The last checkBasket (cleared by any change to the draft). */
+  checkState: BasketCheckState;
+  checkText: string;
+  /** Largest quantity within the line's own limits; 0 = none. */
+  maxQty: number;
+  /** Once sent: PENDING, NOT_SENT or the order's status; "" for a draft. */
+  lineStatus: string;
+  orderId: string;
+  /** 0 until sent; +1 per retry. The clOrdId is basketId.ric.attempt. */
+  attempt: number;
+  filledQty: number;
+  avgPx: number;
+  arrivalPrice: number;
+  targetQty: number;
+  /** The reject of the last attempt. */
+  text: string;
 }
 
 export interface Basket {
@@ -58,8 +84,69 @@ export interface Basket {
   currency: string;
   created: number;
   lastUpdate: number;
+  checkState: BasketCheckState;
+  checkText: string;
+  /** Who sent it, and the user its pending lines are sent as (a retry's). */
+  sentBy: string;
+  sentAt: number;
+  sender?: TradingUser;
+  sentValueUsd: number;
+  cancelRequested: boolean;
   lines: BasketLine[];
 }
+
+/** Pace of sending: orders a second, and the most sent at once. */
+export const BASKET_SEND_RATE = 50;
+export const BASKET_SEND_BURST = 10;
+/** How often the OMS timer calls BasketService.step. */
+export const BASKET_STEP_MS = 100;
+/** Leave this share of an order rate limit to other orders. */
+const RATE_HEADROOM = 0.8;
+
+const NEW_LINE = {
+  strategy: "" as const,
+  quantity: 0,
+  price: 0,
+  valueUsd: 0,
+  checkState: BasketCheckState.None,
+  checkText: "",
+  maxQty: 0,
+  lineStatus: "",
+  orderId: "",
+  attempt: 0,
+  filledQty: 0,
+  avgPx: 0,
+  arrivalPrice: 0,
+  targetQty: 0,
+  text: "",
+};
+
+/** A basket saved before phase 3 lacks the send fields. */
+const restoredBasket = (saved: Basket): Basket => {
+  const b: Partial<Basket> & Pick<Basket, "lines"> = saved;
+  return {
+    checkState: BasketCheckState.None,
+    checkText: "",
+    sentBy: "",
+    sentAt: 0,
+    sentValueUsd: 0,
+    cancelRequested: false,
+    ...b,
+    lines: b.lines.map((l) => ({ ...NEW_LINE, ...l })),
+  } as Basket;
+};
+
+/** Sent lines whose order is finished, or that were never sent. */
+const isFinishedLine = (line: BasketLine) =>
+  line.lineStatus === BasketLineStatus.NotSent ||
+  (line.lineStatus !== BasketLineStatus.Pending &&
+    line.lineStatus !== "" &&
+    isTerminalStatus(line.lineStatus as OrdStatus));
+
+const slippageBps = (side: Side, avgPx: number, arrival: number) =>
+  avgPx > 0 && arrival > 0
+    ? ((side === Side.Buy ? avgPx - arrival : arrival - avgPx) / arrival) * 1e4
+    : 0;
 
 /** What BasketService persists (see OmsEngine.registerState). */
 export interface BasketState {
@@ -73,6 +160,17 @@ export const BASKET_STATE = "baskets";
 export const DEFAULT_BASKET_STRATEGY = AlgoStrategy.Vwap;
 
 export interface BasketServiceOptions {
+  /** Sends the line orders, and the check's risk context. */
+  engine: Pick<
+    OmsEngine,
+    | "accounts"
+    | "riskContext"
+    | "createOrder"
+    | "cancelOrder"
+    | "getOrder"
+    | "findOrderByClOrdId"
+    | "algoParamsError"
+  >;
   gateway: OmsGateway;
   tables: TableSink;
   accessFor: (user: TradingUser) => AccessScope;
@@ -108,6 +206,7 @@ const roundWeight = (pct: number) => Math.round(pct * 1e4) / 1e4;
  * under 100% the rest is cash. Changing one weight never moves the others.
  */
 export class BasketService {
+  readonly #engine: BasketServiceOptions["engine"];
   readonly #gateway: OmsGateway;
   readonly #tables: TableSink;
   readonly #accessFor: (user: TradingUser) => AccessScope;
@@ -117,8 +216,14 @@ export class BasketService {
   readonly #onStateChange: () => void;
   #baskets = new Map<string, Basket>();
   #seq = 0;
+  /** Send allowance (a token bucket at BASKET_SEND_RATE). */
+  #tokens = BASKET_SEND_BURST;
+  #tokensAt = 0;
+  /** What was last written per row, to skip unchanged writes on step. */
+  #written = new Map<string, string>();
 
   constructor(options: BasketServiceOptions) {
+    this.#engine = options.engine;
     this.#gateway = options.gateway;
     this.#tables = options.tables;
     this.#accessFor = options.accessFor;
@@ -171,17 +276,20 @@ export class BasketService {
       currency: definition.currency,
       created: now,
       lastUpdate: now,
+      checkState: BasketCheckState.None,
+      checkText: "",
+      sentBy: "",
+      sentAt: 0,
+      sentValueUsd: 0,
+      cancelRequested: false,
       lines: definition.constituents.map(({ ric, weight }) => ({
+        ...NEW_LINE,
         ric,
         indexWeightPct: roundWeight(weight * 100),
         weightPct: roundWeight(weight * 100),
         leftOut: false,
         added: false,
         edited: false,
-        strategy: "",
-        quantity: 0,
-        price: 0,
-        valueUsd: 0,
         lotSize: 1,
       })),
     };
@@ -233,16 +341,13 @@ export class BasketService {
       });
     } else {
       basket.lines.push({
+        ...NEW_LINE,
         ric: request.ric,
         indexWeightPct: 0,
         weightPct,
         leftOut: false,
         added: true,
         edited: true,
-        strategy: "",
-        quantity: 0,
-        price: 0,
-        valueUsd: 0,
         lotSize: instrument.lotSize,
       });
     }
@@ -290,7 +395,9 @@ export class BasketService {
     if (!owned.ok) return owned;
     const basket = owned.value;
     for (const line of basket.lines.filter((l) => l.added)) {
-      this.#tables.deleteRow("basketLines", basketLineKey(basketId, line.ric));
+      const key = basketLineKey(basketId, line.ric);
+      this.#tables.deleteRow("basketLines", key);
+      this.#written.delete(key);
     }
     basket.lines = basket.lines.filter((l) => !l.added);
     for (const line of basket.lines) {
@@ -304,8 +411,9 @@ export class BasketService {
     return { ok: true, value: { basketId } };
   }
 
+  /** Delete a draft, or a finished basket (its orders stay). Owner only. */
   delete(user: TradingUser, basketId: string): OmsResult<BasketResponse> {
-    const owned = this.#owned(user, basketId);
+    const owned = this.#owned(user, basketId, true);
     if (!owned.ok) return owned;
     const basket = owned.value;
     this.#baskets.delete(basketId);
@@ -313,8 +421,177 @@ export class BasketService {
       this.#tables.deleteRow("basketLines", basketLineKey(basketId, line.ric));
     }
     this.#tables.deleteRow("baskets", basketId);
+    this.#forget(basket);
     this.#onStateChange();
     return { ok: true, value: { basketId } };
+  }
+
+  /**
+   * Check the whole draft (see checkBasket): every line as the order it
+   * would send, and the gross limits added up over the lines. The result is
+   * written to the rows (checkState, checkText, maxQty).
+   */
+  check(user: TradingUser, basketId: string): OmsResult<BasketCheckResponse> {
+    const owned = this.#owned(user, basketId);
+    if (!owned.ok) return owned;
+    const basket = owned.value;
+    // sized at the prices now, as it will be sent
+    this.#write(basket);
+    return { ok: true, value: this.#check(user, basket) };
+  }
+
+  /**
+   * Check the draft again and send it: refused while BLOCKED, and a
+   * WARNING needs `confirmed`. Lines then go out at a set pace (see step),
+   * one MARKET parent order each, tagged with the basketId.
+   */
+  send(
+    user: TradingUser,
+    request: SendBasketRequest,
+  ): OmsResult<BasketCheckResponse> {
+    const owned = this.#owned(user, request.basketId);
+    if (!owned.ok) return owned;
+    const basket = owned.value;
+    this.#write(basket);
+    const result = this.#check(user, basket);
+    if (result.state === BasketCheckState.Blocked) {
+      return fail(
+        RejectReason.InvalidRequest,
+        `the basket is over a limit: ${this.#summary(result)}`,
+      );
+    }
+    if (result.state === BasketCheckState.Warning && !request.confirmed) {
+      return fail(
+        RejectReason.InvalidRequest,
+        `confirm to send: ${this.#summary(result)}`,
+      );
+    }
+    const now = this.#clock();
+    basket.status = BasketStatus.Sending;
+    basket.sentBy = user.name;
+    basket.sentAt = now;
+    basket.sender = { name: user.name, authorizations: user.authorizations };
+    for (const line of basket.lines) {
+      const send = !line.leftOut && line.quantity > 0;
+      line.lineStatus = send
+        ? BasketLineStatus.Pending
+        : BasketLineStatus.NotSent;
+      line.attempt = send ? 1 : 0;
+    }
+    basket.sentValueUsd = basket.lines
+      .filter((l) => l.lineStatus === BasketLineStatus.Pending)
+      .reduce((sum, l) => sum + l.valueUsd, 0);
+    basket.lastUpdate = now;
+    this.#write(basket);
+    this.#onStateChange();
+    this.step(now);
+    return { ok: true, value: result };
+  }
+
+  /**
+   * Send rejected lines again (all, or those in `rics`), as the caller: a
+   * new attempt, so a new clOrdId. Anyone who may trade the account.
+   */
+  retry(
+    user: TradingUser,
+    request: RetryBasketLinesRequest,
+  ): OmsResult<BasketResponse> {
+    const sent = this.#sentFor(user, request.basketId);
+    if (!sent.ok) return sent;
+    const basket = sent.value;
+    if (basket.status === BasketStatus.Cancelled || basket.cancelRequested) {
+      return fail(
+        RejectReason.InvalidRequest,
+        `basket ${basket.basketId} was cancelled`,
+      );
+    }
+    const rics = request.rics
+      ? new Set(request.rics.split(",").map((r) => r.trim()))
+      : undefined;
+    const lines = basket.lines.filter(
+      (l) => l.lineStatus === OrdStatus.Rejected && (!rics || rics.has(l.ric)),
+    );
+    if (lines.length === 0) {
+      return fail(RejectReason.InvalidRequest, "no rejected lines to retry");
+    }
+    for (const line of lines) {
+      Object.assign(line, {
+        lineStatus: BasketLineStatus.Pending,
+        attempt: line.attempt + 1,
+        orderId: "",
+        text: "",
+      });
+    }
+    basket.sender = { name: user.name, authorizations: user.authorizations };
+    basket.status = BasketStatus.Sending;
+    basket.lastUpdate = this.#clock();
+    this.#write(basket);
+    this.#onStateChange();
+    this.step();
+    return { ok: true, value: { basketId: basket.basketId } };
+  }
+
+  /**
+   * Cancel a sent basket: lines not yet sent are dropped and working orders
+   * cancelled. It is CANCELLED once every order has finished.
+   */
+  cancel(user: TradingUser, basketId: string): OmsResult<BasketResponse> {
+    const sent = this.#sentFor(user, basketId);
+    if (!sent.ok) return sent;
+    const basket = sent.value;
+    if (isFinishedBasket(basket.status)) {
+      return fail(
+        RejectReason.InvalidRequest,
+        `basket ${basketId} has finished`,
+      );
+    }
+    basket.cancelRequested = true;
+    const access = this.#accessFor(user);
+    for (const line of basket.lines) {
+      if (line.lineStatus === BasketLineStatus.Pending) {
+        line.lineStatus = BasketLineStatus.NotSent;
+        line.text = "cancelled before sending";
+      } else if (line.orderId && !isFinishedLine(line)) {
+        // an order already cancelling, or finishing, is not an error here
+        this.#engine.cancelOrder(
+          { orderId: line.orderId },
+          { user: user.name, access },
+        );
+      }
+    }
+    basket.lastUpdate = this.#clock();
+    this.#write(basket);
+    this.#onStateChange();
+    this.step();
+    return { ok: true, value: { basketId } };
+  }
+
+  /**
+   * Called on the OMS timer (BASKET_STEP_MS): send pending lines at the
+   * pace allowed, then follow every sent line's order and the basket
+   * totals. Writes only rows that changed.
+   */
+  step(now = this.#clock()) {
+    this.#tokens = Math.min(
+      BASKET_SEND_BURST,
+      this.#tokens + ((now - this.#tokensAt) * BASKET_SEND_RATE) / 1000,
+    );
+    this.#tokensAt = now;
+    let changed = false;
+    for (const basket of this.#baskets.values()) {
+      if (basket.status === BasketStatus.Draft) continue;
+      if (isFinishedBasket(basket.status) && !this.#hasLiveLines(basket)) {
+        continue;
+      }
+      const sent =
+        basket.status === BasketStatus.Sending && this.#sendPending(basket);
+      const followed = this.#follow(basket);
+      if (sent || followed) {
+        this.#write(basket);
+        changed = true;
+      }
+    }
+    if (changed) this.#onStateChange();
   }
 
   /**
@@ -360,7 +637,7 @@ export class BasketService {
     return { ok: true, value: { basketId: basket.basketId } };
   }
 
-  /** Size every basket again at today's prices (e.g. after a restart). */
+  /** Write every basket; drafts are sized again at today's prices. */
   resizeAll() {
     for (const basket of this.#baskets.values()) this.#write(basket);
   }
@@ -386,11 +663,9 @@ export class BasketService {
       this.#tables.deleteRow("baskets", basket.basketId);
     }
     this.#seq = state.seq;
+    this.#written.clear();
     this.#baskets = new Map(
-      state.baskets.map((b) => [
-        b.basketId,
-        { ...b, lines: b.lines.map((l) => ({ ...l })) },
-      ]),
+      state.baskets.map((b) => [b.basketId, restoredBasket(b)]),
     );
     this.resizeAll();
   }
@@ -445,20 +720,207 @@ export class BasketService {
     return { ok: true, value: { basket, value: parsed } };
   }
 
-  /** The caller's draft: anyone else's, or a sent basket, is refused. */
-  #owned(user: TradingUser, basketId: string): OmsResult<Basket> {
+  /**
+   * The caller's draft (or, with `finished`, their finished basket): anyone
+   * else's, or a sent basket, is refused.
+   */
+  #owned(
+    user: TradingUser,
+    basketId: string,
+    finished = false,
+  ): OmsResult<Basket> {
     const basket = this.#baskets.get(basketId);
     // someone else's draft is reported as missing: its id is not theirs to see
     if (!basket || basket.owner !== user.name) {
       return fail(RejectReason.InvalidRequest, `no basket ${basketId}`);
     }
-    if (basket.status !== BasketStatus.Draft) {
+    if (
+      basket.status !== BasketStatus.Draft &&
+      !(finished && isFinishedBasket(basket.status))
+    ) {
       return fail(
         RejectReason.InvalidRequest,
         `basket ${basketId} has been sent`,
       );
     }
     return { ok: true, value: basket };
+  }
+
+  /**
+   * A sent basket the caller may act on: they can see its account (else it
+   * is missing to them) and trade it.
+   */
+  #sentFor(user: TradingUser, basketId: string): OmsResult<Basket> {
+    const basket = this.#baskets.get(basketId);
+    const access = this.#accessFor(user);
+    const visible =
+      basket &&
+      (basket.owner === user.name ||
+        (basket.status !== BasketStatus.Draft &&
+          canSeeAccount(access, basket.account)));
+    if (!basket || !visible) {
+      return fail(RejectReason.InvalidRequest, `no basket ${basketId}`);
+    }
+    if (basket.status === BasketStatus.Draft) {
+      return fail(
+        RejectReason.InvalidRequest,
+        `basket ${basketId} has not been sent`,
+      );
+    }
+    if (!access.canExecute || !canSeeAccount(access, basket.account)) {
+      return fail(
+        RejectReason.PermissionDenied,
+        `${user.name} may not trade account ${basket.account}`,
+      );
+    }
+    return { ok: true, value: basket };
+  }
+
+  #check(user: TradingUser, basket: Basket): BasketCheckResponse {
+    const result = checkBasket(
+      basket,
+      this.#accessFor(user),
+      this.#engine,
+      (ric) =>
+        (this.#gateway.getTopOfBook(ric)?.phase ??
+          this.#gateway.getPhase(ric)) as TradingPhase | undefined,
+    );
+    basket.checkState = result.state;
+    basket.checkText = result.messages.join("; ");
+    for (const line of basket.lines) {
+      const checked = result.lines.get(line.ric);
+      line.checkState = checked?.state ?? BasketCheckState.None;
+      line.checkText = checked?.text ?? "";
+      line.maxQty = checked?.maxQty ?? 0;
+    }
+    this.#write(basket);
+    this.#onStateChange();
+    return {
+      basketId: basket.basketId,
+      state: result.state,
+      messages: result.messages,
+      lines: [...result.lines.values()].filter(
+        (l) => l.state !== BasketCheckState.Ok,
+      ),
+    };
+  }
+
+  /** The reasons of a check, for an RPC error: the worst ones only. */
+  #summary(result: BasketCheckResponse) {
+    const lines = result.lines
+      .filter((l) => l.state === result.state)
+      .map((l) => `${l.ric}: ${l.text}`);
+    const all = [...result.messages, ...lines];
+    return all.length > 5
+      ? `${all.slice(0, 5).join("; ")}; and ${all.length - 5} more`
+      : all.join("; ");
+  }
+
+  /**
+   * Send pending lines while the send allowance and the account's order
+   * rate limits leave room. Returns whether anything changed.
+   */
+  #sendPending(basket: Basket) {
+    const sender = basket.sender ?? { name: basket.sentBy, authorizations: [] };
+    const access = this.#accessFor(sender);
+    let changed = false;
+    for (const line of basket.lines) {
+      if (line.lineStatus !== BasketLineStatus.Pending) continue;
+      if (this.#tokens < 1 || this.#rateFull(basket.account, line.ric)) break;
+      const clOrdId = `${basket.basketId}.${line.ric}.${line.attempt}`;
+      // after a restart the order may already exist: never send it twice
+      const existing = this.#engine.findOrderByClOrdId(sender.name, clOrdId);
+      if (existing) {
+        line.orderId = existing.orderId;
+        this.#followLine(basket, line, existing);
+        changed = true;
+        continue;
+      }
+      this.#tokens -= 1;
+      const result = this.#engine.createOrder(
+        { ...basketLineOrder(basket, line), clOrdId },
+        { user: sender.name, access, basketId: basket.basketId },
+      );
+      changed = true;
+      if (result.ok) {
+        line.orderId = result.value.orderId;
+        line.lineStatus = result.value.status;
+        line.text = "";
+      } else {
+        line.orderId = result.orderId ?? "";
+        line.lineStatus = OrdStatus.Rejected;
+        line.text = `${result.reason}: ${result.text}`;
+      }
+    }
+    return changed;
+  }
+
+  /** An order rate limit on the account is (nearly) used up. */
+  #rateFull(account: string, ric: string) {
+    const rates = this.#engine.riskContext(account, ric).totals?.rate ?? [];
+    return rates.some(
+      (r) => r.count + 1 > Math.max(1, Math.floor(r.soft * RATE_HEADROOM)),
+    );
+  }
+
+  /** Follow every sent line's order; move the basket on. Returns whether anything changed. */
+  #follow(basket: Basket) {
+    let changed = false;
+    for (const line of basket.lines) {
+      if (!line.orderId) continue;
+      const order = this.#engine.getOrder(line.orderId);
+      // a finished order dropped by retention keeps its last values here
+      if (order) changed = this.#followLine(basket, line, order) || changed;
+    }
+    const status = basket.lines.some(
+      (l) => l.lineStatus === BasketLineStatus.Pending,
+    )
+      ? BasketStatus.Sending
+      : basket.lines.every((l) => l.leftOut || isFinishedLine(l))
+        ? basket.cancelRequested
+          ? BasketStatus.Cancelled
+          : BasketStatus.Done
+        : BasketStatus.Working;
+    if (status !== basket.status) {
+      basket.status = status;
+      basket.lastUpdate = this.#clock();
+      changed = true;
+    }
+    return changed;
+  }
+
+  #followLine(basket: Basket, line: BasketLine, order: ParentOrder) {
+    const { state } = order;
+    const next = {
+      lineStatus: state.status,
+      filledQty: state.cumQty,
+      avgPx: state.avgPx,
+      arrivalPrice: order.arrivalPrice ?? 0,
+      targetQty: order.algo ? order.algo.targetQty : state.quantity,
+      text:
+        state.status === OrdStatus.Rejected
+          ? `${state.rejectReason ?? ""}: ${state.text ?? ""}`
+          : line.text,
+    };
+    const changed = (Object.keys(next) as (keyof typeof next)[]).some(
+      (k) => line[k] !== next[k],
+    );
+    if (changed) {
+      Object.assign(line, next);
+      basket.lastUpdate = this.#clock();
+    }
+    return changed;
+  }
+
+  #hasLiveLines(basket: Basket) {
+    return basket.lines.some((l) => l.orderId && !isFinishedLine(l));
+  }
+
+  #forget(basket: Basket) {
+    this.#written.delete(basket.basketId);
+    for (const line of basket.lines) {
+      this.#written.delete(basketLineKey(basket.basketId, line.ric));
+    }
   }
 
   #defaultAccount(access: AccessScope) {
@@ -470,16 +932,142 @@ export class BasketService {
     return "";
   }
 
+  /** A draft changed: its last check no longer holds. */
   #changed(basket: Basket) {
     basket.lastUpdate = this.#clock();
+    basket.checkState = BasketCheckState.None;
+    basket.checkText = "";
+    for (const line of basket.lines) {
+      Object.assign(line, {
+        checkState: BasketCheckState.None,
+        checkText: "",
+        maxQty: 0,
+      });
+    }
     this.#write(basket);
     this.#onStateChange();
   }
 
-  /** Size the basket at the current prices and write its rows. */
+  /** Write the basket's rows; a draft is sized at the current prices first. */
   #write(basket: Basket) {
     const included = basket.lines.filter((l) => !l.leftOut);
     const weightSum = included.reduce((sum, l) => sum + l.weightPct, 0);
+    if (basket.status === BasketStatus.Draft) this.#size(basket, weightSum);
+    const valueUsd = included.reduce((sum, l) => sum + l.valueUsd, 0);
+    const sent = basket.lines.filter((l) => l.attempt > 0);
+    const usd = (ric: string) => {
+      const instrument = this.#gateway.getInstrument(ric);
+      return instrument ? usdPerUnit(instrument) : 0;
+    };
+    let filledValueUsd = 0;
+    let targetValueUsd = 0;
+    let slippageWeighted = 0;
+    for (const line of sent) {
+      const rate = usd(line.ric);
+      const filled = line.filledQty * line.avgPx * rate;
+      filledValueUsd += filled;
+      targetValueUsd += line.targetQty * line.price * rate;
+      slippageWeighted +=
+        filled * slippageBps(basket.side, line.avgPx, line.arrivalPrice);
+    }
+    const pct = (n: number) =>
+      basket.sentValueUsd > 0 ? (n / basket.sentValueUsd) * 100 : 0;
+    const count = (pred: (l: BasketLine) => boolean) =>
+      sent.filter(pred).length;
+    this.#writeRow("baskets", basket.basketId, {
+      basketId: basket.basketId,
+      name: basket.name,
+      definitionId: basket.definitionId,
+      owner: basket.owner,
+      account: basket.account,
+      side: basket.side,
+      notional: basket.notional,
+      strategy: basket.strategy,
+      endTime: basket.endTime,
+      status: basket.status,
+      currency: basket.currency,
+      lineCount: included.length,
+      leftOutCount: basket.lines.length - included.length,
+      changedCount: basket.lines.filter((l) => l.leftOut || l.added || l.edited)
+        .length,
+      weightPct: roundWeight(weightSum),
+      valueUsd,
+      cashUsd: Math.max(0, basket.notional - valueUsd),
+      checkState: basket.checkState,
+      checkText: basket.checkText,
+      sentBy: basket.sentBy,
+      sentAt: basket.sentAt,
+      sentValueUsd: basket.sentValueUsd,
+      filledValueUsd,
+      filledPct: pct(filledValueUsd),
+      targetPct: pct(targetValueUsd),
+      slippageBps: filledValueUsd > 0 ? slippageWeighted / filledValueUsd : 0,
+      pendingCount: count((l) => l.lineStatus === BasketLineStatus.Pending),
+      workingCount: count(
+        (l) =>
+          l.lineStatus !== BasketLineStatus.Pending &&
+          l.lineStatus !== BasketLineStatus.NotSent &&
+          !isFinishedLine(l),
+      ),
+      filledCount: count((l) => l.lineStatus === OrdStatus.Filled),
+      rejectedCount: count((l) => l.lineStatus === OrdStatus.Rejected),
+      finishedCount: basket.lines.filter((l) => !l.leftOut && isFinishedLine(l))
+        .length,
+      created: basket.created,
+      lastUpdate: basket.lastUpdate,
+    });
+    for (const line of basket.lines) {
+      const key = basketLineKey(basket.basketId, line.ric);
+      this.#writeRow("basketLines", key, {
+        key,
+        basketId: basket.basketId,
+        ric: line.ric,
+        owner: basket.owner,
+        account: basket.account,
+        status: basket.status,
+        side: basket.side,
+        indexWeightPct: line.indexWeightPct,
+        weightPct: line.weightPct,
+        leftOut: line.leftOut,
+        added: line.added,
+        edited: line.edited,
+        quantity: line.quantity,
+        price: line.price,
+        valueUsd: line.valueUsd,
+        lotSize: line.lotSize,
+        strategy: line.strategy,
+        checkState: line.checkState,
+        checkText: line.checkText,
+        maxQty: line.maxQty,
+        lineStatus: line.lineStatus,
+        orderId: line.orderId,
+        attempt: line.attempt,
+        filledQty: line.filledQty,
+        avgPx: line.avgPx,
+        arrivalPrice: line.arrivalPrice,
+        targetQty: line.targetQty,
+        slippageBps: slippageBps(basket.side, line.avgPx, line.arrivalPrice),
+        text: line.text,
+        lastUpdate: basket.lastUpdate,
+      });
+    }
+  }
+
+  /** Write a row unless it is what was last written. */
+  #writeRow(
+    table: "baskets" | "basketLines",
+    key: string,
+    row: Record<string, unknown>,
+  ) {
+    const seen = JSON.stringify(row);
+    if (this.#written.get(key) === seen) return;
+    this.#written.set(key, seen);
+    if (table === "baskets") this.#tables.basket(row);
+    else this.#tables.basketLine(row);
+  }
+
+  /** Size a draft's lines at the current prices (see the class comment). */
+  #size(basket: Basket, weightSum: number) {
     const scale = weightSum > 100 ? 100 / weightSum : 1;
     for (const line of basket.lines) {
       const instrument = this.#gateway.getInstrument(line.ric);
@@ -507,51 +1095,6 @@ export class BasketService {
         price,
         valueUsd: quantity * price * rate,
         lotSize: lot,
-      });
-    }
-    const valueUsd = included.reduce((sum, l) => sum + l.valueUsd, 0);
-    this.#tables.basket({
-      basketId: basket.basketId,
-      name: basket.name,
-      definitionId: basket.definitionId,
-      owner: basket.owner,
-      account: basket.account,
-      side: basket.side,
-      notional: basket.notional,
-      strategy: basket.strategy,
-      endTime: basket.endTime,
-      status: basket.status,
-      currency: basket.currency,
-      lineCount: included.length,
-      leftOutCount: basket.lines.length - included.length,
-      changedCount: basket.lines.filter((l) => l.leftOut || l.added || l.edited)
-        .length,
-      weightPct: roundWeight(weightSum),
-      valueUsd,
-      cashUsd: Math.max(0, basket.notional - valueUsd),
-      created: basket.created,
-      lastUpdate: basket.lastUpdate,
-    });
-    for (const line of basket.lines) {
-      this.#tables.basketLine({
-        key: basketLineKey(basket.basketId, line.ric),
-        basketId: basket.basketId,
-        ric: line.ric,
-        owner: basket.owner,
-        account: basket.account,
-        status: basket.status,
-        side: basket.side,
-        indexWeightPct: line.indexWeightPct,
-        weightPct: line.weightPct,
-        leftOut: line.leftOut,
-        added: line.added,
-        edited: line.edited,
-        quantity: line.quantity,
-        price: line.price,
-        valueUsd: line.valueUsd,
-        lotSize: line.lotSize,
-        strategy: line.strategy,
-        lastUpdate: basket.lastUpdate,
       });
     }
   }
