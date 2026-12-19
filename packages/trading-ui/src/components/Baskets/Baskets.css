@@ -1,0 +1,734 @@
+/* Baskets: the page, the panel and their dialogs (docs/design/basket-trading). */
+
+.tradingBaskets,
+.tradingNewBasket {
+  /* the grid's selected-row colour, legible in dark (as the option chain) */
+  --tradingBaskets-selected: color-mix(
+    in srgb,
+    var(--salt-palette-accent-strongest, var(--salt-accent-background)) 28%,
+    var(--salt-container-primary-background)
+  );
+}
+
+.tradingBaskets {
+  --tradingBaskets-line: var(--salt-separable-tertiary-borderColor);
+  --tradingBaskets-muted: var(--salt-content-secondary-foreground);
+  --tradingBaskets-error: var(--salt-status-error-foreground-informative);
+  /* a tint, legible in dark (the design's --negbg) */
+  --tradingBaskets-errorBg: color-mix(
+    in srgb,
+    var(--salt-status-error-foreground-informative) 12%,
+    var(--salt-container-primary-background)
+  );
+  --tradingBaskets-warning: var(--salt-status-warning-foreground-informative);
+  --tradingBaskets-warningBg: var(--salt-status-warning-background);
+  --tradingBaskets-edited: var(--salt-accent-borderColor);
+  --tradingBaskets-track: var(--salt-separable-secondary-borderColor);
+  --tradingBaskets-bar: var(--salt-status-info-foreground-informative);
+  --tradingBaskets-done: var(--salt-status-success-foreground-informative);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tradingBaskets *,
+.tradingNewBasket *,
+.tradingCheckSend * {
+  box-sizing: border-box;
+}
+
+.tradingBaskets-toolbar {
+  align-items: center;
+  border-bottom: 1px solid var(--tradingBaskets-line);
+  display: flex;
+  flex: none;
+  gap: var(--salt-spacing-100);
+  height: 40px;
+  padding: 0 var(--salt-spacing-100);
+}
+
+.tradingBaskets-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.tradingBaskets-spacer,
+.tradingBasketDraft-spacer,
+.tradingBasketSent-spacer {
+  flex: 1;
+}
+
+.tradingBaskets-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.tradingBaskets-detail {
+  border-left: 1px solid var(--tradingBaskets-line);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tradingBaskets-empty {
+  align-items: flex-start;
+  color: var(--tradingBaskets-muted);
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  padding: var(--salt-spacing-200);
+}
+
+.tradingBaskets-picker {
+  width: 220px;
+}
+
+/* the list */
+
+.tradingBasketList {
+  flex: none;
+  overflow: auto;
+  width: 232px;
+}
+
+.tradingBasketList-heading {
+  color: var(--tradingBaskets-muted);
+  font-size: 11px;
+  font-weight: 700;
+  margin: 0;
+  padding: 10px 10px 4px;
+}
+
+.tradingBasketList-item {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--tradingBaskets-line);
+  color: inherit;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  padding: 8px 10px;
+  text-align: left;
+  width: 100%;
+}
+
+.tradingBasketList-item:hover {
+  background: var(--salt-selectable-background-hover);
+}
+
+.tradingBasketList-item[aria-pressed="true"] {
+  background: var(--tradingBaskets-selected);
+}
+
+.tradingBasketList-item:focus-visible {
+  outline: var(--salt-focused-outline);
+  outline-offset: -2px;
+}
+
+.tradingBasketList-item b {
+  display: block;
+  font-weight: 700;
+}
+
+.tradingBasketList-summary,
+.tradingBasketList-pct,
+.tradingBasketList-empty {
+  color: var(--tradingBaskets-muted);
+}
+
+.tradingBasketList-empty {
+  padding: 10px;
+}
+
+.tradingBasketList-progress {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.tradingBasketList-track,
+.tradingBasketSent-track {
+  background: var(--tradingBaskets-track);
+  border-radius: 2px;
+  display: inline-block;
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.tradingBasketList-track i,
+.tradingBasketSent-track i {
+  background: var(--tradingBaskets-bar);
+  display: block;
+  height: 100%;
+}
+
+.tradingBasketList-track i[data-done] {
+  background: var(--tradingBaskets-done);
+}
+
+/* a draft */
+
+.tradingBasketDraft,
+.tradingBasketSent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.tradingBasketDraft-header,
+.tradingBasketSent-header {
+  align-items: center;
+  border-bottom: 1px solid var(--tradingBaskets-line);
+  display: flex;
+  flex: none;
+  gap: var(--salt-spacing-100);
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: var(--salt-spacing-75) var(--salt-spacing-100);
+  white-space: nowrap;
+}
+
+.tradingBasketDraft-actions {
+  display: flex;
+  gap: var(--salt-spacing-100);
+  margin-left: auto;
+}
+
+.tradingBasketDraft-name {
+  width: 150px;
+}
+
+.tradingBasketDraft-notional {
+  text-align: right;
+  width: 110px;
+}
+
+.tradingBasketDraft-notional input {
+  text-align: right;
+}
+
+.tradingBasketDraft-account {
+  width: 130px;
+}
+
+.tradingBasketDraft-strategy {
+  width: 86px;
+}
+
+.tradingBasketDraft-until {
+  width: 64px;
+}
+
+.tradingBasketDraft-label,
+.tradingBasketDraft-muted,
+.tradingBasketDraft-unit,
+.tradingBasketDraft-note {
+  color: var(--tradingBaskets-muted);
+}
+
+.tradingBasketDraft-side[data-side="BUY"] [aria-checked="true"],
+.tradingBasketDraft-side[data-side="BUY"] [aria-pressed="true"] {
+  color: var(--salt-status-success-foreground-informative);
+}
+
+.tradingBasketDraft-side[data-side="SELL"] [aria-checked="true"],
+.tradingBasketDraft-side[data-side="SELL"] [aria-pressed="true"] {
+  color: var(--tradingBaskets-error);
+}
+
+.tradingBasketDraft-add,
+.tradingBasketDraft-banner {
+  margin: 0;
+  min-width: 0;
+  border-width: 0;
+  align-items: center;
+  border-bottom: 1px solid var(--tradingBaskets-line);
+  display: flex;
+  flex: none;
+  gap: var(--salt-spacing-100);
+  padding: var(--salt-spacing-75) var(--salt-spacing-100);
+}
+
+.tradingBasketDraft-add .saltComboBox {
+  width: 220px;
+}
+
+.tradingBasketDraft-addWeight {
+  width: 64px;
+}
+
+.tradingBasketDraft-addWeight input {
+  text-align: right;
+}
+
+.tradingBasketDraft-banner {
+  background: var(--tradingBaskets-warningBg);
+  color: var(--tradingBaskets-warning);
+}
+
+.tradingBasketDraft-error {
+  background: var(--tradingBaskets-errorBg);
+  color: var(--tradingBaskets-error);
+  flex: none;
+  padding: var(--salt-spacing-75) var(--salt-spacing-100);
+}
+
+.tradingBasketDraft-footer,
+.tradingBasketSent-footer {
+  align-items: center;
+  border-top: 1px solid var(--tradingBaskets-line);
+  color: var(--tradingBaskets-muted);
+  display: flex;
+  flex: none;
+  gap: var(--salt-spacing-200);
+  height: 30px;
+  padding: 0 var(--salt-spacing-100);
+  white-space: nowrap;
+}
+
+.tradingBasketDraft-footer b {
+  color: var(--salt-content-primary-foreground);
+}
+
+.tradingBasketDraft-footer b[data-short] {
+  color: var(--tradingBaskets-warning);
+}
+
+.tradingBasketDraft-over {
+  color: var(--tradingBaskets-error);
+  font-weight: 700;
+}
+
+.tradingBasketDraft-status {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tradingBasketDraft-link,
+.tradingBasketGrid-link,
+.tradingBasketSent-link {
+  background: none;
+  border: 0;
+  color: var(
+    --salt-content-foreground-highlight,
+    var(--salt-palette-accent-strongest)
+  );
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-decoration: underline;
+}
+
+/* the weights grid */
+
+.tradingBasketGrid,
+.tradingBasketSent-lines {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tradingBasketGrid table,
+.tradingBasketSent-lines table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.tradingBasketGrid th,
+.tradingBasketGrid td,
+.tradingBasketSent-lines th,
+.tradingBasketSent-lines td {
+  border-bottom: 1px solid var(--tradingBaskets-line);
+  height: 26px;
+  overflow: hidden;
+  padding: 0 8px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tradingBasketGrid thead th,
+.tradingBasketSent-lines thead th {
+  background: var(--salt-container-primary-background);
+  color: var(--salt-content-secondary-foreground);
+  font-weight: 700;
+  height: 28px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.tradingBasketGrid th:nth-child(1) {
+  width: 84px;
+}
+
+.tradingBasketGrid:not([data-compact]) th:nth-child(2) {
+  width: auto;
+}
+
+.tradingBasketGrid:not([data-compact]) th:nth-child(3),
+.tradingBasketGrid:not([data-compact]) th:nth-child(4) {
+  width: 90px;
+}
+
+.tradingBasketGrid:not([data-compact]) th:nth-child(5),
+.tradingBasketGrid:not([data-compact]) th:nth-child(6),
+.tradingBasketGrid:not([data-compact]) th:nth-child(7) {
+  width: 100px;
+}
+
+.tradingBasketGrid:not([data-compact]) th:nth-child(8) {
+  width: 110px;
+}
+
+.tradingBasketGrid:not([data-compact]) th:nth-child(9) {
+  width: 170px;
+}
+
+.tradingBasketGrid .tradingBasketGrid-num,
+.tradingBasketSent-lines .tradingBasketSent-num {
+  text-align: right;
+}
+
+.tradingBasketGrid-index,
+.tradingBasketGrid-strategy {
+  color: var(--tradingBaskets-muted);
+}
+
+.tradingBasketGrid tr[data-check="error"] td {
+  background: var(--tradingBaskets-errorBg);
+}
+
+.tradingBasketGrid-check[data-tone="error"] {
+  color: var(--tradingBaskets-error);
+  font-weight: 700;
+}
+
+.tradingBasketGrid-check[data-tone="warning"] {
+  color: var(--tradingBaskets-warning);
+}
+
+.tradingBasketGrid-check[data-tone="neutral"],
+.tradingBasketGrid-check[data-tone="muted"] {
+  color: var(--tradingBaskets-muted);
+}
+
+.tradingBasketGrid tr[data-left-out] td:not(.tradingBasketGrid-check) {
+  color: var(--tradingBaskets-muted);
+  text-decoration: line-through;
+}
+
+.tradingBasketGrid td.tradingBasketGrid-weight {
+  padding: 0 0 0 8px;
+  position: relative;
+}
+
+.tradingBasketGrid-weight[data-edited]::before {
+  background: var(--tradingBaskets-edited);
+  bottom: 3px;
+  content: "";
+  left: 2px;
+  position: absolute;
+  top: 3px;
+  width: 3px;
+}
+
+.tradingBasketGrid-weight input {
+  background: var(
+    --salt-editable-background,
+    var(--salt-container-primary-background)
+  );
+  border: 1px solid
+    var(--salt-editable-borderColor, var(--tradingBaskets-track));
+  border-radius: 2px;
+  color: inherit;
+  font: inherit;
+  height: 20px;
+  padding: 0 5px;
+  text-align: right;
+  width: 100%;
+}
+
+.tradingBasketGrid-weight input:focus {
+  border-color: var(--salt-focused-outlineColor, var(--tradingBaskets-edited));
+  outline: none;
+}
+
+.tradingBasketGrid-weight input[aria-invalid="true"] {
+  border-color: var(--tradingBaskets-error);
+}
+
+.tradingBasketGrid-weight input[readonly] {
+  border-color: transparent;
+  text-decoration: line-through;
+}
+
+.tradingBasketGrid-strategy select {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+
+/* the panel */
+
+.tradingBaskets[data-panel] .tradingBasketGrid th:nth-child(2) {
+  width: 100px;
+}
+
+.tradingBaskets[data-panel] .tradingBasketGrid th:nth-child(5) {
+  width: 90px;
+}
+
+/* a sent basket */
+
+.tradingBasketSent-name {
+  font-weight: 700;
+}
+
+.tradingBasketSent-side[data-side="BUY"] {
+  color: var(--salt-status-success-foreground-informative);
+  font-weight: 700;
+}
+
+.tradingBasketSent-side[data-side="SELL"] {
+  color: var(--tradingBaskets-error);
+  font-weight: 700;
+}
+
+.tradingBasketSent-status,
+.tradingBasketSent-muted {
+  color: var(--tradingBaskets-muted);
+}
+
+.tradingBasketSent-summary {
+  align-items: flex-end;
+  border-bottom: 1px solid var(--tradingBaskets-line);
+  display: flex;
+  gap: var(--salt-spacing-300);
+  padding: var(--salt-spacing-100);
+}
+
+.tradingBasketSent-progress {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tradingBasketSent-progress > span:first-child {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tradingBasketSent-track {
+  height: 8px;
+  overflow: visible;
+}
+
+.tradingBasketSent-track em {
+  background: var(--salt-content-primary-foreground);
+  bottom: -3px;
+  position: absolute;
+  top: -3px;
+  width: 2px;
+}
+
+.tradingBasketSent-summary dl {
+  display: grid;
+  gap: 2px var(--salt-spacing-300);
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  margin: 0;
+}
+
+.tradingBasketSent-summary dt {
+  color: var(--tradingBaskets-muted);
+  font-size: 11px;
+}
+
+.tradingBasketSent-summary dd {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.tradingBasketSent-summary dd[data-bad] {
+  color: var(--tradingBaskets-error);
+}
+
+/* New basket */
+
+.tradingNewBasket-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-150);
+}
+
+.tradingNewBasket-indexHead,
+.tradingNewBasket-index {
+  align-items: center;
+  border-bottom: 1px solid var(--salt-separable-tertiary-borderColor);
+  display: grid;
+  gap: var(--salt-spacing-100);
+  grid-template-columns: 1fr 56px 80px 2fr;
+  height: 26px;
+  padding: 0 8px;
+}
+
+.tradingNewBasket-indexHead {
+  color: var(--salt-content-secondary-foreground);
+  font-weight: 700;
+}
+
+.tradingNewBasket-indexHead span:nth-child(2),
+.tradingNewBasket-index span:nth-child(2) {
+  padding-right: var(--salt-spacing-100);
+  text-align: right;
+}
+
+.tradingNewBasket-index {
+  cursor: pointer;
+}
+
+.tradingNewBasket-index[aria-checked="true"] {
+  background: var(--tradingBaskets-selected);
+}
+
+.tradingNewBasket-index:focus-visible {
+  outline: var(--salt-focused-outline);
+  outline-offset: -2px;
+}
+
+.tradingNewBasket-fields {
+  display: grid;
+  gap: var(--salt-spacing-150) var(--salt-spacing-200);
+  grid-template-columns: 1fr 1fr;
+}
+
+.tradingNewBasket-weights {
+  grid-column: 1 / -1;
+}
+
+.tradingNewBasket-hint,
+.tradingNewBasket-note,
+.tradingCheckSend-keys {
+  color: var(--salt-content-secondary-foreground);
+  margin: 0;
+}
+
+.tradingNewBasket-error,
+.tradingCheckSend-error {
+  color: var(--salt-status-error-foreground-informative);
+  margin: 0;
+}
+
+.tradingNewBasket-actions,
+.tradingCheckSend-actions {
+  align-items: center;
+}
+
+.tradingNewBasket-note,
+.tradingCheckSend-keys {
+  margin-right: auto;
+}
+
+/* Salt's content box overflows by a pixel: no scrollbar for that */
+.tradingNewBasket-content .saltDialogContent-inner,
+.tradingCheckSend-content .saltDialogContent-inner {
+  padding-bottom: 2px;
+}
+
+/* Check and send */
+
+.tradingCheckSend-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin: 0;
+}
+
+.tradingCheckSend-facts dt,
+.tradingCheckSend-facts dd {
+  border-bottom: 1px solid var(--salt-separable-tertiary-borderColor);
+  margin: 0;
+  padding: 8px 0;
+}
+
+.tradingCheckSend-facts dt {
+  color: var(--salt-content-secondary-foreground);
+}
+
+.tradingCheckSend-facts dd {
+  text-align: right;
+}
+
+.tradingCheckSend-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  margin-top: var(--salt-spacing-200);
+}
+
+.tradingCheckSend-result p {
+  margin: 0;
+}
+
+.tradingCheckSend-blocked {
+  margin: 0;
+  min-width: 0;
+  background: color-mix(
+    in srgb,
+    var(--salt-status-error-foreground-informative) 12%,
+    var(--salt-container-primary-background)
+  );
+  border: 1px solid
+    var(
+      --salt-status-error-borderColor,
+      var(--salt-status-error-foreground-informative)
+    );
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.tradingCheckSend-blocked b,
+.tradingCheckSend-message[data-state="BLOCKED"] {
+  color: var(--salt-status-error-foreground-informative);
+}
+
+.tradingCheckSend-blocked p {
+  margin: 0;
+}
+
+.tradingCheckSend-choices {
+  display: flex;
+  gap: var(--salt-spacing-100);
+}
+
+.tradingCheckSend-warning,
+.tradingCheckSend-message[data-state="WARNING"] {
+  color: var(--salt-status-warning-foreground-informative);
+}
+
+.tradingCheckSend-ok {
+  color: var(--salt-status-success-foreground-informative);
+}

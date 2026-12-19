@@ -96,8 +96,9 @@ A basket is an index definition (the EXCHANGE `basketDefinitions`: UK 100, US 10
 `exchangeSim.basketFile`) sized by a USD notional, checked as a whole, then sent as one ordinary parent order per
 line.
 
-- `createBasket` makes a draft with every constituent at its index weight. The account defaults to the first enabled
-  account the user may trade, the strategy to `VWAP`, the end time to the close.
+- `createBasket` makes a draft with every constituent at its index weight (or, with `weights: "equal"`, the same
+  weight for each; the Index % column stays the index's). The account defaults to the first enabled account the user
+  may trade, the strategy to `VWAP`, the end time to the close.
 - Each included line gets weight × notional ÷ (price × USD rate), rounded **down** to the lot (HK board lots). The
   price is last, else mid, else the reference price, taken whenever the basket changes. The quantities never add up
   to more than the notional: when the weights add up to more than 100%, each is sized as its share of the total.
@@ -106,7 +107,10 @@ line.
   whose weight was not set by hand (`edited` false), keeping their proportions. `resetBasketWeights` (*Reset to
   index*) puts every weight back and removes added names. Leaving the remainder as cash needs no call.
 - Edited with `editCell`: on `baskets` the name, side, notional, account, strategy and endTime; on `basketLines` or
-  the `basketLinePrices` join the weightPct, leftOut and strategy (empty = the basket's). Other columns are refused.
+  the `basketLinePrices` join the weightPct, leftOut, strategy (empty = the basket's) and capQty. Other columns are
+  refused.
+- `capQty` (*Cut to*) caps a line's quantity, rounded down to the lot, whatever its weight; 0 is no cap. Reset to
+  index clears it.
 - `addBasketLine` adds an equity in the basket's currency, or puts back one left out at a new weight.
 - Only the owner can change or delete a draft; to anyone else its id does not exist.
 - Baskets are an OMS state extension (`baskets`): journaled on every change and kept in snapshots, so they survive a
@@ -121,7 +125,7 @@ line.
   so a basket over a gross limit is refused before its first order, even when every line fits on its own.
 - The result is on the rows (`checkState`, `checkText`, and the line's `maxQty`) and in the RPC's data:
   - `BLOCKED`: the account cannot trade, the algo settings cannot work, or a line is over a limit. A basket never
-    overrides a limit, soft or hard: cut the line (to `maxQty`) or leave it out.
+    overrides a limit, soft or hard: cut the line (`capQty` to `maxQty`) or leave it out.
   - `WARNING`: near a limit, a halted name (rejected when sent unless it resumes), or a line under one lot (not sent).
   - The order rate is not checked: sending is paced below it.
 - Any change to the draft clears the check. `sendBasket` checks again first; a `WARNING` needs `confirmed`.
@@ -283,7 +287,7 @@ viewport it has open.
 | `amendOrder` | `orderId, quantity?, price?, stopPrice?` | `{orderId, status}` | `stopPrice` only for a stop that has not triggered (`INVALID_STOP_PRICE` after). A waiting stop is amended at once (`REPLACED`). Otherwise status is `REPLACED`, or `PARTIALLY_FILLED` if the order already has fills, or `PENDING_REPLACE` with latency. Quantity must be at least `cumQty`. Risk is re-checked on the remaining quantity. |
 | `cancelOrder` | `orderId` | `{orderId, status}` | Status is `CANCELLED`, or `PENDING_CANCEL` with latency. |
 | `cancelAll` | `account?, ric?, side?` | `{orderIds}` | With no `account`, cancels the caller's own working orders. With `account`, cancels all working orders of that visible account (supervisor use). Orders with a request in flight are skipped. |
-| `createBasket` | `definitionId, side, notional, name?, account?, strategy?, endTime?` | `{basketId}` | A draft at the index weights (see [Baskets](#baskets)). `account` must be visible to the user. |
+| `createBasket` | `definitionId, side, notional, name?, account?, strategy?, endTime?, weights?` | `{basketId}` | A draft at the index weights (see [Baskets](#baskets)). `account` must be visible to the user. |
 | `addBasketLine` | `basketId, ric, weightPct` | `{basketId}` | An equity in the basket's currency not yet in it, or one left out. |
 | `scaleBasketWeights` | `basketId` | `{basketId}` | Scale the lines not set by hand so the weights add up to 100%. Refused when the hand-set weights reach 100%. |
 | `resetBasketWeights` | `basketId` | `{basketId}` | Back to the index weights; added names removed. |

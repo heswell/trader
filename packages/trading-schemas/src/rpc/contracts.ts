@@ -313,6 +313,10 @@ export const closeOrderEntryParams = object({ entryId: id });
 export type CloseOrderEntryRequest = Infer<typeof closeOrderEntryParams>;
 // ---------------------------------------------------------------- baskets
 
+/** How a new basket's weights start: the index's, or equal. */
+export const BASKET_WEIGHTINGS = ["index", "equal"] as const;
+export type BasketWeighting = (typeof BASKET_WEIGHTINGS)[number];
+
 /**
  * A new draft basket from a basket definition (EXCHANGE basketDefinitions),
  * its lines at the index weights. Account defaults to the first one the
@@ -327,6 +331,8 @@ export const createBasketParams = object({
   account: optional(id),
   strategy: optional(oneOf(ALGO_STRATEGIES)),
   endTime: optional(string({ minLength: 0, maxLength: 5 })),
+  /** Start from the index weights (default) or the same weight for every name. */
+  weights: optional(oneOf(BASKET_WEIGHTINGS)),
 });
 export type CreateBasketRequest = Infer<typeof createBasketParams>;
 export interface BasketResponse {
@@ -400,6 +406,8 @@ export const basketLineFieldParams = object({
   weightPct: optional(number({ min: 0, max: 100 })),
   leftOut: optional(boolean()),
   strategy: optional(oneOf(ALGO_STRATEGIES)),
+  /** Cut the line to at most this quantity (rounded down to the lot); 0 = no cut. */
+  capQty: optional(number({ min: 0, max: 1e12 })),
 });
 
 export interface CreateOrderResponse {

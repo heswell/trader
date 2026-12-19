@@ -35,6 +35,7 @@ describe("trading catalog information architecture", () => {
       [114, "/Trading/Orders", "/trading/orders", 110],
       [115, "/Trading/Executions", "/trading/executions", 120],
       [112, "/Trading/Price ladder", "/trading/price-ladder", 130],
+      [137, "/Trading/Baskets", "/trading/baskets", 140],
       [111, "/Market/Market depth", "/market/depth", 200],
       [117, "/Market/Time & sales", "/market/time-and-sales", 210],
       [135, "/Market/Trades", "/market/trades", 215],

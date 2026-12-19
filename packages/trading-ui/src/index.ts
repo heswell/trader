@@ -46,6 +46,7 @@ export * from "./utils/userSettingsStorage";
 
 // components
 export * from "./components/AccountSelector";
+export * from "./components/Baskets";
 export * from "./components/ConnectionBanner";
 export * from "./components/ConnectionStatusIndicator";
 export * from "./components/InstrumentPicker";

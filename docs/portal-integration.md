@@ -224,6 +224,7 @@ renders, and `notificationTopics` are the trading server's notification topics t
 | 114 | Trading › Orders | `/trading/orders` | TradingOrders | trading-view | 110 | `orders.working`; orders | Trading, 2×1 | OrderBlotter (read-only without trading-execute) |
 | 115 | Trading › Executions | `/trading/executions` | TradingFills | trading-view | 120 | fills | Trading, 2×1 | FillsBlotter |
 | 112 | Trading › Price ladder | `/trading/price-ladder` | TradingLadder | trading-execute | 130 | orders | Trading, 1×2 | PriceLadder (click-to-trade) |
+| 137 | Trading › Baskets | `/trading/baskets` | TradingBaskets | trading-view | 140 | | Trading, 2×1 | Baskets: the page (list, weights, check and send); as a panel one basket with fewer columns and Open in Baskets (`?basket=`) |
 | 124 | — (palette only) | — | TradingTicket | trading-execute | — | orders | Trading, 1×2 | OrderTicket (`showInstrumentPicker`) |
 | 111 | Market › Market depth | `/market/depth` | TradingDepth | trading-view | 200 | marketdata | Market, 1×2 | MarketDepth (own orders for the chosen account) |
 | 117 | Market › Time & sales | `/market/time-and-sales` | TradingTape | trading-view | 210 | marketdata | Market, 1×2 | TradeTape |
@@ -414,7 +415,7 @@ the user can see where a panel will go while dragging. The palette closes after 
 pinned open.
 
 - **Modules tab:** every module the user is sent that has `workspace` metadata, grouped by `paletteGroup` (Trading:
-  Watchlist, Orders, Executions, Price ladder, Order ticket; Market: Market depth, Time & sales, Trades, Chart,
+  Watchlist, Orders, Executions, Price ladder, Baskets, Order ticket; Market: Market depth, Time & sales, Trades, Chart,
   Depth chart; Portfolio: Positions, P&L, Exposure, Execution quality), with a search box. Desk overview has no
   `workspace` metadata (it is a page, not a panel), so it is not offered.
 - **Recent tab:** the panels the user added last (portal saved state `workspace/recentPanels`, per browser).

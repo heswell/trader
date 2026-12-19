@@ -70,6 +70,15 @@ const nearText = (check: LimitCheck) => {
 const fmtUsd = (n: number) => `${Math.round(n).toLocaleString("en-US")} USD`;
 
 /**
+ * An algo settings error in the basket's terms: the order's durationMins /
+ * endTime is the basket's Until.
+ */
+const basketAlgoText = (strategy: string, text: string) =>
+  /durationMins or endTime/.test(text)
+    ? `${strategy} needs an end time: this market has no session close. Set Until`
+    : text.replace(/^the algo end time/, "Until");
+
+/**
  * The order a basket line sends: a MARKET parent worked by the line's (else
  * the basket's) strategy, DAY.
  */
@@ -134,7 +143,7 @@ export const checkBasket = (
       ...basketLineOrder(basket, line),
       quantity: Math.max(1, line.quantity),
     });
-    if (invalid) blocked(invalid.text);
+    if (invalid) blocked(basketAlgoText(strategy, invalid.text));
   }
   if (messages.length > 0) {
     return { state: BasketCheckState.Blocked, messages, lines };

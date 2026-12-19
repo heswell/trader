@@ -57,6 +57,8 @@ export interface BasketLine {
   checkText: string;
   /** Largest quantity within the line's own limits; 0 = none. */
   maxQty: number;
+  /** Cut to at most this quantity (Cut to, in Check and send); 0 = none. */
+  capQty: number;
   /** Once sent: PENDING, NOT_SENT or the order's status; "" for a draft. */
   lineStatus: string;
   orderId: string;
@@ -111,6 +113,7 @@ const NEW_LINE = {
   checkState: BasketCheckState.None,
   checkText: "",
   maxQty: 0,
+  capQty: 0,
   lineStatus: "",
   orderId: "",
   attempt: 0,
@@ -286,7 +289,11 @@ export class BasketService {
         ...NEW_LINE,
         ric,
         indexWeightPct: roundWeight(weight * 100),
-        weightPct: roundWeight(weight * 100),
+        weightPct: roundWeight(
+          request.weights === "equal"
+            ? 100 / definition.constituents.length
+            : weight * 100,
+        ),
         leftOut: false,
         added: false,
         edited: false,
@@ -405,6 +412,7 @@ export class BasketService {
         weightPct: line.indexWeightPct,
         leftOut: false,
         edited: false,
+        capQty: 0,
       });
     }
     this.#changed(basket);
@@ -626,6 +634,8 @@ export class BasketService {
         line.edited = line.added || line.weightPct !== line.indexWeightPct;
       } else if (column === "leftOut") {
         line.leftOut = parsedValue as boolean;
+      } else if (column === "capQty") {
+        line.capQty = Math.max(0, Math.floor(parsedValue as number));
       } else {
         line.strategy = (parsedValue as AlgoStrategy | undefined) ?? "";
       }
@@ -1039,6 +1049,7 @@ export class BasketService {
         checkState: line.checkState,
         checkText: line.checkText,
         maxQty: line.maxQty,
+        capQty: line.capQty,
         lineStatus: line.lineStatus,
         orderId: line.orderId,
         attempt: line.attempt,
@@ -1090,6 +1101,9 @@ export class BasketService {
           : 0;
       // floating point must never round a line over its share
       if (quantity > 0 && quantity * price * rate > budget) quantity -= lot;
+      if (line.capQty > 0) {
+        quantity = Math.min(quantity, Math.floor(line.capQty / lot) * lot);
+      }
       Object.assign(line, {
         quantity,
         price,

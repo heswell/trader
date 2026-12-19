@@ -31,7 +31,8 @@ export const remoteConnection = () => {
  * Exchange-sim overrides from the URL, for perf runs (packages/perf):
  * ?active=200 simulates more instruments, ?mmRate= / ?takerRate= /
  * ?publishMs= raise the tick rate. ?futures=AZN.L,MSFT.OQ lists futures on
- * other names (?futures=none: no futures).
+ * other names (?futures=none: no futures). ?baskets=UK100 gives every UK 100
+ * name a live book, as on the servers (the Baskets examples).
  */
 const localDataOptions = () => {
   const params = new URLSearchParams(window.location.search);
@@ -49,6 +50,7 @@ const localDataOptions = () => {
       publishIntervalMs: num("publishMs"),
       timeScale: num("timeScale"),
       barIntervals: params.get("bars") ?? undefined,
+      basketBooks: params.get("baskets") ?? undefined,
     }).filter(([, value]) => value !== undefined),
   );
   return Object.keys(exchange).length ? { exchange } : undefined;
