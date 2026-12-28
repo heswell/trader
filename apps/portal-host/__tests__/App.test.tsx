@@ -5,33 +5,13 @@ import {
 } from "@heswell/trading-test-data";
 import { createTradingLocalServer } from "@heswell/trading-test-data/react";
 import { act, cleanup, render } from "@testing-library/react";
-import {
-  AuthenticationProvider,
-  type RemoteModuleDescriptor,
-} from "@vuu-ui/core";
-import { TRADING_FEATURES } from "../../features/trading/src/catalog";
-import { navIconDataUri } from "../../features/trading/src/navIcons";
+import { AuthenticationProvider } from "@vuu-ui/core";
+import { tradingRemoteModules } from "../../features/trading/src/remoteModules";
 import { App } from "../src/App";
 
-const modules: RemoteModuleDescriptor[] = TRADING_FEATURES.map((f) => ({
-  accessRole: f.accessRole,
-  clientIdentifier: f.name,
-  description: f.description,
-  id: f.id,
-  mfComponent: f.expose,
-  mfScope: f.mfScope,
-  mfUrl: `http://features.test/${f.key}`,
-  name: f.name,
-  navBadge: f.navBadge,
-  navIconUrl: f.navIcon ? navIconDataUri(f.navIcon) : undefined,
-  navLocation: f.location,
-  navOrder: f.navOrder,
-  notificationTopics: f.notificationTopics && [...f.notificationTopics],
-  path: f.path,
-  title: f.title,
-  version: 1,
-  ...(f.workspace ? { workspace: f.workspace } : {}),
-}));
+const modules = tradingRemoteModules({
+  mfUrl: (f) => `http://features.test/${f.key}`,
+});
 
 // Every remote's config.json: the trading server, simulated in the browser.
 const realFetch = globalThis.fetch;

@@ -52,6 +52,10 @@ jobs:
       - name: Build portal host and trading features
         run: bun run build
 
+      # one bundle with the engines; fails if it outgrows its size limit
+      - name: Build standalone app
+        run: bun run build:standalone
+
       # WS throughput smoke (5 clients x 5 viewports against an in-process
       # perf server, ~20s). Thresholds are loose; see docs/performance.md.
       - name: Perf smoke (WS load)

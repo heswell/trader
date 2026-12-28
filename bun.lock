@@ -109,6 +109,26 @@
         "@rsbuild/plugin-react": "2.1.1",
       },
     },
+    "apps/standalone": {
+      "name": "@heswell/trading-standalone",
+      "version": "0.1.0",
+      "dependencies": {
+        "@heswell/trading-features": "workspace:*",
+        "@heswell/trading-portal-host": "workspace:*",
+        "@heswell/trading-test-data": "workspace:*",
+        "@heswell/trading-ui": "workspace:*",
+        "@vuu-ui/core": "5.0.0-beta.5",
+        "@vuu-ui/vuu-icons": "5.0.0-beta.5",
+        "@vuu-ui/vuu-theme": "5.0.0-beta.5",
+        "react": "^19.2.3",
+        "react-dom": "^19.2.3",
+      },
+      "devDependencies": {
+        "@rsbuild/core": "2.2.12",
+        "@rsbuild/plugin-react": "2.1.1",
+        "@testing-library/react": "16.3.0",
+      },
+    },
     "packages/book-model": {
       "name": "@heswell/book-model",
       "version": "0.1.0",
@@ -330,6 +350,8 @@
     "@heswell/trading-schemas": ["@heswell/trading-schemas@workspace:packages/trading-schemas"],
 
     "@heswell/trading-showcase": ["@heswell/trading-showcase@workspace:apps/showcase"],
+
+    "@heswell/trading-standalone": ["@heswell/trading-standalone@workspace:apps/standalone"],
 
     "@heswell/trading-test-data": ["@heswell/trading-test-data@workspace:packages/trading-test-data"],
 

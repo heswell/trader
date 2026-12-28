@@ -6,6 +6,7 @@
 | --- | --- |
 | [architecture.md](architecture.md) | System overview: processes and ports, market data, order, auth and persistence flows, engine-local mode, package map, design decisions |
 | [getting-started.md](getting-started.md) | Build your own trading app with the components (remote vuu-server, engine-local, or as a portal feature) |
+| [standalone.md](standalone.md) | The whole portal in the browser, with no Keycloak or servers: running it, how it works, limits |
 | [operations.md](operations.md) | Runbook: start / stop, ports, env vars and config keys, users and roles, persistence reset, tests, perf, e2e, troubleshooting |
 
 ## Reusable front-end (`@heswell/trading-ui`)

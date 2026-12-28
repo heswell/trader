@@ -52,6 +52,7 @@ flowchart LR
 | trading Vuu server (EXCHANGE + OMS) | `wss://localhost:8192/websocket-trading`, `https://localhost:8544` | `apps/portal-config/application.trading.conf`, `apps/portal-config/src/start-trading.ts` |
 | portal host (PortalShell) | `http://localhost:5100` | `apps/portal-host` |
 | features server (MF remotes) | `http://localhost:5110/<feature>/` | `apps/features/trading`, `scripts/stack/serve.ts` |
+| standalone app (no other process) | `http://localhost:5120` | `apps/standalone` |
 | showcase (dev only) | `http://localhost:5001` | `apps/showcase` |
 | stand-alone EXCHANGE + OMS (dev only) | `ws://localhost:8095/websocket-trading`, `http://localhost:8447` | `packages/oms` (`start`) |
 | stand-alone exchange-sim (dev only) | `ws://localhost:8094/websocket-exchange-sim` | `packages/exchange-sim` (`start`) |
@@ -235,11 +236,12 @@ flowchart LR
 components therefore see the same table schemas, RPC handlers, validation errors and per-user filtering
 (`setCurrentUser`) as they do against the server, with no network at all. This mode powers:
 
+- [standalone mode](standalone.md), the whole portal in one tab;
 - the [showcase](../apps/showcase/README.md);
 - `test:ui`;
 - the getting-started example ([engine-local mode](getting-started.md#2-engine-local-mode-no-servers)).
 
-It is a dev and test dependency. Reusable code must never import it.
+Only apps, demos and tests may import it. Reusable code (`trading-ui`, the features) must never do so.
 
 ## 7. Package map
 
@@ -257,6 +259,7 @@ flowchart BT
   features["apps/features/trading"] --> ui
   host["apps/portal-host"] --> ui
   showcase["apps/showcase"] --> ui & testdata & schemas
+  standalone["apps/standalone"] --> host & features & testdata
   config["apps/portal-config"] --> sim & oms
 ```
 
@@ -274,6 +277,7 @@ flowchart BT
 | `apps/features/trading` ([ui-guide §10](ui-guide.md#10-packaging-a-component-as-an-mf-feature-appsfeaturestrading)) | Portal features: one MF remote per entry of `catalog.ts` | trading-ui |
 | `apps/portal-host` ([portal-integration.md](portal-integration.md)) | PortalShell host: Keycloak login, navigation | trading-ui |
 | `apps/portal-config` ([portal-integration.md](portal-integration.md#running)) | Portal and trading server confs, `start-trading.ts`, generated module lists | exchange-sim, oms, `@heswell/vuu-portal`, `@heswell/vuu-server` |
+| `apps/standalone` ([standalone.md](standalone.md)) | The portal host, features and engines as one browser-only app | portal-host, features, trading-test-data, trading-ui |
 | `apps/showcase` ([README](../apps/showcase/README.md)) | Example of every reusable component, on local or remote data | trading-ui, trading-test-data, schemas |
 
 ## 8. Design decisions and trade-offs
