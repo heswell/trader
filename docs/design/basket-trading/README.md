@@ -25,6 +25,8 @@ These are the source files of the design canvas, kept with the code as the spec.
 - Keyboard: notional takes shorthand (`10m`). Enter or typing edits a weight, Esc reverts, Delete leaves a name out.
   F9 opens Check and send, and F9 again sends. The dialog opens with focus on Keep editing.
 - Cancel the rest asks first, with the same prompt as Cancel all in Orders.
+- Added after the boards, so not drawn on them: Delete in the page's header, on the owner's drafts and finished
+  baskets. It asks first.
 
 ## Decided
 

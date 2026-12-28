@@ -2970,7 +2970,7 @@ Props of [`AccountSelector`](#accountselector).
 
 #### Baskets
 
-*component* · [components/Baskets/Baskets.tsx](../../packages/trading-ui/src/components/Baskets/Baskets.tsx#L66)
+*component* · [components/Baskets/Baskets.tsx](../../packages/trading-ui/src/components/Baskets/Baskets.tsx#L70)
 
 Baskets (the basket-trading boards): the user's drafts and the sent
 baskets they can see. A draft is sized and checked here, then sent as
@@ -3416,7 +3416,7 @@ const BASKET_SEND_RATE: 50
 
 #### BasketsProps
 
-*interface* · [components/Baskets/Baskets.tsx](../../packages/trading-ui/src/components/Baskets/Baskets.tsx#L29)
+*interface* · [components/Baskets/Baskets.tsx](../../packages/trading-ui/src/components/Baskets/Baskets.tsx#L33)
 
 Props of [`Baskets`](#baskets).
 

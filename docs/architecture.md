@@ -133,6 +133,10 @@ sequenceDiagram
   timer reprices them into `positionPrices`.
 - Errors come back as `CODE: message`, e.g. `PRICE_OUTSIDE_COLLAR`. The UI shows them in the ticket and as
   notifications ([order ticket](components/order-ticket.md), [notifications](components/notifications-and-connection.md)).
+- A **basket** (Trading › Baskets) is an index definition sized by a USD notional. The OMS checks it as a whole, then
+  sends one ordinary parent order per name at a set pace, tagged with `basketId`. From there each order follows the
+  flow above, and the OMS adds the fills up on the basket ([OMS: baskets](../packages/oms/README.md#baskets),
+  [baskets guide](components/baskets.md)).
 - The OMS also generates background order flow ("other traders") for accounts in `OMS_FLOW_ACCOUNTS`.
 
 ## 4. Authentication and permissions

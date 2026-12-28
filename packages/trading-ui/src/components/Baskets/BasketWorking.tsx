@@ -48,6 +48,8 @@ export interface BasketWorkingProps {
   compact?: boolean;
   /** The panel's basket picker, in place of the name. */
   picker?: ReactNode;
+  /** Delete it once finished (asks first). Not in the panel. */
+  onDelete?: () => void;
   onOpenPage?: () => void;
   /** Show in Orders: the Orders blotter filtered to this basket. */
   onShowInOrders?: () => void;
@@ -64,6 +66,7 @@ export const BasketWorking = ({
   basket,
   compact = false,
   lines,
+  onDelete,
   onOpenPage,
   onShowInOrders,
   picker,
@@ -137,9 +140,20 @@ export const BasketWorking = ({
         ) : null}
         {finished ? (
           compact ? null : (
-            <span className={`${classBase}-muted`}>
-              {statusLabel(basket.status)}
-            </span>
+            <>
+              <span className={`${classBase}-muted`}>
+                {statusLabel(basket.status)}
+              </span>
+              {onDelete ? (
+                <Button
+                  appearance="bordered"
+                  onClick={onDelete}
+                  sentiment="negative"
+                >
+                  Delete
+                </Button>
+              ) : null}
+            </>
           )
         ) : (
           <Button

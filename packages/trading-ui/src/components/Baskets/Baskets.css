@@ -239,14 +239,19 @@
   color: var(--tradingBaskets-muted);
 }
 
+/* filled with the side's colour, as the order ticket's */
 .tradingBasketDraft-side[data-side="BUY"] [aria-checked="true"],
 .tradingBasketDraft-side[data-side="BUY"] [aria-pressed="true"] {
-  color: var(--salt-status-success-foreground-informative);
+  /* biome-ignore lint/complexity/noImportantStyles: beats the vuu theme's selected toggle */
+  background: var(--salt-actionable-positive-bold-background) !important;
+  color: var(--salt-actionable-positive-bold-foreground, #fff);
 }
 
 .tradingBasketDraft-side[data-side="SELL"] [aria-checked="true"],
 .tradingBasketDraft-side[data-side="SELL"] [aria-pressed="true"] {
-  color: var(--tradingBaskets-error);
+  /* biome-ignore lint/complexity/noImportantStyles: beats the vuu theme's selected toggle */
+  background: var(--salt-actionable-negative-bold-background) !important;
+  color: var(--salt-actionable-negative-bold-foreground, #fff);
 }
 
 .tradingBasketDraft-add,
@@ -890,4 +895,13 @@
 
 .tradingCheckSend-ok {
   color: var(--salt-status-success-foreground-informative);
+}
+
+.tradingDeleteBasket.saltDialog {
+  max-width: 440px;
+  min-height: 0;
+}
+
+.tradingDeleteBasket-text {
+  margin: 0 0 var(--salt-spacing-200);
 }

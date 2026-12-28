@@ -1,9 +1,9 @@
 # trader
 
-Reusable trading front-end (instrument grids, market depth / price ladder, order ticket, order & trade blotters) built on [Vuu](https://github.com/finos/vuu) UI components and the `vuu-portal`, exercised by a simulated backend (exchange simulator + OMS) running on [vuu-websocket](https://github.com/heswell/vuu-websocket).
+Reusable trading front-end (instrument grids, market depth / price ladder, order ticket, baskets, order & trade blotters) built on [Vuu](https://github.com/finos/vuu) UI components and the `vuu-portal`, exercised by a simulated backend (exchange simulator + OMS) running on [vuu-websocket](https://github.com/heswell/vuu-websocket).
 
 The trading UI runs in vuu-portal as role-gated module-federation features under a
-`PortalNav` (Workspaces: Trader, plus the user's own; Trading: Watchlist, Orders, Executions, Price ladder;
+`PortalNav` (Workspaces: Trader, plus the user's own; Trading: Watchlist, Orders, Executions, Price ladder, Baskets;
 Market: Market depth, Time & sales, Trades, Chart, History, Depth chart; Portfolio: Positions, P&L, Exposure, Execution quality; Oversight: Desk overview; Simulator: Overview, Bots, Instrument). The
 features connect to a standalone trading Vuu server (exchange simulator + OMS), separate from the portal's own Vuu
 server, through @vuu-ui's per-module `config.json`. One command starts the whole stack. See
