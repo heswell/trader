@@ -31,7 +31,7 @@ boards are now history, the code is the source of truth), **Superseded**.
 | Design | Status | Canvas | Plan doc | Sources |
 | --- | --- | --- | --- | --- |
 | Instrument picker (title-bar ChannelPicker, search dropdown, completion row; channel dots superseded by the halo marker) | Built | [canvas](https://claude.ai/artifact/TFaxdKxftNLYz3Uj6Usa7h) | | [instrument-picker](instrument-picker/README.md) |
-| Instrument grid redesign (link column, pinned rows, panel header, footer, row actions, light/dark; link dot ring superseded by the halo marker) | Built (stack #84 in review) | [canvas](https://claude.ai/artifact/YZNNasvzknSnRH3BEgBuE3) | [plan](https://claude.ai/artifact/WRKNzCxB7WhVXGHTDXfRj7) | [instrument-grid](instrument-grid/README.md) |
+| Instrument grid redesign (link column, pinned rows, panel header, footer, row actions, light/dark; link dot ring superseded by the halo marker) | Built (stack #84) | [canvas](https://claude.ai/artifact/YZNNasvzknSnRH3BEgBuE3) | [plan](https://claude.ai/artifact/WRKNzCxB7WhVXGHTDXfRj7) | [instrument-grid](instrument-grid/README.md) |
 | Watchlists and column sets (New Watchlist dialog, column sets carry quick filters, shared or scoped sets) | Built (stack #105) | [canvas](https://claude.ai/artifact/4j7Zdx3DXQmqVEhJCP6tFa) | [plan](https://claude.ai/artifact/Lzx9JPCmxXS11kMibkLysx) | [watchlists-column-sets](watchlists-column-sets/README.md) |
 
 ## Screening and filters
@@ -53,7 +53,7 @@ boards are now history, the code is the source of truth), **Superseded**.
 
 | Design | Status | Canvas | Plan doc | Sources |
 | --- | --- | --- | --- | --- |
-| Basket trading (index definitions, weights grid, whole-basket check before sending, working view with schedule, slippage and retry) | Approved 2026-12-15; phases 1–5 in review | [canvas](https://claude.ai/artifact/HN7tPuSHMJ7D1Q7Bt7jhtf) | [plan](https://claude.ai/artifact/4mKzyp7CkXm8T54J2Gnouh) | [basket-trading](basket-trading/README.md) |
+| Basket trading (index definitions, weights grid, whole-basket check before sending, working view with schedule, slippage and retry) | Built (stack #182) | [canvas](https://claude.ai/artifact/HN7tPuSHMJ7D1Q7Bt7jhtf) | [plan](https://claude.ai/artifact/4mKzyp7CkXm8T54J2Gnouh) | [basket-trading](basket-trading/README.md) |
 
 ## Orders, fills and blotters
 

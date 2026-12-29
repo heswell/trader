@@ -17,6 +17,7 @@ and is sent as one ordinary parent order per name. Drafts are private to their o
 | New basket (dialog) | `basketDefinitions`, `basketConstituents` | `createBasket` | |
 | Draft and weights grid | `basketLinePrices` | `editCell`, `addBasketLine`, `scaleBasketWeights`, `resetBasketWeights` | owner only |
 | Check and send (dialog) | – | `checkBasket`, `sendBasket`, `editCell` (Cut to, Leave out) | |
+| Delete (prompt) | – | `deleteBasket` | owner only |
 | A sent basket | `basketLinePrices` | `retryBasketLines`, `leaveOutBasketLines`, `cancelBasket` | anyone who may trade the account |
 
 Only `Baskets` is exported: its parts (the list, the draft, the grid, the dialogs and the working view) are
@@ -54,6 +55,7 @@ Everything works without the mouse:
 | Anywhere in the basket | F9 or Ctrl / Cmd + Enter | Check and send |
 | Check and send | F9 | send (a warning counts as confirmed) |
 | | Esc | keep editing |
+| Delete | Enter / Esc | keep the basket (focus starts on Keep basket; Tab reaches Delete basket) |
 | A sent basket | Left / Right | the All, Working, Filled and Rejected filter |
 | | Tab | Retry and Leave out on each rejected line, Show in Orders, Cancel the rest |
 
@@ -92,3 +94,10 @@ Cancel the rest asks first, with the same prompt as Cancel all in Orders: it can
 drops the lines not sent yet. What has filled stays filled. Show in Orders opens the Orders blotter on the basket's
 orders, every status, with a Basket chip that goes back to every order (`OrderBlotter`'s `basketId`,
 `basketLabel`, `onBasketClear`).
+
+## Deleting a basket
+
+The page's Delete removes a draft, or a basket that is done or cancelled; a basket still working has Cancel the rest
+instead. It asks first and can't be undone. Only the owner sees it (the OMS refuses anyone else), and the panel does
+not have it. Deleting a finished basket removes it, with its results, for everyone on its account; its orders and
+fills stay. The list then goes to the next basket.

@@ -1,10 +1,13 @@
+import { RpcName } from "@heswell/trading-schemas";
 import { Button, Dropdown, Option } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
+import { useOptionalAuthenticatedUser } from "@vuu-ui/core";
 import {
   type CSSProperties,
   type SyntheticEvent,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { useComponentSetting } from "../../instrument-context/useComponentSetting";
@@ -15,6 +18,7 @@ import { basketSections, isDraft } from "./basketModel";
 import { BasketDraft, basketOptionLabel } from "./BasketDraft";
 import { BasketWorking } from "./BasketWorking";
 import { CheckSendDialog } from "./CheckSendDialog";
+import { DeleteBasketPrompt } from "./DeleteBasketPrompt";
 import { NewBasketDialog } from "./NewBasketDialog";
 import {
   findBasket,
@@ -92,6 +96,9 @@ const BasketsContent = ({
   const setChosen = panel ? setPanelSelected : setPageSelected;
   const [creating, setCreating] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [deletingId, setDeletingId] = useState<string>();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const user = useOptionalAuthenticatedUser()?.userName;
   const definitions = useBasketDefinitions();
 
   // nothing chosen (or it went): the first draft, else the newest basket
@@ -106,11 +113,36 @@ const BasketsContent = ({
   // biome-ignore lint/correctness/useExhaustiveDependencies: clear on a change of basket
   useEffect(() => setError(""), [basket?.basketId, setError]);
 
+  // only the owner may delete; with no user known (local data) the server says
+  const canDelete =
+    !panel && basket && (user === undefined || basket.owner === user);
+  const askDelete = canDelete
+    ? () => setDeletingId(basket.basketId)
+    : undefined;
+  const deleting = findBasket(baskets, deletingId);
+
+  const deleteBasket = async (basketId: string) => {
+    setDeletingId(undefined);
+    // the next basket in the list, else the one before
+    const order = [...drafts, ...working, ...done];
+    const index = order.findIndex((b) => b.basketId === basketId);
+    const next = (order[index + 1] ?? order[index - 1])?.basketId;
+    if (!(await actions.rpc(RpcName.DeleteBasket, { basketId }))) return;
+    if (next) setChosen(next);
+    // the Delete button went with the basket: keep the keyboard in the list
+    rootRef.current
+      ?.querySelector<HTMLButtonElement>(
+        next ? `[data-basket-id="${next}"]` : `.${classBase}-new`,
+      )
+      ?.focus();
+  };
+
   const openPage =
     onOpenPage && basket ? () => onOpenPage(basket.basketId) : undefined;
   const newButton = (
     <Button
       appearance="bordered"
+      className={`${classBase}-new`}
       onClick={() => setCreating(true)}
       sentiment="neutral"
     >
@@ -151,6 +183,7 @@ const BasketsContent = ({
       compact={panel}
       lines={lines}
       onCheckAndSend={() => setChecking(true)}
+      onDelete={askDelete}
       onOpenPage={openPage}
       picker={picker}
     />
@@ -160,6 +193,7 @@ const BasketsContent = ({
       basket={basket}
       compact={panel}
       lines={lines}
+      onDelete={askDelete}
       onOpenPage={openPage}
       onShowInOrders={
         onShowInOrders
@@ -174,6 +208,7 @@ const BasketsContent = ({
     <div
       className={[classBase, className].filter(Boolean).join(" ")}
       data-panel={panel || undefined}
+      ref={rootRef}
       style={style}
     >
       {panel ? (
@@ -204,6 +239,13 @@ const BasketsContent = ({
             setCreating(false);
             setChosen(basketId);
           }}
+        />
+      ) : null}
+      {deleting ? (
+        <DeleteBasketPrompt
+          basket={deleting}
+          onCancel={() => setDeletingId(undefined)}
+          onConfirm={() => void deleteBasket(deleting.basketId)}
         />
       ) : null}
       {checking && basket && isDraft(basket) ? (

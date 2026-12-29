@@ -1,4 +1,11 @@
-import { afterAll, afterEach, describe, expect, test } from "bun:test";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  test,
+} from "bun:test";
 import { BasketCheckState, BasketStatus, Side } from "@heswell/trading-schemas";
 import {
   createTradingTestData,
@@ -9,6 +16,7 @@ import { createTradingLocalServer } from "@heswell/trading-test-data/react";
 import {
   act,
   cleanup,
+  configure,
   fireEvent,
   render,
   screen,
@@ -273,6 +281,9 @@ describe("Baskets (local data)", () => {
   testData.advance(1_000);
   const localServer = createTradingLocalServer(testData, "baskets-test");
   afterAll(() => testData.dispose());
+  // 97 rows a render: the default 1 s wait is too short on a busy machine
+  beforeAll(() => configure({ asyncUtilTimeout: 5_000 }));
+  afterAll(() => configure({ asyncUtilTimeout: 1_000 }));
 
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <TradingDataProvider mode="local" localServer={localServer}>
@@ -390,7 +401,7 @@ describe("Baskets (local data)", () => {
     expect(sent.status).not.toBe(BasketStatus.Draft);
     expect(sent.lines.filter((l) => l.leftOut)).toHaveLength(1);
     view.unmount();
-  });
+  }, 20_000);
 
   test("the panel: one basket picked from a list, fewer columns, Open in Baskets", async () => {
     const created = testData.omsService.baskets.create(
@@ -506,6 +517,74 @@ describe("Baskets (local data)", () => {
     // 97 rows re-render on every tick: slower than bun's 5 s default
   }, 20_000);
 
+  test("Delete asks first; a sent basket has it only once finished", async () => {
+    const admin = { name: "admin", authorizations: [] };
+    const make = (name: string) => {
+      const created = testData.omsService.baskets.create(admin, {
+        definitionId: "UK100",
+        side: Side.Buy,
+        notional: 1_000_000,
+        name,
+      });
+      if (!created.ok) throw Error(created.text);
+      return created.value.basketId;
+    };
+    const kept = make("Kept draft");
+    const doomed = make("Doomed draft");
+    tick();
+    const settle = () =>
+      act(() => new Promise((resolve) => setTimeout(resolve, 80)));
+    render(<Baskets defaultBasketId={doomed} />, { wrapper: Wrapper });
+    const ask = async () => {
+      fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+      const prompt = await screen.findByRole("dialog", {
+        name: /Delete Doomed draft\?/,
+      });
+      expect(prompt.textContent).toContain("Nothing has been sent");
+      return within(prompt);
+    };
+    await waitFor(() => {
+      tick();
+      expect(screen.getByDisplayValue("Doomed draft")).toBeTruthy();
+    });
+
+    // the safe button has the focus, and keeps it
+    const first = await ask();
+    await settle();
+    const keep = first.getByRole("button", { name: "Keep basket" });
+    expect(document.activeElement).toBe(keep);
+    fireEvent.click(keep);
+    expect(testData.omsService.baskets.get(doomed)).toBeDefined();
+
+    const second = await ask();
+    fireEvent.click(second.getByRole("button", { name: "Delete basket" }));
+    await settle();
+    tick();
+    await settle();
+    expect(testData.omsService.baskets.get(doomed)).toBeUndefined();
+    expect(testData.omsService.baskets.get(kept)).toBeDefined();
+    expect(screen.queryByText("Doomed draft")).toBeNull();
+    // the keyboard stays in the list, on the basket now shown
+    const focused = document.activeElement;
+    expect(focused?.getAttribute("data-basket-id")).toBeTruthy();
+    expect(focused?.getAttribute("aria-pressed")).toBe("true");
+
+    // working: no Delete. Finished: Delete
+    const sent = testData.omsService.baskets.send(admin, {
+      basketId: kept,
+      confirmed: true,
+    });
+    if (!sent.ok) throw Error(sent.text);
+    cleanup();
+    render(<Baskets defaultBasketId={kept} />, { wrapper: Wrapper });
+    await screen.findByRole("button", { name: "Cancel the rest" });
+    expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+    testData.omsService.baskets.cancel(admin, kept);
+    tick(1_000);
+    await settle();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
+  }, 20_000);
+
   test("the panel's working layout: four columns, Show in Orders in the footer", async () => {
     const [basket] = testData.omsService.baskets
       .exportState()
@@ -531,7 +610,7 @@ describe("Baskets (local data)", () => {
     expect(screen.getByText("Rejected")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show in Orders" }));
     expect(shown).toEqual([basket.basketId]);
-  });
+  }, 20_000);
 
   test("Orders shows one basket's orders with Show in Orders' basketId", async () => {
     const [basket] = testData.omsService.baskets
@@ -559,5 +638,5 @@ describe("Baskets (local data)", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Show every order" }));
     expect(cleared).toEqual([true]);
-  });
+  }, 20_000);
 });

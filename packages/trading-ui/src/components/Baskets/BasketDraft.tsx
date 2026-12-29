@@ -187,6 +187,8 @@ export interface BasketDraftProps {
   lines: readonly BasketLine[];
   /** F9, Ctrl+Enter or the button. */
   onCheckAndSend: () => void;
+  /** Delete the draft (asks first). Not in the panel. */
+  onDelete?: () => void;
   /** The panel's layout (board 6): fewer columns, no header fields. */
   compact?: boolean;
   /** The panel's basket picker, in place of the name. */
@@ -206,6 +208,7 @@ export const BasketDraft = ({
   compact = false,
   lines,
   onCheckAndSend,
+  onDelete,
   onOpenPage,
   picker,
 }: BasketDraftProps) => {
@@ -323,6 +326,15 @@ export const BasketDraft = ({
             value={basket.endTime}
           />
           <span className={`${classBase}-actions`}>
+            {onDelete ? (
+              <Button
+                appearance="bordered"
+                onClick={onDelete}
+                sentiment="negative"
+              >
+                Delete
+              </Button>
+            ) : null}
             <Button
               appearance="bordered"
               onClick={() => setAdding((a) => !a)}
