@@ -14,7 +14,7 @@ import {
   PortalNavUserMenuItem,
 } from "@vuu-ui/core/portal";
 import { VuuLogo } from "@vuu-ui/vuu-icons";
-import { useCallback, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { ColourModeMenu, UserMenuHeading } from "./ColourModeMenu";
 import {
   TRADING_CONNECTION_ID,
@@ -89,6 +89,8 @@ export interface TraderNavProps {
   /** Shown as a chip next to the product name, e.g. "UAT". */
   environment?: string;
   remoteModules: RemoteModuleDescriptor[];
+  /** Items at the end of the user menu, just above Log out. */
+  userMenuItems?: ReactNode;
 }
 
 const Brand = ({
@@ -132,7 +134,11 @@ const Brand = ({
  * footer. The user menu holds the colour mode (Appearance) and the nav
  * display modes (Navigation).
  */
-export const TraderNav = ({ environment, remoteModules }: TraderNavProps) => {
+export const TraderNav = ({
+  environment,
+  remoteModules,
+  userMenuItems,
+}: TraderNavProps) => {
   const [feed, setFeed] = useState<TradingNavFeedValues>({ badges: {} });
   const onFeedChange = useCallback(
     (values: TradingNavFeedValues) => setFeed(values),
@@ -168,11 +174,12 @@ export const TraderNav = ({ environment, remoteModules }: TraderNavProps) => {
             <ColourModeMenu />
             <UserMenuHeading>Navigation</UserMenuHeading>
             <DisplayModeItems {...context} />
+            {userMenuItems}
           </PortalNavUserMenu>
         </>
       );
     },
-    [account, connections],
+    [account, connections, userMenuItems],
   );
 
   return (

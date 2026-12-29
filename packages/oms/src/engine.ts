@@ -88,6 +88,12 @@ export {
   type LimitRequest,
 } from "./limits/LimitMonitor";
 export {
+  type OmsNotification,
+  OmsNotifier,
+  type OmsNotifierOptions,
+  OmsNotificationTopic,
+} from "./notifications/OmsNotifier";
+export {
   type AccessScope,
   canSeeAccount,
   type PermissionMode,

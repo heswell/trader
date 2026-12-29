@@ -1,0 +1,165 @@
+/* Design: docs/design/standalone-users (1A). */
+.standaloneSignIn {
+  background: var(--salt-container-primary-background);
+  box-sizing: border-box;
+  color: var(--salt-content-primary-foreground);
+  font-family: var(--salt-text-fontFamily);
+  font-size: 14px;
+  height: 100vh;
+  line-height: 1.35;
+  overflow: auto;
+  padding: 56px 24px 40px;
+}
+
+.standaloneSignIn-content {
+  margin: 0 auto;
+  max-width: 560px;
+}
+
+.standaloneSignIn-brand {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.standaloneSignIn-brand svg {
+  display: block;
+  height: 30px;
+  width: 30px;
+}
+
+.standaloneSignIn-product {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.standaloneSignIn-env {
+  border: 1px solid var(--salt-separable-tertiary-borderColor);
+  border-radius: 4px;
+  color: var(--salt-content-secondary-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  text-transform: uppercase;
+}
+
+.standaloneSignIn h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.standaloneSignIn .standaloneSignIn-intro {
+  color: var(--salt-content-secondary-foreground);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 4px 0 8px;
+}
+
+.standaloneSignIn-unknown {
+  background: var(--salt-status-warning-background);
+  border: 1px solid var(--salt-status-warning-borderColor);
+  border-radius: 4px;
+  display: block;
+  font-size: 13px;
+  margin: 16px 0 0;
+  overflow-wrap: anywhere;
+  padding: 8px 12px;
+}
+
+.standaloneSignIn-group {
+  align-items: baseline;
+  color: var(--salt-content-secondary-foreground);
+  display: flex;
+  font-size: 12px;
+  gap: 8px;
+  padding: 16px 12px 4px;
+}
+
+.standaloneSignIn-group h2 {
+  color: var(--salt-content-primary-foreground);
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.standaloneSignIn-user {
+  align-items: center;
+  background: none;
+  border: none;
+  border-top: 1px solid
+    color-mix(
+      in srgb,
+      var(--salt-separable-tertiary-borderColor) 40%,
+      transparent
+    );
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 12px;
+  min-height: 52px;
+  padding: 4px 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.standaloneSignIn-user:hover,
+.standaloneSignIn-user:focus {
+  background: var(--salt-navigable-background-hover);
+}
+
+.standaloneSignIn-user:focus {
+  outline: var(--salt-focused-outline);
+  outline-offset: -2px;
+}
+
+.standaloneSignIn-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.standaloneSignIn .standaloneSignIn-who strong {
+  font-size: 14px;
+}
+
+.standaloneSignIn-username,
+.standaloneSignIn-detail,
+.standaloneSignIn-accounts,
+.standaloneSignIn-note {
+  color: var(--salt-content-secondary-foreground);
+  font-size: 12px;
+}
+
+.standaloneSignIn-username {
+  font-size: 13px;
+}
+
+.standaloneSignIn-accounts {
+  text-align: right;
+}
+
+.standaloneSignIn-note {
+  line-height: 1.5;
+  margin: 16px 0 0;
+}
+
+/* As Salt's Avatar in the user menu. */
+.standaloneAvatar {
+  align-items: center;
+  background: var(--salt-accent-background, #6d18bd);
+  border-radius: 50%;
+  color: #ffffff;
+  display: inline-flex;
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}

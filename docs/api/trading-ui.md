@@ -4,7 +4,7 @@
 
 Every export of `@heswell/trading-ui`: React components, hooks, providers, data access, instrument linking, connection state, notifications and utilities. Guides: [components](../components/README.md), [catalogue](components.md), [UI guide](../ui-guide.md), [getting started](../getting-started.md).
 
-Imports: `@heswell/trading-ui`. 817 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-ui`. 820 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
@@ -38,7 +38,7 @@ Imports: `@heswell/trading-ui`. 817 exports. Types are shown as written in the s
 - **components/OrderBlotter**: [CHILD_ORDER_COLUMNS](#child_order_columns), [childOrdersTableConfig](#childorderstableconfig), [ORDER_BLOTTER_COLUMNS](#order_blotter_columns), [ORDER_BLOTTER_TABS](#order_blotter_tabs), [OrderBlotter](#orderblotter), [OrderBlotterContext](#orderblottercontext), [OrderBlotterProps](#orderblotterprops), [OrderBlotterTab](#orderblottertab), [orderBlotterTabFilter](#orderblottertabfilter), [orderBlotterTableConfig](#orderblottertableconfig), [OrderRowActions](#orderrowactions)
 - **components/OrderBookView**: [BookLevelRef](#booklevelref), [OrderBookView](#orderbookview), [OrderBookViewProps](#orderbookviewprops), [orderTypeLabel](#ordertypelabel), [queueActivityText](#queueactivitytext)
 - **components/OrderStatusBadge**: [OrderStatusBadge](#orderstatusbadge), [OrderStatusBadgeProps](#orderstatusbadgeprops)
-- **components/OrderTicket**: [algoParamField](#algoparamfield), [AlgoParamKey](#algoparamkey), [connectionBlockedReason](#connectionblockedreason), [DEFAULT_COLLAR_PCT](#default_collar_pct), [defaultLimitPrice](#defaultlimitprice), [defaultStopPrice](#defaultstopprice), [describePriceShorthand](#describepriceshorthand), [draftFromPrefill](#draftfromprefill), [DraftValidation](#draftvalidation), [EMPTY_DRAFT](#empty_draft), [fieldForRejectReason](#fieldforrejectreason), [filterStrategies](#filterstrategies), [focusTicketField](#focusticketfield), [formatPriceInput](#formatpriceinput), [INDICATIVE_USD_PER_PRICE_UNIT](#indicative_usd_per_price_unit), [isOrderLine](#isorderline), [isOverrideComplete](#isoverridecomplete), [isPriceShorthand](#ispriceshorthand), [isValueInput](#isvalueinput), [LAST_ACCOUNT_STORAGE_KEY](#last_account_storage_key), [marketValuationPrice](#marketvaluationprice), [newClOrdId](#newclordid), [nudgePrice](#nudgeprice), [nudgeQuantity](#nudgequantity), [nudgeStopPrice](#nudgestopprice), [ORDER_TICKET_ORD_TYPES](#order_ticket_ord_types), [ORDER_TICKET_SELECTION_SOURCE](#order_ticket_selection_source), [ORDER_TICKET_STRATEGIES](#order_ticket_strategies), [OrderDraft](#orderdraft), [OrderDraftErrors](#orderdrafterrors), [OrderDraftField](#orderdraftfield), [OrderLine](#orderline), [OrderTicket](#orderticket), [OrderTicketAccount](#orderticketaccount), [OrderTicketDialog](#orderticketdialog), [OrderTicketDialogProps](#orderticketdialogprops), [OrderTicketInstrument](#orderticketinstrument), [OrderTicketLauncher](#orderticketlauncher), [OrderTicketLauncherProvider](#orderticketlauncherprovider), [OrderTicketLauncherProviderProps](#orderticketlauncherproviderprops), [OrderTicketOverride](#orderticketoverride), [OrderTicketPanel](#orderticketpanel), [OrderTicketPanelProps](#orderticketpanelprops), [OrderTicketPrefill](#orderticketprefill), [OrderTicketProps](#orderticketprops), [OrderTicketReviewReason](#orderticketreviewreason), [OrderTicketState](#orderticketstate), [OrderTicketSubmission](#orderticketsubmission), [OrderTicketTarget](#ordertickettarget), [OrderTicketTypeNotice](#ordertickettypenotice), [OrderTicketVariant](#orderticketvariant), [OVERRIDE_REASONS](#override_reasons), [parseAlgoParam](#parsealgoparam), [parseDurationInput](#parsedurationinput), [parseOrderLine](#parseorderline), [parsePercentInput](#parsepercentinput), [parsePrice](#parseprice), [parseQuantity](#parsequantity), [parseTimeInput](#parsetimeinput), [previewRisk](#previewrisk), [referencePrice](#referenceprice), [resolvePriceInput](#resolvepriceinput), [resolveQuantityInput](#resolvequantityinput), [reviewReasons](#reviewreasons), [RiskPreview](#riskpreview), [RiskPreviewOptions](#riskpreviewoptions), [RiskWarning](#riskwarning), [scheduleOf](#scheduleof), [scheduleSummary](#schedulesummary), [useOrderTicket](#useorderticket), [useOrderTicketLauncher](#useorderticketlauncher), [UseOrderTicketProps](#useorderticketprops), [useOrderTicketTarget](#useordertickettarget), [validateDraft](#validatedraft), [withKnockOns](#withknockons)
+- **components/OrderTicket**: [algoParamField](#algoparamfield), [AlgoParamKey](#algoparamkey), [connectionBlockedReason](#connectionblockedreason), [DEFAULT_COLLAR_PCT](#default_collar_pct), [defaultLimitPrice](#defaultlimitprice), [defaultStopPrice](#defaultstopprice), [describePriceShorthand](#describepriceshorthand), [draftFromPrefill](#draftfromprefill), [DraftValidation](#draftvalidation), [EMPTY_DRAFT](#empty_draft), [fieldForRejectReason](#fieldforrejectreason), [filterStrategies](#filterstrategies), [focusTicketField](#focusticketfield), [formatPriceInput](#formatpriceinput), [INDICATIVE_USD_PER_PRICE_UNIT](#indicative_usd_per_price_unit), [isOrderLine](#isorderline), [isOverrideComplete](#isoverridecomplete), [isPriceShorthand](#ispriceshorthand), [isValueInput](#isvalueinput), [marketValuationPrice](#marketvaluationprice), [newClOrdId](#newclordid), [nudgePrice](#nudgeprice), [nudgeQuantity](#nudgequantity), [nudgeStopPrice](#nudgestopprice), [ORDER_TICKET_ORD_TYPES](#order_ticket_ord_types), [ORDER_TICKET_SELECTION_SOURCE](#order_ticket_selection_source), [ORDER_TICKET_STRATEGIES](#order_ticket_strategies), [OrderDraft](#orderdraft), [OrderDraftErrors](#orderdrafterrors), [OrderDraftField](#orderdraftfield), [OrderLine](#orderline), [OrderTicket](#orderticket), [OrderTicketAccount](#orderticketaccount), [OrderTicketDialog](#orderticketdialog), [OrderTicketDialogProps](#orderticketdialogprops), [OrderTicketInstrument](#orderticketinstrument), [OrderTicketLauncher](#orderticketlauncher), [OrderTicketLauncherProvider](#orderticketlauncherprovider), [OrderTicketLauncherProviderProps](#orderticketlauncherproviderprops), [OrderTicketOverride](#orderticketoverride), [OrderTicketPanel](#orderticketpanel), [OrderTicketPanelProps](#orderticketpanelprops), [OrderTicketPrefill](#orderticketprefill), [OrderTicketProps](#orderticketprops), [OrderTicketReviewReason](#orderticketreviewreason), [OrderTicketState](#orderticketstate), [OrderTicketSubmission](#orderticketsubmission), [OrderTicketTarget](#ordertickettarget), [OrderTicketTypeNotice](#ordertickettypenotice), [OrderTicketVariant](#orderticketvariant), [OVERRIDE_REASONS](#override_reasons), [parseAlgoParam](#parsealgoparam), [parseDurationInput](#parsedurationinput), [parseOrderLine](#parseorderline), [parsePercentInput](#parsepercentinput), [parsePrice](#parseprice), [parseQuantity](#parsequantity), [parseTimeInput](#parsetimeinput), [previewRisk](#previewrisk), [referencePrice](#referenceprice), [resolvePriceInput](#resolvepriceinput), [resolveQuantityInput](#resolvequantityinput), [reviewReasons](#reviewreasons), [RiskPreview](#riskpreview), [RiskPreviewOptions](#riskpreviewoptions), [RiskWarning](#riskwarning), [scheduleOf](#scheduleof), [scheduleSummary](#schedulesummary), [useOrderTicket](#useorderticket), [useOrderTicketLauncher](#useorderticketlauncher), [UseOrderTicketProps](#useorderticketprops), [useOrderTicketTarget](#useordertickettarget), [validateDraft](#validatedraft), [withKnockOns](#withknockons)
 - **components/PnlHistoryChart**: [PnlHistoryChart](#pnlhistorychart), [PnlHistoryChartProps](#pnlhistorychartprops)
 - **components/PnlValue**: [PnlValue](#pnlvalue), [PnlValueProps](#pnlvalueprops)
 - **components/PositionsView**: [CurrencyTotals](#currencytotals), [POSITIONS_GROUP_BY](#positions_group_by), [PositionsGrouping](#positionsgrouping), [PositionsView](#positionsview), [PositionsViewProps](#positionsviewprops), [totalsByCurrency](#totalsbycurrency)
@@ -58,7 +58,7 @@ Imports: `@heswell/trading-ui`. 817 exports. Types are shown as written in the s
 - **components/TradeTape**: [sizePercentile](#sizepercentile), [TradeTape](#tradetape), [TradeTapeProps](#tradetapeprops)
 - **components/TradingCellRenderers**: [registerTradingCellRenderers](#registertradingcellrenderers), [TradingRenderer](#tradingrenderer)
 - **components/WatchlistDialog**: [addRics](#addrics), [facetSummary](#facetsummary), [facetValueLabel](#facetvaluelabel), [INSTRUMENT_TYPE_OPTIONS](#instrument_type_options), [isNarrowed](#isnarrowed), [PICKER_FACETS](#picker_facets), [PICKER_ROW_LIMIT](#picker_row_limit), [PickerFacet](#pickerfacet), [PickerFacetValues](#pickerfacetvalues), [pickerFilter](#pickerfilter), [toggleRic](#toggleric), [WatchlistDialog](#watchlistdialog), [WatchlistDialogProps](#watchlistdialogprops)
-- **utils**: [andFilters](#andfilters), [createLocalSettingsStorage](#createlocalsettingsstorage), [createMemorySettingsStorage](#creatememorysettingsstorage), [CsvColumn](#csvcolumn), [directionColour](#directioncolour), [DONE_STATUSES](#done_statuses), [downloadCsv](#downloadcsv), [filterString](#filterstring), [formatNotional](#formatnotional), [formatPercent](#formatpercent), [formatPrice](#formatprice), [formatQuantity](#formatquantity), [formatTime](#formattime), [instrumentTickSchedule](#instrumenttickschedule), [isInactivePhase](#isinactivephase), [isOrderAmendable](#isorderamendable), [isOrderCancellable](#isordercancellable), [orderStatusCategory](#orderstatuscategory), [OrderStatusCategory](#orderstatuscategory-1), [orderStatusColour](#orderstatuscolour), [orderStatusIcon](#orderstatusicon), [orderStatusLabel](#orderstatuslabel), [priceDecimals](#pricedecimals), [PriceFormat](#priceformat), [rowsToCsv](#rowstocsv), [sideColour](#sidecolour), [stopTriggerState](#stoptriggerstate), [TimeFormat](#timeformat), [TradingColour](#tradingcolour), [tradingPhaseColour](#tradingphasecolour), [tradingPhaseText](#tradingphasetext), [UserSettingsProvider](#usersettingsprovider), [UserSettingsProviderProps](#usersettingsproviderprops), [UserSettingsStorage](#usersettingsstorage), [useUserSettingsStorage](#useusersettingsstorage), [WORKING_STATUSES](#working_statuses)
+- **utils**: [andFilters](#andfilters), [createLocalSettingsStorage](#createlocalsettingsstorage), [createMemorySettingsStorage](#creatememorysettingsstorage), [createPrefixedSettingsStorage](#createprefixedsettingsstorage), [CsvColumn](#csvcolumn), [directionColour](#directioncolour), [DONE_STATUSES](#done_statuses), [downloadCsv](#downloadcsv), [filterString](#filterstring), [formatNotional](#formatnotional), [formatPercent](#formatpercent), [formatPrice](#formatprice), [formatQuantity](#formatquantity), [formatTime](#formattime), [instrumentTickSchedule](#instrumenttickschedule), [isInactivePhase](#isinactivephase), [isOrderAmendable](#isorderamendable), [isOrderCancellable](#isordercancellable), [LAST_ACCOUNT_STORAGE_KEY](#last_account_storage_key), [LastAccount](#lastaccount), [orderStatusCategory](#orderstatuscategory), [OrderStatusCategory](#orderstatuscategory-1), [orderStatusColour](#orderstatuscolour), [orderStatusIcon](#orderstatusicon), [orderStatusLabel](#orderstatuslabel), [priceDecimals](#pricedecimals), [PriceFormat](#priceformat), [rowsToCsv](#rowstocsv), [sideColour](#sidecolour), [stopTriggerState](#stoptriggerstate), [TimeFormat](#timeformat), [TradingColour](#tradingcolour), [tradingPhaseColour](#tradingphasecolour), [tradingPhaseText](#tradingphasetext), [useLastAccount](#uselastaccount), [UserSettingsProvider](#usersettingsprovider), [UserSettingsProviderProps](#usersettingsproviderprops), [UserSettingsStorage](#usersettingsstorage), [useUserSettingsStorage](#useusersettingsstorage), [WORKING_STATUSES](#working_statuses)
 - **domain**: [allowedTimesInForce](#allowedtimesinforce), [isAlgoStrategy](#isalgostrategy), [isStrategyAllowed](#isstrategyallowed), [isTimeInForceAllowed](#istimeinforceallowed), [nonStopOrdType](#nonstopordtype), [ORD_TYPE_LABEL](#ord_type_label), [ORDER_TICKET_TIFS](#order_ticket_tifs)
 - **export**: [canStreamToFile](#canstreamtofile), [CellTextFormatter](#celltextformatter), [CellTextFormatters](#celltextformatters), [columnLabel](#columnlabel), [csvField](#csvfield), [csvFormatter](#csvformatter), [CsvFormatterOptions](#csvformatteroptions), [EXPORT_VIEWPORT_RPC](#export_viewport_rpc), [ExportColumn](#exportcolumn), [exportColumns](#exportcolumns), [ExportColumnsOptions](#exportcolumnsoptions), [ExportDataRow](#exportdatarow), [ExportProgress](#exportprogress), [ExportResult](#exportresult), [ExportSink](#exportsink), [ExportTicket](#exportticket), [ExportViewportOptions](#exportviewportoptions), [exportViewportToCsv](#exportviewporttocsv), [isLocalEngineDataSource](#islocalenginedatasource), [localExportRows](#localexportrows), [LocalExportRows](#localexportrows-1), [memoryDownloadSink](#memorydownloadsink), [ndjsonRows](#ndjsonrows), [pickExportSink](#pickexportsink), [requestViewportExport](#requestviewportexport), [tradingTextFormatters](#tradingtextformatters)
 
@@ -2918,7 +2918,7 @@ Props of [`TradingFeatureRoot`](#tradingfeatureroot).
 
 #### AccountSelector
 
-*component* · [components/AccountSelector/AccountSelector.tsx](../../packages/trading-ui/src/components/AccountSelector/AccountSelector.tsx#L79)
+*component* · [components/AccountSelector/AccountSelector.tsx](../../packages/trading-ui/src/components/AccountSelector/AccountSelector.tsx#L68)
 
 A compact account dropdown for component toolbars.
 
@@ -2936,7 +2936,7 @@ Props: `AccountSelectorProps`
 
 #### useSelectedAccount
 
-*hook* · [components/AccountSelector/AccountSelector.tsx](../../packages/trading-ui/src/components/AccountSelector/AccountSelector.tsx#L48)
+*hook* · [components/AccountSelector/AccountSelector.tsx](../../packages/trading-ui/src/components/AccountSelector/AccountSelector.tsx#L36)
 
 The account a component trades / shows own orders for: the caller's
 choice, else the order ticket's last account, else the first visible one.
@@ -2948,7 +2948,7 @@ useSelectedAccount(initial?: string): [string | undefined, (account: string) => 
 
 #### useTradingAccounts
 
-*hook* · [components/AccountSelector/AccountSelector.tsx](../../packages/trading-ui/src/components/AccountSelector/AccountSelector.tsx#L19)
+*hook* · [components/AccountSelector/AccountSelector.tsx](../../packages/trading-ui/src/components/AccountSelector/AccountSelector.tsx#L17)
 
 Enabled accounts visible to the user (from the OMS `accounts` table).
 
@@ -2960,7 +2960,7 @@ useTradingAccounts(): OrderTicketAccount[]
 
 #### AccountSelectorProps
 
-*interface* · [components/AccountSelector/AccountSelector.tsx](../../packages/trading-ui/src/components/AccountSelector/AccountSelector.tsx#L66)
+*interface* · [components/AccountSelector/AccountSelector.tsx](../../packages/trading-ui/src/components/AccountSelector/AccountSelector.tsx#L55)
 
 Props of [`AccountSelector`](#accountselector).
 
@@ -6580,7 +6580,7 @@ Props: `OrderTicketProps`
 | `publishSelection?` | `boolean` |  | Publish instruments picked in the ticket as the selection. Default true. (from `UseOrderTicketProps`) |
 | `onOrderEvent?` | `(event: TradingOrderEvent) => void` |  | Called for each order event of orders sent from this ticket. (from `UseOrderTicketProps`) |
 | `notify?` | `boolean` |  | Report events to the TradingNotificationsProvider. Default true. (from `UseOrderTicketProps`) |
-| `rememberAccount?` | `boolean` |  | Remember the last account used (localStorage). Default true. (from `UseOrderTicketProps`) |
+| `rememberAccount?` | `boolean` |  | Remember the last account used (see useLastAccount). Default true. (from `UseOrderTicketProps`) |
 | `clOrdIdPrefix?` | `string` |  | clOrdId prefix (default "TKT"). (from `UseOrderTicketProps`) |
 | `usdPerPriceUnit?` | `Readonly<Record<string, number>>` |  | USD per unit of instrument price by currency; `{}` disables USD. (from `RiskPreviewOptions`) |
 | `collarPct?` | `number` |  | (from `RiskPreviewOptions`) |
@@ -6616,7 +6616,7 @@ Props: `OrderTicketDialogProps`
 | `publishSelection?` | `boolean` |  | Publish instruments picked in the ticket as the selection. Default true. (from `UseOrderTicketProps`) |
 | `onOrderEvent?` | `(event: TradingOrderEvent) => void` |  | Called for each order event of orders sent from this ticket. (from `UseOrderTicketProps`) |
 | `notify?` | `boolean` |  | Report events to the TradingNotificationsProvider. Default true. (from `UseOrderTicketProps`) |
-| `rememberAccount?` | `boolean` |  | Remember the last account used (localStorage). Default true. (from `UseOrderTicketProps`) |
+| `rememberAccount?` | `boolean` |  | Remember the last account used (see useLastAccount). Default true. (from `UseOrderTicketProps`) |
 | `clOrdIdPrefix?` | `string` |  | clOrdId prefix (default "TKT"). (from `UseOrderTicketProps`) |
 | `usdPerPriceUnit?` | `Readonly<Record<string, number>>` |  | USD per unit of instrument price by currency; `{}` disables USD. (from `RiskPreviewOptions`) |
 | `collarPct?` | `number` |  | (from `RiskPreviewOptions`) |
@@ -6668,7 +6668,7 @@ Props: `OrderTicketPanelProps`
 | `publishSelection?` | `boolean` |  | Publish instruments picked in the ticket as the selection. Default true. (from `UseOrderTicketProps`) |
 | `onOrderEvent?` | `(event: TradingOrderEvent) => void` |  | Called for each order event of orders sent from this ticket. (from `UseOrderTicketProps`) |
 | `notify?` | `boolean` |  | Report events to the TradingNotificationsProvider. Default true. (from `UseOrderTicketProps`) |
-| `rememberAccount?` | `boolean` |  | Remember the last account used (localStorage). Default true. (from `UseOrderTicketProps`) |
+| `rememberAccount?` | `boolean` |  | Remember the last account used (see useLastAccount). Default true. (from `UseOrderTicketProps`) |
 | `clOrdIdPrefix?` | `string` |  | clOrdId prefix (default "TKT"). (from `UseOrderTicketProps`) |
 | `usdPerPriceUnit?` | `Readonly<Record<string, number>>` |  | USD per unit of instrument price by currency; `{}` disables USD. (from `RiskPreviewOptions`) |
 | `collarPct?` | `number` |  | (from `RiskPreviewOptions`) |
@@ -6683,7 +6683,7 @@ Also accepts the standard HTML attributes.
 
 #### useOrderTicket
 
-*hook* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L690)
+*hook* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L673)
 
 State and behaviour of the order ticket (one core used by every layout
 variant). Exposed for custom ticket layouts.
@@ -6724,7 +6724,7 @@ useOrderTicketTarget(enabled = true): OrderTicketPrefill | undefined
 
 #### algoParamField
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L624)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L607)
 
 `data-order-ticket-field` of a strategy parameter input.
 
@@ -6734,7 +6734,7 @@ algoParamField(key: AlgoParamKey): string
 
 #### connectionBlockedReason
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L604)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L587)
 
 Why orders cannot be sent in this connection state, else undefined.
 
@@ -6775,7 +6775,7 @@ describePriceShorthand(text: string): string | undefined
 
 #### draftFromPrefill
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L345)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L328)
 
 A draft from a prefill (anything unset takes the empty draft's value).
 
@@ -6806,7 +6806,7 @@ filterStrategies(query = ""): readonly AlgoStrategyDefinition[]
 
 #### focusTicketField
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L643)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L626)
 
 Focus a ticket field and select its text, as Tab does, so typing
 replaces the value rather than appending to it.
@@ -7116,7 +7116,7 @@ validateDraft(draft: OrderDraft, instrument: OrderTicketInstrument | undefined, 
 
 #### withKnockOns
 
-*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L530)
+*function* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L513)
 
 A change with the knock-on rules the OMS applies to the row (shared from
 trading-schemas), applied here too so the next key works on the result:
@@ -7161,17 +7161,9 @@ the OMS uses its own rates and is authoritative.
 const INDICATIVE_USD_PER_PRICE_UNIT: Readonly<Record<string, number>>
 ```
 
-#### LAST_ACCOUNT_STORAGE_KEY
-
-*const* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L173)
-
-```ts
-const LAST_ACCOUNT_STORAGE_KEY: "trading.orderTicket.lastAccount"
-```
-
 #### ORDER_TICKET_SELECTION_SOURCE
 
-*const* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L172)
+*const* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L173)
 
 ```ts
 const ORDER_TICKET_SELECTION_SOURCE: "orderTicket"
@@ -7325,7 +7317,7 @@ Props of [`OrderTicketPanel`](#orderticketpanel).
 
 #### OrderTicketPrefill
 
-*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L101)
+*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L102)
 
 Values to open a ticket with (from a grid Buy/Sell action, a ladder click,
 a position row ...). Anything omitted keeps its default.
@@ -7351,7 +7343,7 @@ Props of [`OrderTicket`](#orderticket).
 
 #### OrderTicketReviewReason
 
-*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L132)
+*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L133)
 
 A reason the order goes through Review before it is sent.
 
@@ -7362,7 +7354,7 @@ A reason the order goes through Review before it is sent.
 
 #### OrderTicketTypeNotice
 
-*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L126)
+*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L127)
 
 Why the ticket just changed the order type or strategy for you: stops are
 DMA only, so picking one of them resets the other (`field` is the one
@@ -7408,7 +7400,7 @@ that was changed).
 
 #### UseOrderTicketProps
 
-*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L149)
+*interface* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L150)
 
 Extends `RiskPreviewOptions`.
 
@@ -7421,7 +7413,7 @@ Extends `RiskPreviewOptions`.
 | `onOrderEvent?` | `(event: TradingOrderEvent) => void` |  | Called for each order event of orders sent from this ticket. |
 | `onClose?` | `() => void` |  | Called on Escape with nothing to reset (close the dialog / panel). |
 | `notify?` | `boolean` |  | Report events to the TradingNotificationsProvider. Default true. |
-| `rememberAccount?` | `boolean` |  | Remember the last account used (localStorage). Default true. |
+| `rememberAccount?` | `boolean` |  | Remember the last account used (see useLastAccount). Default true. |
 | `clOrdIdPrefix?` | `string` |  | clOrdId prefix (default "TKT"). |
 | `usdPerPriceUnit?` | `Readonly<Record<string, number>>` |  | USD per unit of instrument price by currency; `{}` disables USD. (from `RiskPreviewOptions`) |
 | `collarPct?` | `number` |  | (from `RiskPreviewOptions`) |
@@ -7465,7 +7457,7 @@ type OrderDraftField = | "ric"
 
 #### OrderTicketState
 
-*type* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L1935)
+*type* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L1921)
 
 ```ts
 type OrderTicketState = ReturnType<typeof useOrderTicket>
@@ -7473,7 +7465,7 @@ type OrderTicketState = ReturnType<typeof useOrderTicket>
 
 #### OrderTicketSubmission
 
-*type* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L137)
+*type* · [components/OrderTicket/useOrderTicket.ts](../../packages/trading-ui/src/components/OrderTicket/useOrderTicket.ts#L138)
 
 ```ts
 type OrderTicketSubmission = | { state: "idle" }
@@ -9599,7 +9591,7 @@ type PickerFacetValues = Partial<Record<PickerFacet, string[]>>
 
 #### UserSettingsProvider
 
-*component* · [utils/userSettingsStorage.ts](../../packages/trading-ui/src/utils/userSettingsStorage.ts#L105)
+*component* · [utils/userSettingsStorage.ts](../../packages/trading-ui/src/utils/userSettingsStorage.ts#L115)
 
 Overrides the default (localStorage) settings storage for descendants.
 
@@ -9607,14 +9599,27 @@ Props: `UserSettingsProviderProps`
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `storage` | `UserSettingsStorage` |  | Where descendants that use useUserSettingsStorage persist settings (currently InstrumentGrid watchlists), e.g. a server-backed or in-memory store. |
+| `storage` | `UserSettingsStorage` |  | Where descendants that use useUserSettingsStorage persist settings (InstrumentGrid watchlists and the last account used), e.g. a server-backed or in-memory store. |
 | `children?` | `ReactNode` |  |  |
 
 ### Hooks (utils)
 
+#### useLastAccount
+
+*hook* · [utils/lastAccount.ts](../../packages/trading-ui/src/utils/lastAccount.ts#L21)
+
+The last account used, kept in the user's settings (the nearest
+UserSettingsProvider, localStorage by default). From a storage that
+answers with a promise it is known once loaded, when the returned object
+changes.
+
+```ts
+useLastAccount(): LastAccount
+```
+
 #### useUserSettingsStorage
 
-*hook* · [utils/userSettingsStorage.ts](../../packages/trading-ui/src/utils/userSettingsStorage.ts#L114)
+*hook* · [utils/userSettingsStorage.ts](../../packages/trading-ui/src/utils/userSettingsStorage.ts#L124)
 
 Nearest `UserSettingsProvider` storage, else localStorage.
 
@@ -9653,6 +9658,16 @@ Non-persistent storage, for tests and as the fallback when there is no localStor
 
 ```ts
 createMemorySettingsStorage(initial: Record<string, string> = {}): UserSettingsStorage
+```
+
+#### createPrefixedSettingsStorage
+
+*function* · [utils/userSettingsStorage.ts](../../packages/trading-ui/src/utils/userSettingsStorage.ts#L105)
+
+`storage` with every key under `prefix`, e.g. one user's settings.
+
+```ts
+createPrefixedSettingsStorage(prefix: string, storage: UserSettingsStorage = createLocalSettingsStorage()): UserSettingsStorage
 ```
 
 #### directionColour
@@ -9881,6 +9896,16 @@ const DONE_STATUSES: readonly string[]
 const isOrderCancellable: (status: unknown) => boolean
 ```
 
+#### LAST_ACCOUNT_STORAGE_KEY
+
+*const* · [utils/lastAccount.ts](../../packages/trading-ui/src/utils/lastAccount.ts#L5)
+
+The account last traded from, shared by the ticket, ladder and basket views.
+
+```ts
+const LAST_ACCOUNT_STORAGE_KEY: "trading.orderTicket.lastAccount"
+```
+
 #### TradingColour
 
 *const* · [utils/colours.ts](../../packages/trading-ui/src/utils/colours.ts#L9)
@@ -9925,6 +9950,15 @@ const WORKING_STATUSES: readonly string[]
 | `name` | `string` |  | Key in the row records. |
 | `label?` | `string` |  | Header text, defaults to `name`. |
 | `format?` | `(value: unknown, row: Record<string, unknown>) => string` |  | Cell text, defaults to the raw value. |
+
+#### LastAccount
+
+*interface* · [utils/lastAccount.ts](../../packages/trading-ui/src/utils/lastAccount.ts#L7)
+
+| Member | Type | Default | Description |
+| --- | --- | --- | --- |
+| `read` | `() => string \| undefined` |  |  |
+| `write` | `(account: string) => void` |  |  |
 
 #### PriceFormat
 

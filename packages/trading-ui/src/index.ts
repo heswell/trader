@@ -42,6 +42,7 @@ export * from "./utils/colours";
 export * from "./utils/filters";
 export * from "./utils/formatting";
 export * from "./utils/marketData";
+export * from "./utils/lastAccount";
 export * from "./utils/userSettingsStorage";
 
 // components

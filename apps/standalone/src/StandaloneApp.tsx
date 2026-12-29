@@ -1,8 +1,17 @@
 import { tradingRemoteModules } from "@heswell/trading-features/src/remoteModules";
-import { App } from "@heswell/trading-portal-host/src/App";
+import {
+  portalRolesOf,
+  profileOf,
+  type SeededUser,
+} from "@heswell/trading-features/src/seededUsers";
+import { App, PORTAL_ID } from "@heswell/trading-portal-host/src/App";
+import {
+  createPrefixedSettingsStorage,
+  UserSettingsProvider,
+} from "@heswell/trading-ui";
 import { AuthenticationProvider, type LocalVuuServer } from "@vuu-ui/core";
 import { useMemo } from "react";
-import { accessRolesOf, type StandaloneUser } from "./user";
+import { SwitchUserMenu } from "./SwitchUserMenu";
 
 /**
  * Every feature's base URL: they are chunks of this app, so they share one
@@ -16,17 +25,27 @@ export interface StandaloneAppProps {
    * The signed-in user. engine-local ties each viewport to its current user,
    * so call `setCurrentUser` before rendering and key this by user.
    */
-  user: StandaloneUser;
+  user: SeededUser;
+  /** The user logged out (undefined) or switched to another. */
+  onLeave: (next: SeededUser | undefined) => void;
 }
 
 /** The portal host on in-browser Vuu servers, in place of Keycloak login. */
-export const StandaloneApp = ({ localServers, user }: StandaloneAppProps) => {
-  const { authorizations, identity, registry } = useMemo(() => {
-    const accessRoles = accessRolesOf(user);
+export const StandaloneApp = ({
+  localServers,
+  onLeave,
+  user,
+}: StandaloneAppProps) => {
+  const { authorizations, id, identity, registry, settings } = useMemo(() => {
+    const accessRoles = portalRolesOf(user);
+    // settings kept in the browser outside the portal's own saved state
+    const id = `${PORTAL_ID}.${user.username}`;
     return {
+      settings: createPrefixedSettingsStorage(`${id}.`),
       // the portal and trading connections share one session in local mode
       authorizations: [...user.roles, ...accessRoles],
-      identity: { userName: user.username },
+      id,
+      identity: { ...profileOf(user), userName: user.username },
       registry: {
         modules: tradingRemoteModules({
           accessRoles,
@@ -35,6 +54,10 @@ export const StandaloneApp = ({ localServers, user }: StandaloneAppProps) => {
       },
     };
   }, [user]);
+  const userMenuItems = useMemo(
+    () => <SwitchUserMenu onLeave={onLeave} user={user} />,
+    [onLeave, user],
+  );
   return (
     <AuthenticationProvider
       authorizations={authorizations}
@@ -43,7 +66,13 @@ export const StandaloneApp = ({ localServers, user }: StandaloneAppProps) => {
       registry={registry}
       user={identity}
     >
-      <App environment="Demo" />
+      <UserSettingsProvider storage={settings}>
+        <App
+          colourModeId={id}
+          environment="Demo"
+          userMenuItems={userMenuItems}
+        />
+      </UserSettingsProvider>
     </AuthenticationProvider>
   );
 };

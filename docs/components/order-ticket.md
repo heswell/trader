@@ -40,7 +40,7 @@ One form core (`useOrderTicket`), shown in three layouts:
 | `onOrderEvent` | – | `(event: TradingOrderEvent) => void`. Fires on the RPC result (ack, fill, reject) and on later status changes of the submitted order. |
 | `onClose` | – | Esc on a clean form (Esc on a dirty form resets it first). |
 | `notify` | `true` | Also report events to `TradingNotificationsProvider`, when one is mounted. |
-| `rememberAccount` | `true` | Remember the last used account in `localStorage` (`trading.orderTicket.lastAccount`). |
+| `rememberAccount` | `true` | Remember the last used account in the [user settings storage](hosting.md#usersettingsprovider), localStorage by default (`trading.orderTicket.lastAccount`). |
 | `clOrdIdPrefix` | `"TKT"` | The prefix for the ticket's own `clOrdId`. |
 | `usdPerPriceUnit` | `INDICATIVE_USD_PER_PRICE_UNIT` | Indicative FX for the USD preview and the limit warnings. Pass `{}` to hide USD. |
 | `collarPct` | `0.1` | Client-side collar warning (the same as the OMS default `collarPct`). |

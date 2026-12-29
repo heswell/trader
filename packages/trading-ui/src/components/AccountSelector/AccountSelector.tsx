@@ -1,10 +1,8 @@
 import { Dropdown, Option } from "@salt-ds/core";
 import { type SyntheticEvent, useEffect, useMemo, useState } from "react";
 import { useTradingRows } from "../../data/useTradingRows";
-import {
-  LAST_ACCOUNT_STORAGE_KEY,
-  type OrderTicketAccount,
-} from "../OrderTicket";
+import { useLastAccount } from "../../utils/lastAccount";
+import type { OrderTicketAccount } from "../OrderTicket";
 
 const ACCOUNT_COLUMNS = [
   "account",
@@ -30,16 +28,6 @@ export const useTradingAccounts = (): OrderTicketAccount[] => {
   );
 };
 
-const readLastAccount = () => {
-  try {
-    return (
-      globalThis.localStorage?.getItem(LAST_ACCOUNT_STORAGE_KEY) ?? undefined
-    );
-  } catch {
-    return undefined;
-  }
-};
-
 /**
  * The account a component trades / shows own orders for: the caller's
  * choice, else the order ticket's last account, else the first visible one.
@@ -49,15 +37,16 @@ export const useSelectedAccount = (
   initial?: string,
 ): [string | undefined, (account: string) => void, OrderTicketAccount[]] => {
   const accounts = useTradingAccounts();
+  const lastAccount = useLastAccount();
   const [chosen, setChosen] = useState(initial);
   const [fallback, setFallback] = useState<string>();
   useEffect(() => {
     if (accounts.length === 0) return;
-    const last = readLastAccount();
+    const last = lastAccount.read();
     setFallback(
       accounts.find((a) => a.account === last)?.account ?? accounts[0].account,
     );
-  }, [accounts]);
+  }, [accounts, lastAccount]);
   const account =
     chosen && accounts.some((a) => a.account === chosen) ? chosen : fallback;
   return [account, setChosen, accounts];

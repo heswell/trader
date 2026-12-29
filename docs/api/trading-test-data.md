@@ -22,7 +22,7 @@ Imports: `@heswell/trading-test-data`, `@heswell/trading-test-data/react`. 20 ex
 
 #### createTradingTestData
 
-*function* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L316)
+*function* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L339)
 
 Create the EXCHANGE and OMS engine-local modules, backed by the real
 
@@ -34,7 +34,7 @@ createTradingTestData({ seed, exchange: exchangeConfig = {}, oms: omsConfig = {}
 
 #### EXCHANGE_TABLE_NAMES
 
-*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L104)
+*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L111)
 
 ```ts
 const EXCHANGE_TABLE_NAMES: readonly ExchangeTableName[]
@@ -42,7 +42,7 @@ const EXCHANGE_TABLE_NAMES: readonly ExchangeTableName[]
 
 #### LOCAL_EXCHANGE_DEFAULTS
 
-*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L176)
+*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L197)
 
 Browser defaults: lighter than the server (50 instruments, 200 bars per
 series) so the showcase stays responsive; everything else is the server
@@ -54,7 +54,7 @@ const LOCAL_EXCHANGE_DEFAULTS: Partial<ExchangeSimConfig>
 
 #### METRICS_TABLE_NAMES
 
-*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L163)
+*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L170)
 
 ```ts
 const METRICS_TABLE_NAMES: readonly MetricsTableName[]
@@ -62,7 +62,7 @@ const METRICS_TABLE_NAMES: readonly MetricsTableName[]
 
 #### OMS_TABLE_NAMES
 
-*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L130)
+*const* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L137)
 
 ```ts
 const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
@@ -72,7 +72,7 @@ const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
 
 #### TradingTestData
 
-*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L212)
+*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L233)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -80,6 +80,7 @@ const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
 | `oms` | `TradingLocalModule<OmsLocalTableName>` |  |  |
 | `metrics` | `TradingLocalModule<MetricsTableName>` |  | The METRICS tables, from the sim and OMS sources (no process row: the browser has no process stats). Snapshots are taken once a second while running, and at the end of every `advance()`. |
 | `metricsCollector` | `MetricsCollector` |  |  |
+| `notifications` | `TradingLocalModule<typeof NOTIFICATIONS_TABLE_NAME>` |  | The NOTIFICATIONS table the portal's bell reads, from the OMS. |
 | `engine` | `LocalEngine` |  | The isolated engine the modules are registered with. |
 | `sim` | `ExchangeSimulator` |  |  |
 | `omsService` | `OmsService` |  |  |
@@ -94,7 +95,7 @@ const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
 
 #### TradingTestDataOptions
 
-*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L189)
+*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L210)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -108,7 +109,7 @@ const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
 
 #### ExchangeTableName
 
-*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L90)
+*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L97)
 
 ```ts
 type ExchangeTableName = | keyof typeof exchangeTables
@@ -117,7 +118,7 @@ type ExchangeTableName = | keyof typeof exchangeTables
 
 #### OmsLocalTableName
 
-*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L93)
+*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L100)
 
 ```ts
 type OmsLocalTableName = | OmsTableName
@@ -128,7 +129,7 @@ type OmsLocalTableName = | OmsTableName
 
 #### TradingLocalTableName
 
-*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L98)
+*type* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L105)
 
 ```ts
 type TradingLocalTableName = | ExchangeTableName
@@ -233,9 +234,10 @@ the default user.
 
 #### createTradingLocalServer
 
-*function* · [react.ts](../../packages/trading-test-data/src/react.ts#L16)
+*function* · [react.ts](../../packages/trading-test-data/src/react.ts#L17)
 
-A LocalVuuServer publishing the EXCHANGE, OMS and METRICS modules: pass it to a
+A LocalVuuServer publishing the EXCHANGE, OMS, METRICS and
+NOTIFICATIONS modules: pass it to a
 local-mode AuthenticationProvider (`localServers`) or render its
 DataSourceProvider directly (as TradingDataProvider mode="local" does).
 
