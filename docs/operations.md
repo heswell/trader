@@ -46,6 +46,7 @@ Lighter set-ups, with no Keycloak:
 
 | Command | What | Where |
 | --- | --- | --- |
+| `bun run standalone` | The whole portal on in-browser engines ([standalone.md](standalone.md)) | http://localhost:5120 |
 | `bun run dev:showcase` | Component showcase on in-browser data | http://localhost:5001 |
 | `bun run dev:trading-server` | Stand-alone EXCHANGE + OMS, permissive auth over plain HTTP | `ws://localhost:8095/websocket-trading`, `http://localhost:8447/api/authn` |
 | `bun run --filter @heswell/exchange-sim start` | Stand-alone exchange-sim | `ws://localhost:8094/websocket-exchange-sim` |
@@ -62,6 +63,7 @@ start Keycloak yourself.
 | portal Vuu server | `wss://localhost:8191/websocket-portal`, https 8543 | `TRADER_PORTAL_WS_PORT`, `TRADER_PORTAL_HTTPS_PORT` |
 | trading Vuu server | `wss://localhost:8192/websocket-trading`, https 8544 | `TRADER_TRADING_WS_PORT`, `TRADER_TRADING_HTTPS_PORT` |
 | Keycloak (admin / admin) | https 8180, http 8181, management 9100 | `TRADER_KEYCLOAK_PORT`, `_HTTP_PORT`, `_MGMT_PORT`, `TRADER_KEYCLOAK_URL` |
+| standalone app | http://localhost:5120 | `TRADER_STANDALONE_PORT` |
 | showcase | http://localhost:5001 | `server.port` in `apps/showcase/rsbuild.config.ts` |
 | stand-alone OMS / exchange-sim | 8095 + 8447 / 8094 | their `application.conf` |
 

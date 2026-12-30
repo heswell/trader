@@ -13,6 +13,15 @@ server, through @vuu-ui's per-module `config.json`. One command starts the whole
 
 ## Quick start
 
+To look around, run everything in the browser, with no Keycloak or servers ([standalone mode](docs/standalone.md)):
+
+```sh
+bun install
+bun run standalone       # then open http://localhost:5120
+```
+
+For the full stack, with login and the Vuu servers:
+
 ```sh
 bun install
 bun run start:all        # or: bun run dev

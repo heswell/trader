@@ -183,7 +183,7 @@ export const App = () => (
   tunes the market; pass it as `createTradingLocalServer(getTradingTestData(options))`.
 - For deterministic tests, use `createTradingTestData({ seed, manualClock: true })` and `advance(ms)`
   ([trading-test-data README](../packages/trading-test-data/README.md#use)).
-- It is a dev and test dependency: the bundle contains both engines. Use it for demos, tests and prototypes, and
+- The bundle contains both engines. Use it for demos, tests, prototypes and [standalone mode](standalone.md), and
   never import it from reusable components.
 
 Switching modes needs only a different `TradingDataProvider`. The components and host services stay the same, as

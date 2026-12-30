@@ -64,7 +64,7 @@ Notes:
 - Each instance has its own engine-local `LocalEngine` (`td.engine`), so several can be live at once.
   `dispose()` releases its tables, timers and modules.
 - No bundler shims are needed: the browser bundle runs the real engines as-is.
-- This is a development and test dependency. Do not import it from `@heswell/trading-ui` sources or MF features.
+- It is for tests, demos and [standalone mode](../../docs/standalone.md). Do not import it from `@heswell/trading-ui` sources or MF features.
 - The main entry has no React or DOM dependency (it runs in plain Bun/Node); only `/react` (`createTradingLocalServer`)
   imports `@heswell/vuu-data-engine-local/react` / `@vuu-ui/core`, which need a DOM.
 - Tests: `bun run test:server` (plain Bun, no DOM).

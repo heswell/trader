@@ -7,11 +7,13 @@
  * every apps/features/<name>/portal-build.json `extends` (portal-build 0.4.0;
  * each package must resolve every shared entry), writes each package's
  * `cssInline` include list, and generates apps/portal-config/default-modules.yaml
- * from apps/features/trading/src/catalog.ts. With --check it reports drift and
+ * and apps/standalone/src/featureModules.generated.ts from
+ * apps/features/trading/src/catalog.ts. With --check it reports drift and
  * exits 1 instead (CI).
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
+import { TRADING_FEATURES } from "../../apps/features/trading/src/catalog";
 import { modulesYaml } from "../stack/modules";
 
 interface SharedConfig {
@@ -122,8 +124,25 @@ const expected = (dir: string, current: Record<string, unknown>) => {
   };
 };
 
-/** Format JSON exactly as `biome format` would, so `--check` matches CI. */
-const biomeJson = (file: string, text: string) => {
+/** The standalone app's features, by the id RemoteModule loads them with. */
+const featureModules = () => {
+  const entries = TRADING_FEATURES.map((f) => {
+    const id = `${f.mfScope}/${f.expose.replace(/^\.\//, "")}`;
+    const source = `@heswell/trading-features/${f.source.replace(/^\.\//, "")}`;
+    return `${JSON.stringify(id)}: () => import(${JSON.stringify(source)}),`;
+  });
+  return [
+    "// GENERATED from apps/features/trading/src/catalog.ts by",
+    "// `bun run features:sync` (CI checks it): edit the catalog, not this file.",
+    "export const FEATURE_MODULES: Record<string, () => Promise<unknown>> = {",
+    ...entries,
+    "};",
+    "",
+  ].join("\n");
+};
+
+/** Format exactly as `biome format` would, so `--check` matches CI. */
+const biomeFormat = (file: string, text: string) => {
   const out = Bun.spawnSync(
     ["bunx", "biome", "format", `--stdin-file-path=${file}`],
     { cwd: root, stdin: new TextEncoder().encode(text) },
@@ -132,12 +151,16 @@ const biomeJson = (file: string, text: string) => {
   return out.stdout.toString();
 };
 
+const featureModulesFile = resolve(
+  root,
+  "apps/standalone/src/featureModules.generated.ts",
+);
 const check = process.argv.includes("--check");
 const outputs: [string, (before: string) => string][] = [
   [
     baseConfig,
     (before) =>
-      biomeJson(
+      biomeFormat(
         baseConfig,
         `${JSON.stringify(expectedBase(before ? JSON.parse(before) : {}), null, 2)}\n`,
       ),
@@ -145,7 +168,7 @@ const outputs: [string, (before: string) => string][] = [
   ...packageDirs().map((dir): [string, (before: string) => string] => [
     resolve(dir, "portal-build.json"),
     (before) =>
-      biomeJson(
+      biomeFormat(
         resolve(dir, "portal-build.json"),
         `${JSON.stringify(expected(dir, JSON.parse(before)), null, 2)}\n`,
       ),
@@ -154,6 +177,7 @@ const outputs: [string, (before: string) => string][] = [
     resolve(root, "apps/portal-config/default-modules.yaml"),
     () => modulesYaml(),
   ],
+  [featureModulesFile, () => biomeFormat(featureModulesFile, featureModules())],
 ];
 let drift = 0;
 for (const [file, generate] of outputs) {
