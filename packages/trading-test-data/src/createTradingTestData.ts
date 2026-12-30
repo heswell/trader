@@ -1,4 +1,5 @@
 import {
+  canAdminSim,
   type ExchangeAdminRpcName,
   type ExchangeSimConfig,
   ExchangeSimulator,
@@ -6,6 +7,8 @@ import {
   handleTimeSeriesRpc,
   type TimeSeriesRpcName,
   ManualClock,
+  simAdminDenied,
+  type SimPermissionMode,
   systemClock,
 } from "@heswell/exchange-sim/engine";
 import {
@@ -30,7 +33,6 @@ import {
   type OrderEntryRpcName,
   type TradingUser,
 } from "@heswell/oms/engine";
-import { canAdminSim } from "@heswell/exchange-sim/engine";
 import {
   CLIENT_ADMIN_RPC_NAMES,
   BASKET_RPC_NAMES,
@@ -84,6 +86,11 @@ import {
   treeOwnValuesBelow,
 } from "./modules/limitTreeEdits";
 import { parentOrdersEditHooks } from "./modules/parentOrdersEditHooks";
+import {
+  createNotifications,
+  NOTIFICATIONS_MODULE,
+  NOTIFICATIONS_TABLE_NAME,
+} from "./modules/notifications";
 import { TradingLocalModule } from "./modules/TradingLocalModule";
 import { visualLinksFor } from "./modules/visualLinks";
 
@@ -168,6 +175,20 @@ export const METRICS_TABLE_NAMES: readonly MetricsTableName[] = [
   "metricsSessions",
 ];
 
+/** EXCHANGE tables with rows for sim admins only (as ExchangeModule). */
+const SIM_ADMIN_TABLE_NAMES: readonly ExchangeTableName[] = [
+  "simBooks",
+  "bots",
+  "botParams",
+  "simSamples",
+  "botHistory",
+  "botFills",
+  "simEvents",
+  "scenarios",
+  "scenarioRuns",
+  "simSession",
+];
+
 /**
  * Browser defaults: lighter than the server (50 instruments, 200 bars per
  * series) so the showcase stays responsive; everything else is the server
@@ -219,6 +240,8 @@ export interface TradingTestData {
    */
   readonly metrics: TradingLocalModule<MetricsTableName>;
   readonly metricsCollector: MetricsCollector;
+  /** The NOTIFICATIONS table the portal's bell reads, from the OMS. */
+  readonly notifications: TradingLocalModule<typeof NOTIFICATIONS_TABLE_NAME>;
   /** The isolated engine the modules are registered with. */
   readonly engine: LocalEngine;
   readonly sim: ExchangeSimulator;
@@ -433,6 +456,8 @@ export const createTradingTestData = ({
     omsService.tables.attach(name, omsTableMap[name].engineTable);
   }
 
+  const notificationFeed = createNotifications(omsService, now);
+
   // ------------------------------------------------------------ lifecycle
   let running = false;
   let algoElapsed = 0;
@@ -443,17 +468,22 @@ export const createTradingTestData = ({
     sim.start();
     omsService.start();
     metricsCollector.start();
+    notificationFeed.start();
   };
   const stop = () => {
     running = false;
     sim.stop();
     omsService.stop();
     metricsCollector.stop();
+    notificationFeed.stop();
   };
   const onCreateDataSource =
     autoStart === "on-subscribe" && !clock ? start : undefined;
 
   // ------------------------------------------------------------ rpc
+  /** As ExchangeAdminRpcHandler and MetricsModule on the server. */
+  const isSimAdmin = (user: TradingUser) =>
+    canAdminSim(user, sim.config.permissionMode as SimPermissionMode);
   const rpc = (
     rpcName: RpcName,
     params: object,
@@ -470,7 +500,9 @@ export const createTradingTestData = ({
     if (isLimitsRpc(rpcName))
       return handleLimitsRpc(omsService, rpcName, params, user);
     if (isExchangeRpc(rpcName))
-      return handleExchangeAdminRpc(sim, rpcName, params, user.name);
+      return isSimAdmin(user)
+        ? handleExchangeAdminRpc(sim, rpcName, params, user.name)
+        : { type: "ERROR_RESULT", errorMessage: simAdminDenied(user) };
     if (isTimeSeriesRpc(rpcName))
       return handleTimeSeriesRpc(sim, rpcName, params, user.name);
     return {
@@ -531,6 +563,10 @@ export const createTradingTestData = ({
     [...EXCHANGE_ADMIN_RPC_NAMES, ...EXCHANGE_QUERY_RPC_NAMES],
     () => exchange,
   );
+  const simAdminRows: PermissionFunction = (viewport) =>
+    isSimAdmin(viewport.user)
+      ? AllowAllPermissionFilter
+      : PermissionFilter(() => false);
   const exchange: TradingLocalModule<ExchangeTableName> =
     new TradingLocalModule({
       name: EXCHANGE_MODULE,
@@ -540,6 +576,10 @@ export const createTradingTestData = ({
       visualLinks: visualLinksFor<ExchangeTableName>(
         exchangeTables,
         EXCHANGE_TABLE_NAMES,
+      ),
+      permissionFunctions: forEachTable(
+        SIM_ADMIN_TABLE_NAMES,
+        () => simAdminRows,
       ),
       onCreateDataSource,
     });
@@ -770,10 +810,25 @@ export const createTradingTestData = ({
     tables: metricsTablesByName,
     services: forEachTable(METRICS_TABLE_NAMES, () => undefined),
     visualLinks: forEachTable(METRICS_TABLE_NAMES, () => undefined),
+    permissionFunctions: forEachTable(METRICS_TABLE_NAMES, () => simAdminRows),
     onCreateDataSource,
   });
 
-  const engine = createLocalEngine({ modules: [exchange, oms, metrics] });
+  // ------------------------------------------------------------ NOTIFICATIONS
+  const notifications = new TradingLocalModule({
+    name: NOTIFICATIONS_MODULE,
+    schemas: { [NOTIFICATIONS_TABLE_NAME]: notificationFeed.table.schema },
+    tables: { [NOTIFICATIONS_TABLE_NAME]: notificationFeed.table },
+    services: { [NOTIFICATIONS_TABLE_NAME]: undefined },
+    visualLinks: { [NOTIFICATIONS_TABLE_NAME]: undefined },
+    // by account, as the OMS tables
+    permissionFunctions: { [NOTIFICATIONS_TABLE_NAME]: permission },
+    onCreateDataSource,
+  });
+
+  const engine = createLocalEngine({
+    modules: [exchange, oms, metrics, notifications],
+  });
 
   if (autoStart === true) start();
 
@@ -784,6 +839,7 @@ export const createTradingTestData = ({
     oms,
     metrics,
     metricsCollector,
+    notifications,
     engine,
     sim,
     omsService,
@@ -827,10 +883,12 @@ export const createTradingTestData = ({
       omsService.orderEntry.refresh();
       omsService.baskets.step();
       metricsCollector.sample(clock.time);
+      notificationFeed.sweep();
     },
     rpc,
     dispose() {
       stop();
+      notificationFeed.dispose();
       omsService.dispose();
       engine.dispose();
     },

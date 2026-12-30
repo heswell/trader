@@ -1,0 +1,80 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-29T10:36:56Z"
+  },
+  "title": "Standalone mode: sign-in and switch user",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "1A · Sign in: one list (recommended)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "MainDark.dc.html": {
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "1A · Sign in, dark",
+      "expand": "fill"
+    },
+    "SignInCards.dc.html": {
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 800,
+      "title": "1B · Sign in: cards by role",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "SwitchUser.dc.html": {
+      "x": 0,
+      "y": 920,
+      "w": 1960,
+      "h": 850,
+      "title": "2A · Switch user: list beside the menu (recommended)"
+    },
+    "SwitchUserPage.dc.html": {
+      "x": 2040,
+      "y": 920,
+      "w": 1000,
+      "h": 850,
+      "title": "2B · Switch user: back to the sign-in page"
+    },
+    "Unknown.dc.html": {
+      "x": 0,
+      "y": 1890,
+      "w": 1280,
+      "h": 860,
+      "title": "3 · A link with an unknown user, ?user=samm",
+      "expand": "fill"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "MainDark.dc.html",
+    "SignInCards.dc.html",
+    "SwitchUser.dc.html",
+    "SwitchUserPage.dc.html",
+    "Unknown.dc.html"
+  ],
+  "notes": {
+    "behaviour": {
+      "x": 1360,
+      "y": 1890,
+      "w": 520,
+      "fill": "blue",
+      "text": "Same for every option\n\n?user=sam goes straight in as Sam.\nA reload keeps the user for that tab; a new tab asks again.\nLog out returns to the sign-in page. The market keeps running and orders stay.\nThis shows roles. It is not security: anyone can pick any user."
+    }
+  },
+  "designSystems": []
+}

@@ -1,12 +1,8 @@
-import {
-  createTradingTestData,
-  setCurrentUser,
-} from "@heswell/trading-test-data";
+import { createTradingTestData } from "@heswell/trading-test-data";
 import { createTradingLocalServer } from "@heswell/trading-test-data/react";
 import { ensureLinkBusBroadcast } from "@heswell/trading-ui";
 import { createRoot } from "react-dom/client";
-import { StandaloneApp } from "./StandaloneApp";
-import { ALICE } from "./user";
+import { Standalone } from "./Standalone";
 
 import "@vuu-ui/vuu-icons/index.css";
 
@@ -24,11 +20,4 @@ const localServers = [createTradingLocalServer(testData)];
 const container = document.getElementById("root");
 if (!container) throw Error("No react root defined in page");
 
-setCurrentUser({ authorizations: [...ALICE.roles], name: ALICE.username });
-createRoot(container).render(
-  <StandaloneApp
-    key={ALICE.username}
-    localServers={localServers}
-    user={ALICE}
-  />,
-);
+createRoot(container).render(<Standalone localServers={localServers} />);

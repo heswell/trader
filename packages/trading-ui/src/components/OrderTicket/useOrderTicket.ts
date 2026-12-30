@@ -40,6 +40,7 @@ import {
   withRpcTimeout,
 } from "../../data/tradingRpc";
 import { filterString } from "../../utils/filters";
+import { useLastAccount } from "../../utils/lastAccount";
 import type { LinkGroupId } from "../../instrument-context/linkGroups";
 import type { TradingRow } from "../../data/useDataSourceRows";
 import { useTradingRows } from "../../data/useTradingRows";
@@ -163,14 +164,13 @@ export interface UseOrderTicketProps extends RiskPreviewOptions {
   onClose?: () => void;
   /** Report events to the TradingNotificationsProvider. Default true. */
   notify?: boolean;
-  /** Remember the last account used (localStorage). Default true. */
+  /** Remember the last account used (see useLastAccount). Default true. */
   rememberAccount?: boolean;
   /** clOrdId prefix (default "TKT"). */
   clOrdIdPrefix?: string;
 }
 
 export const ORDER_TICKET_SELECTION_SOURCE = "orderTicket";
-export const LAST_ACCOUNT_STORAGE_KEY = "trading.orderTicket.lastAccount";
 
 const INSTRUMENT_PRICE_COLUMNS = [
   "ric",
@@ -323,23 +323,6 @@ const NO_ORDER_FILTER = 'clOrdId = "-"';
 const NO_POSITION_FILTER = 'ric = "-"';
 /** How long sending waits for the row to show the last edits (ms). */
 const ROW_WAIT_MS = 500;
-
-const readLastAccount = () => {
-  try {
-    return (
-      globalThis.localStorage?.getItem(LAST_ACCOUNT_STORAGE_KEY) ?? undefined
-    );
-  } catch {
-    return undefined;
-  }
-};
-const writeLastAccount = (account: string) => {
-  try {
-    globalThis.localStorage?.setItem(LAST_ACCOUNT_STORAGE_KEY, account);
-  } catch {
-    // storage unavailable (private mode, sandboxed iframe)
-  }
-};
 
 /** A draft from a prefill (anything unset takes the empty draft's value). */
 export const draftFromPrefill = (
@@ -700,6 +683,7 @@ export const useOrderTicket = ({
   usdPerPriceUnit,
   collarPct,
 }: UseOrderTicketProps = {}) => {
+  const lastAccount = useLastAccount();
   const { selectedInstrument, selectionSource, setSelectedInstrument } =
     useSelectedInstrument({ linkGroup });
   const notifications = useTradingNotifications();
@@ -952,7 +936,7 @@ export const useOrderTicket = ({
       if (value !== undefined) values[field] = value;
     }
     if (!current.account && rememberAccount) {
-      const remembered = readLastAccount();
+      const remembered = lastAccount.read();
       if (remembered) values.account = remembered;
     }
     editingRef.current.clear();
@@ -980,6 +964,7 @@ export const useOrderTicket = ({
     connectionState,
     entryDataSource,
     entryLoaded,
+    lastAccount,
     rememberAccount,
     sendValues,
     ticketId,
@@ -1134,14 +1119,14 @@ export const useOrderTicket = ({
     const current = draftRef.current;
     if (current.account && accounts.some((a) => a.account === current.account))
       return;
-    const remembered = rememberAccount ? readLastAccount() : undefined;
+    const remembered = rememberAccount ? lastAccount.read() : undefined;
     const account =
       (remembered && accounts.find((a) => a.account === remembered)?.account) ??
       accounts[0].account;
     setBaseline((b) => (b.account ? b : { ...b, account }));
     setDraft({ ...current, account });
     commitFields(["account"]);
-  }, [accounts, rememberAccount, commitFields, setDraft]);
+  }, [accounts, lastAccount, rememberAccount, commitFields, setDraft]);
   const account = accounts.find((a) => a.account === draft.account);
 
   // The account's position in the instrument (shown beside quantity).
@@ -1285,7 +1270,7 @@ export const useOrderTicket = ({
         }
       }
       commitFields(now);
-      if (change.account && rememberAccount) writeLastAccount(change.account);
+      if (change.account && rememberAccount) lastAccount.write(change.account);
       setTouched((current) => {
         const touchedNow = { ...current };
         for (const field of typed) touchedNow[field] = true;
@@ -1297,7 +1282,7 @@ export const useOrderTicket = ({
         current.state === "rejected" ? { state: "idle" } : current,
       );
     },
-    [commitFields, rememberAccount, setDraft, setOverride],
+    [commitFields, lastAccount, rememberAccount, setDraft, setOverride],
   );
 
   /** Change the draft as typed: text fields are committed when left. */
@@ -1600,7 +1585,7 @@ export const useOrderTicket = ({
       };
       lastStatus.current = {};
       setSubmission({ state: "pending", clOrdId: sentClOrdId });
-      if (rememberAccount) writeLastAccount(accountId);
+      if (rememberAccount) lastAccount.write(accountId);
       try {
         // The ticket's parentOrders data source is filtered on this clOrdId
         // so the live order shows.
@@ -1667,6 +1652,7 @@ export const useOrderTicket = ({
       connectionState,
       emit,
       entryDataSource,
+      lastAccount,
       nextRow,
       ordersDataSource,
       rememberAccount,

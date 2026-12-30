@@ -21,6 +21,11 @@ import {
   TRADING_ACCESS_ROLE,
   type TradingRole,
 } from "../../apps/features/trading/src/catalog";
+import {
+  portalRolesOf,
+  profileOf,
+  SEEDED_USERS,
+} from "../../apps/features/trading/src/seededUsers";
 import { type StackConfig, stackConfig, TRADING_CLIENT_ID } from "./config";
 
 export const DEV_PASSWORD = process.env.TRADER_DEV_PASSWORD ?? "password";
@@ -36,57 +41,6 @@ export const PORTAL_CLIENT_ROLES = [
   "module-admin-access",
   "vuu-table-viewer-access",
 ] as const;
-
-type PortalRole = (typeof PORTAL_CLIENT_ROLES)[number];
-
-/**
- * Each user's trading roles also grant the matching navigation role; `portal`
- * lists any other vuu-portal roles.
- */
-export const SEEDED_USERS: {
-  username: string;
-  name: string;
-  roles: TradingRole[];
-  portal?: PortalRole[];
-}[] = [
-  {
-    username: "alice",
-    name: "Alice Trader",
-    roles: ["trading-view", "trading-execute"],
-  },
-  {
-    username: "bob",
-    name: "Bob Trader",
-    roles: ["trading-view", "trading-execute"],
-  },
-  {
-    username: "carol",
-    name: "Carol Trader",
-    roles: ["trading-view", "trading-execute"],
-  },
-  { username: "dave", name: "Dave Viewer", roles: ["trading-view"] },
-  {
-    username: "erin",
-    name: "Erin Trader",
-    roles: ["trading-view", "trading-execute"],
-  },
-  {
-    username: "sam",
-    name: "Sam Supervisor",
-    roles: ["trading-view", "trading-supervisor"],
-  },
-  {
-    username: "admin",
-    name: "Portal Admin",
-    roles: ["trading-view", "trading-supervisor", "sim-admin"],
-    portal: ["module-admin-access", "vuu-table-viewer-access"],
-  },
-];
-
-export const portalRolesOf = (user: (typeof SEEDED_USERS)[number]) => [
-  ...user.roles.map((role) => TRADING_ACCESS_ROLE[role]),
-  ...(user.portal ?? []),
-];
 
 const audienceMapper = (audience: string) => ({
   name: `audience-${audience}`,
@@ -174,14 +128,11 @@ export const buildRealm = (cfg: Pick<StackConfig, "hostOrigins">) => {
       },
     },
     users: SEEDED_USERS.map((user) => {
-      const [firstName, lastName] = user.name.split(" ");
       return {
         username: user.username,
         enabled: true,
-        email: `${user.username}@trader.example`,
         emailVerified: true,
-        firstName,
-        lastName,
+        ...profileOf(user),
         credentials: [
           { type: "password", value: DEV_PASSWORD, temporary: false },
         ],

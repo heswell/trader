@@ -83,9 +83,10 @@ packaging: [ui-guide §10](../ui-guide.md#10-packaging-a-component-as-an-mf-feat
 
 ## UserSettingsProvider
 
-Per-user settings (currently `InstrumentGrid` watchlists, key `trading.watchlists`) go through a
-`UserSettingsStorage`: `getItem` / `setItem`, which may return promises. The default is localStorage
-(`createLocalSettingsStorage`, with an in-memory fallback). Override it for a subtree:
+Per-user settings (`InstrumentGrid` watchlists, key `trading.watchlists`, and the last account used, key
+`trading.orderTicket.lastAccount`) go through a `UserSettingsStorage`: `getItem` / `setItem`, which may return promises. The default is localStorage
+(`createLocalSettingsStorage`, with an in-memory fallback). `createPrefixedSettingsStorage(prefix)`
+keeps several users' settings apart in one browser. Override it for a subtree:
 
 ```tsx
 const portalStorage: UserSettingsStorage = {

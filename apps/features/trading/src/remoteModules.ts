@@ -1,9 +1,5 @@
 import type { RemoteModuleDescriptor } from "@vuu-ui/core";
-import {
-  TRADING_FEATURES,
-  type TradingAccessRole,
-  type TradingFeature,
-} from "./catalog";
+import { TRADING_FEATURES, type TradingFeature } from "./catalog";
 import { navIconDataUri } from "./navIcons";
 
 export interface TradingRemoteModulesOptions {
@@ -12,7 +8,7 @@ export interface TradingRemoteModulesOptions {
    * module needs its own role, and a child module its parent's too. Omit
    * for every module.
    */
-  accessRoles?: readonly TradingAccessRole[];
+  accessRoles?: readonly string[];
   /** Base URL of a feature: where its config.json is served. */
   mfUrl: (feature: TradingFeature) => string;
 }

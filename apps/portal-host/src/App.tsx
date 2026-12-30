@@ -10,6 +10,7 @@ import {
   type WorkspaceEmptyContent,
   WorkspaceDropZone,
 } from "@vuu-ui/core/portal";
+import type { ReactNode } from "react";
 import { AddPanelIconButton } from "./AddPanelIconButton";
 import { ColourModePersistence, ColourModeProvider } from "./colourMode";
 import { TraderNav } from "./nav/TraderNav";
@@ -73,6 +74,13 @@ export const WORKSPACES: PortalWorkspacesOptions = {
 export interface AppProps {
   /** Environment chip in the nav brand, from config.json `environment`. */
   environment?: string;
+  /**
+   * Browser storage key prefix of the last colour mode chosen, read before
+   * the saved state loads. Default: one per browser, whoever signs in.
+   */
+  colourModeId?: string;
+  /** Items at the end of the user menu, just above Log out. */
+  userMenuItems?: ReactNode;
 }
 
 /**
@@ -81,11 +89,15 @@ export interface AppProps {
  */
 const CONTEXT_PANEL = { placement: "inline" } as const;
 
-export const App = ({ environment }: AppProps) => {
+export const App = ({
+  colourModeId = PORTAL_ID,
+  environment,
+  userMenuItems,
+}: AppProps) => {
   const { modules: remoteModules } = useModuleRegistry();
   return (
     <PortalWorkspaceChannel portalId={PORTAL_ID}>
-      <ColourModeProvider portalId={PORTAL_ID}>
+      <ColourModeProvider portalId={colourModeId}>
         {(mode) => (
           <PortalShell
             contextPanel={CONTEXT_PANEL}
@@ -102,6 +114,7 @@ export const App = ({ environment }: AppProps) => {
             <TraderNav
               environment={environment}
               remoteModules={remoteModules}
+              userMenuItems={userMenuItems}
             />
             <PortalLandingPage>
               <TraderHome />

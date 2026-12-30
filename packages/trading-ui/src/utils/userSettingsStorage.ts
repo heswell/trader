@@ -94,12 +94,22 @@ const UserSettingsContext = createContext<UserSettingsStorage | undefined>(
 export interface UserSettingsProviderProps {
   /**
    * Where descendants that use useUserSettingsStorage persist settings
-   * (currently InstrumentGrid watchlists), e.g. a server-backed or in-memory
+   * (InstrumentGrid watchlists and the last account used), e.g. a server-backed or in-memory
    * store.
    */
   storage: UserSettingsStorage;
   children?: ReactNode;
 }
+
+/** `storage` with every key under `prefix`, e.g. one user's settings. */
+export const createPrefixedSettingsStorage = (
+  prefix: string,
+  storage: UserSettingsStorage = createLocalSettingsStorage(),
+): UserSettingsStorage => ({
+  getItem: (key) => storage.getItem(`${prefix}${key}`),
+  setItem: (key, value) => storage.setItem(`${prefix}${key}`, value),
+  removeItem: (key) => storage.removeItem?.(`${prefix}${key}`),
+});
 
 /** Overrides the default (localStorage) settings storage for descendants. */
 export const UserSettingsProvider = ({

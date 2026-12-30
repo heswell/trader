@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Switch user in the user menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t-light{--bg:#FFFFFF;--nav:#F5F7F8;--fg:#1F2329;--mut:#5B6168;--line:#EBEDEF;--edge:rgba(0,0,0,.18);--hover:#EEF0F2;--chip:#E6E8EB;--focus:#00457E;--acc:#6D18BD;--shadow:0 4px 16px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.08);--warn:#FFF4E0;--warnl:#C75300}
+.t-dark{--bg:#101820;--nav:#161E26;--fg:#FFFFFF;--mut:#B1B5B9;--line:#232B33;--edge:rgba(255,255,255,.18);--hover:#232B33;--chip:#2A333B;--focus:#8CC6FF;--acc:#6D18BD;--shadow:0 4px 16px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);--warn:#33270F;--warnl:#FFA94D}
+.z{height:720px;overflow:hidden;border:1px dashed #C9CDD2;flex:none}
+.sc{height:480px;transform:scale(1.5);transform-origin:0 0;position:relative;font-size:11px;line-height:1.3;color:var(--fg);background:var(--bg)}
+.nav{position:absolute;inset:0 auto 0 0;width:250px;box-sizing:border-box;background:var(--nav);border-right:1px solid var(--line)}
+.foot{position:absolute;left:0;width:250px;box-sizing:border-box;bottom:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
+.av{width:24px;height:24px;border-radius:50%;background:var(--acc);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;flex:none}
+.av.s{width:18px;height:18px;font-size:8px}
+.mut{color:var(--mut)}
+.menu,.fly{position:absolute;background:var(--bg);border-radius:4px;box-shadow:var(--shadow);padding:4px 0;box-sizing:border-box}
+.menu{left:8px;bottom:48px;width:234px}
+.fly{left:246px;bottom:48px;width:216px}
+.mh{display:flex;gap:8px;padding:8px 10px 10px}
+.sep{height:1px;background:var(--line);margin:4px 0}
+.mi{display:flex;align-items:center;gap:8px;width:100%;min-height:24px;box-sizing:border-box;padding:0 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;white-space:nowrap}
+.mi.hv{background:var(--hover)}
+.mi.fc{background:var(--hover);outline:2px dotted var(--focus);outline-offset:-2px}
+.end{margin-left:auto}
+.sect{padding:6px 10px 2px;font-size:10px;font-weight:700;color:var(--mut)}
+.tg{display:flex;gap:1px;padding:1px;background:var(--nav);border:1px solid var(--edge);border-radius:4px;margin:4px 10px 6px}
+.tg span{flex:1;text-align:center;line-height:18px;border:1px solid transparent;border-radius:3px;color:var(--mut);font-weight:600;font-size:10px;text-transform:uppercase}
+.tg .on{background:var(--bg);border-color:var(--edge);color:var(--fg)}
+.txt{margin:0;font-size:14px;line-height:1.55;max-width:400px;padding-left:18px}.txt li{margin-bottom:8px}
+</style>
+</helmet>
+<div style="width:1960px;box-sizing:border-box;padding:32px;background:#FFFFFF;color:#1F2329;font-family:'Nunito Sans',system-ui,sans-serif">
+<h1 style="margin:0 0 20px;font-size:22px">A · Switch user opens a list beside the menu</h1>
+<div style="display:flex;gap:32px;align-items:flex-start"><div><p style="margin:0 0 6px;font-size:12px;color:#5B6168">Light, Sam focused from the keyboard</p><div class="z" style="width:720px"><div class="sc t-light" style="width:480px"><div class="nav"></div><div class="menu"><div class="mh"><span class="av">AT</span><span><b>Alice Trader</b><br><span class="mut">alice@trader.example<br>ACC-US-01</span></span></div><div class="sep"></div>
+<button class="mi">Saved state…</button><div class="sep"></div><div class="sect">Appearance</div><div class="tg"><span>Light</span><span>Dark</span><span class="on">System</span></div>
+<div class="sect">Navigation</div><button class="mi">Icons and text<span class="end">✓</span></button><button class="mi">Text only</button><button class="mi">Icons only</button><button class="mi">Hidden</button><div class="sep"></div>
+<button class="mi hv">Switch user<span class="end" aria-hidden="true">›</span></button><button class="mi">Log out</button></div><div class="fly"><div class="sect">Traders</div><button class="mi"><span class="av s">AT</span>Alice Trader<span class="end">✓</span></button><button class="mi"><span class="av s">BT</span>Bob Trader<span class="end"></span></button><button class="mi"><span class="av s">CT</span>Carol Trader<span class="end"></span></button><button class="mi"><span class="av s">ET</span>Erin Trader<span class="end"></span></button><div class="sect">View only</div><button class="mi"><span class="av s">DV</span>Dave Viewer<span class="end"></span></button><div class="sect">Supervisors</div><button class="mi fc"><span class="av s">SS</span>Sam Supervisor<span class="end"></span></button><button class="mi"><span class="av s">PA</span>Portal Admin<span class="end"></span></button></div><div class="foot"><span class="av">AT</span><span><b>Alice Trader</b><br><span class="mut">ACC-US-01</span></span><span class="mut end">···</span></div></div></div></div><div><p style="margin:0 0 6px;font-size:12px;color:#5B6168">Dark</p><div class="z" style="width:720px"><div class="sc t-dark" style="width:480px"><div class="nav"></div><div class="menu"><div class="mh"><span class="av">AT</span><span><b>Alice Trader</b><br><span class="mut">alice@trader.example<br>ACC-US-01</span></span></div><div class="sep"></div>
+<button class="mi">Saved state…</button><div class="sep"></div><div class="sect">Appearance</div><div class="tg"><span>Light</span><span>Dark</span><span class="on">System</span></div>
+<div class="sect">Navigation</div><button class="mi">Icons and text<span class="end">✓</span></button><button class="mi">Text only</button><button class="mi">Icons only</button><button class="mi">Hidden</button><div class="sep"></div>
+<button class="mi hv">Switch user<span class="end" aria-hidden="true">›</span></button><button class="mi">Log out</button></div><div class="fly"><div class="sect">Traders</div><button class="mi"><span class="av s">AT</span>Alice Trader<span class="end">✓</span></button><button class="mi"><span class="av s">BT</span>Bob Trader<span class="end"></span></button><button class="mi"><span class="av s">CT</span>Carol Trader<span class="end"></span></button><button class="mi"><span class="av s">ET</span>Erin Trader<span class="end"></span></button><div class="sect">View only</div><button class="mi"><span class="av s">DV</span>Dave Viewer<span class="end"></span></button><div class="sect">Supervisors</div><button class="mi fc"><span class="av s">SS</span>Sam Supervisor<span class="end"></span></button><button class="mi"><span class="av s">PA</span>Portal Admin<span class="end"></span></button></div><div class="foot"><span class="av">AT</span><span><b>Alice Trader</b><br><span class="mut">ACC-US-01</span></span><span class="mut end">···</span></div></div></div></div>
+<ul class="txt"><li>→ or Enter opens the list, ← closes it, ↑ ↓ move, Enter switches.</li><li>The current user is ticked and choosing it does nothing.</li><li>The market keeps running and orders stay. The new user gets their own layouts, account and colour mode.</li><li>An order typed into the ticket but not sent is dropped.</li></ul></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1960, "height": 850}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

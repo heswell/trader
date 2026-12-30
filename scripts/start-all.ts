@@ -44,11 +44,8 @@ import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { TRADING_FEATURES } from "../apps/features/trading/src/catalog";
 import { stackConfig } from "./stack/config";
-import {
-  bootstrapRealm,
-  DEV_PASSWORD,
-  SEEDED_USERS,
-} from "./stack/keycloak-realm";
+import { SEEDED_USERS } from "../apps/features/trading/src/seededUsers";
+import { bootstrapRealm, DEV_PASSWORD } from "./stack/keycloak-realm";
 import { modulesYaml } from "./stack/modules";
 
 const root = resolve(import.meta.dir, "..");

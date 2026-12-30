@@ -68,6 +68,12 @@ boards are now history, the code is the source of truth), **Superseded**.
 | --- | --- | --- | --- | --- |
 | Trading limits (monitor tree grid, breaches, temporary increase, setup as a tree or list, edit sessions saved as change sets for maker-checker, templates, kill switch, ticket pre-trade check) | Built (phases 1–4 in stack #148, phase 6 in stack #158, phase 5 in stack #162) | [canvas](https://claude.ai/artifact/FmWSutmPWFBF6JJyMrb9FZ) | [plan](https://claude.ai/artifact/1yrcHpQS3sbVXfq6juqQxU) | [trading-limits](trading-limits/README.md) |
 
+## Users and sign-in
+
+| Design | Status | Canvas | Plan doc | Sources |
+| --- | --- | --- | --- | --- |
+| Standalone mode: sign-in and switch user (list of users or cards by role; Switch user as a list beside the user menu or back to the sign-in page) | Built, not merged: 1A list and 2A menu list | [canvas](https://claude.ai/artifact/WC8UiRq7dcPqk35HyaPUai) | [plan](https://claude.ai/artifact/GqYrLTeQd1qXgTifqbT8Fe) | [standalone-users](standalone-users/README.md) |
+
 ## Other trader plans (no canvas)
 
 [Futures support](https://claude.ai/artifact/HEZguaQG68ZTyAqPPvHDWb) ·

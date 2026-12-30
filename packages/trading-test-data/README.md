@@ -20,6 +20,9 @@ vuu-server. Local data therefore matches the server:
 - Market orders fill against bot liquidity and update `fills`, `positions` and `positionPrices`.
 - Visual links come from the table definitions, e.g. depth/trades → instrumentPrices by `ric`.
 - OMS rows are filtered per user via `omsService.accessFor`. Set the user with `setCurrentUser`.
+- The simulator tables (`simBooks`, `bots`, ...), the METRICS tables and the admin RPCs need `sim-admin`, as on the
+  server. In the default `auto` permission mode a user with no trading roles has it too.
+- NOTIFICATIONS `notifications` is fed by the OMS's own `OmsNotifier` and filtered by account, for the portal's bell.
 - A `parentOrders` edit session amends and cancels through the OMS. Only quantity and price can be edited; adding
   rows is refused.
 

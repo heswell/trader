@@ -8,7 +8,22 @@ bun install
 bun run standalone          # build, then serve on http://localhost:5120
 ```
 
-It opens signed in as **alice** (view and trade, account `ACC-US-01`).
+It opens on a page that asks who you are. There are no passwords: this shows what each role can do, it is not security.
+
+| User | Accounts | Can |
+| --- | --- | --- |
+| alice, bob, carol, erin | Their own | View and trade |
+| dave | `ACC-EU-02` | View only: no price ladder or order ticket, and orders are refused |
+| sam | All | View, Desk overview, approve limits, kill switch; not trade |
+| admin | All | As sam, plus the Simulator pages and commands |
+
+- **Switch user**, above Log out in the user menu, changes user without a reload. The market and orders carry on; the
+  new user has their own layouts, watchlists, last account and colour mode. An order not yet sent is dropped.
+- **Log out** returns to the sign-in page, with the market still running.
+- **`http://localhost:5120/?user=sam`** signs in as Sam. It works on any page's address.
+- A reload keeps the user for that tab. A new tab asks again.
+
+The users are `SEEDED_USERS` (`apps/features/trading/src/seededUsers.ts`), which the Keycloak realm is built from too.
 
 | Command | Does |
 | --- | --- |
@@ -25,7 +40,7 @@ trading feature, and swaps what is around them:
 
 | Part | Full stack | Standalone |
 | --- | --- | --- |
-| Login | Keycloak | `AuthenticationProvider mode="local"` with a fixed user (`src/user.ts`) |
+| Login | Keycloak | `AuthenticationProvider mode="local"` with the user chosen on `src/SignIn.tsx` |
 | Module list | Portal Vuu server, from `default-modules.yaml` | `tradingRemoteModules()`, from the same `catalog.ts`, filtered by the user's navigation roles |
 | Trading data | Trading Vuu server | [`@heswell/trading-test-data`](../packages/trading-test-data/README.md), with both permission modes `strict` |
 | Features | One module-federation remote each | Lazy chunks of one build |
@@ -36,11 +51,7 @@ generates that file from the catalog, and CI checks it, so a feature added to th
 
 ## Limits
 
-- One user: signing in as others and logging out are not built yet.
 - A reload starts a new market and loses your orders. Layouts and settings are kept, in the browser.
 - Each tab is its own market. Browsers slow the timers of hidden tabs, and the market with them.
-- The simulator's admin commands and tables do not check the `sim-admin` role, as they do on the server. No screen
-  offers them to alice.
-- The notification bell stays empty: the in-browser server has no `NOTIFICATIONS` table.
 - Deployment under a sub-path is not supported: assets and routes assume `/`.
 - It does not exercise the WebSocket, token exchange, reconnecting or module federation. Use `start:all` for those.

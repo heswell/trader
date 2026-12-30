@@ -102,6 +102,7 @@ export { rasterColumns, rasterError } from "./history/rasterError";
 export {
   canAdminSim,
   SIM_ADMIN_ROLE,
+  simAdminDenied,
   type SimPermissionMode,
   type SimUser,
 } from "./modules/exchange/simAdminAccess";
