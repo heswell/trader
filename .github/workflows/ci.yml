@@ -52,11 +52,63 @@ jobs:
       - name: Build portal host and trading features
         run: bun run build
 
-      # one bundle with the engines; fails if it outgrows its size limit
-      - name: Build standalone app
-        run: bun run build:standalone
-
       # WS throughput smoke (5 clients x 5 viewports against an in-process
       # perf server, ~20s). Thresholds are loose; see docs/performance.md.
       - name: Perf smoke (WS load)
         run: bun run perf:ws --preset=smoke --assert
+
+  # The public demo: the standalone app and the showcase, built for the path
+  # GitHub Pages serves them under, then driven in Chrome (preinstalled on the
+  # runner). The files tested here are the files published.
+  site:
+    name: Build and test the demo site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      # fails if the standalone app outgrows its size limit
+      - name: Build
+        run: bun run build:pages
+
+      - name: Browser smoke test
+        run: bun run e2e:standalone
+
+      - name: Keep failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-standalone
+          path: .run/*.png
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+      - name: Upload the site
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/pages
+
+  # Needs Settings › Pages › Source: GitHub Actions (docs/standalone.md).
+  publish:
+    name: Publish the demo site
+    needs: [check, site]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

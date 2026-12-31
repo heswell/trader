@@ -11,6 +11,7 @@ import {
 } from "@heswell/trading-ui";
 import { AuthenticationProvider, type LocalVuuServer } from "@vuu-ui/core";
 import { useMemo } from "react";
+import { toBrowserPath } from "./basePath";
 import type { DemoControls } from "./demo";
 import { StandaloneMenuItems } from "./StandaloneMenuItems";
 
@@ -18,7 +19,7 @@ import { StandaloneMenuItems } from "./StandaloneMenuItems";
  * Every feature's base URL: they are chunks of this app, so they share one
  * config.json (public/features), which names the trading connection.
  */
-const FEATURES_URL = "/features";
+const FEATURES_URL = toBrowserPath("/features");
 
 export interface StandaloneAppProps {
   demo: DemoControls;

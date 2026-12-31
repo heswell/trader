@@ -2,6 +2,19 @@
 
 Reusable trading front-end (instrument grids, market depth / price ladder, order ticket, baskets, order & trade blotters) built on [Vuu](https://github.com/finos/vuu) UI components and the `vuu-portal`, exercised by a simulated backend (exchange simulator + OMS) running on [vuu-websocket](https://github.com/heswell/vuu-websocket).
 
+**[Try the demo](https://heswell.github.io/trader/)**: the whole portal in your browser, on a simulated market.
+Nothing to install and no password: pick a trader, a viewer or a supervisor. The
+[showcase](https://heswell.github.io/trader/showcase/) has every component on its own.
+
+![The Trader workspace in the demo](docs/screenshots/standalone.png)
+
+To run the same thing locally ([standalone mode](docs/standalone.md)):
+
+```sh
+bun install
+bun run standalone       # then open http://localhost:5120
+```
+
 The trading UI runs in vuu-portal as role-gated module-federation features under a
 `PortalNav` (Workspaces: Trader, plus the user's own; Trading: Watchlist, Orders, Executions, Price ladder, Baskets;
 Market: Market depth, Time & sales, Trades, Chart, History, Depth chart; Portfolio: Positions, P&L, Exposure, Execution quality; Oversight: Desk overview; Simulator: Overview, Bots, Instrument). The
@@ -9,18 +22,9 @@ features connect to a standalone trading Vuu server (exchange simulator + OMS), 
 server, through @vuu-ui's per-module `config.json`. One command starts the whole stack. See
 [docs/portal-integration.md](docs/portal-integration.md).
 
-![Trader workspace](docs/screenshots/workspace-linked.png)
+## Running the full stack
 
-## Quick start
-
-To look around, run everything in the browser, with no Keycloak or servers ([standalone mode](docs/standalone.md)):
-
-```sh
-bun install
-bun run standalone       # then open http://localhost:5120
-```
-
-For the full stack, with login and the Vuu servers:
+With Keycloak login and the Vuu servers:
 
 ```sh
 bun install
@@ -64,7 +68,7 @@ Start with [docs/README.md](docs/README.md), the index of all docs.
 | --- | --- |
 | Understand the system | [Architecture](docs/architecture.md): processes and ports, data, order, auth and persistence flows, package map, design decisions |
 | Use the components in my own app | [Getting started](docs/getting-started.md) (remote vuu-server or engine-local), then the [component guides](docs/components/README.md) and the generated [API reference](docs/api/README.md) |
-| See every component running | The [showcase](apps/showcase/README.md): `bun run dev:showcase`, http://localhost:5001, no servers needed |
+| See every component running | The [showcase](apps/showcase/README.md): `bun run dev:showcase`, http://localhost:5001, or [online](https://heswell.github.io/trader/showcase/) |
 | Write or change a component | [UI guide](docs/ui-guide.md) |
 | Run, configure, reset or debug the stack | The [operations runbook](docs/operations.md) |
 | Know about dependency problems | [Upstream issues](docs/upstream-issues.md) |
@@ -84,6 +88,7 @@ apps/
   features/trading/   the portal features: catalog.ts -> one MF remote per feature (served on :5110)
   portal-host/        the portal host: PortalShell, Keycloak login, nav (:5100)
   portal-config/      portal + trading server configs and launchers, default-modules.yaml (generated)
+  standalone/         the portal, features and engines as one browser-only app: the public demo, :5120
   showcase/           rsbuild dev app: trading-ui examples on local data or a server, :5001
 infra/keycloak/       realm export (roles, clients, seeded users) for docker-compose
 docs/                 architecture, getting-started, operations, components/ (guides), api/ (generated), ...
@@ -142,6 +147,7 @@ All scripts run with bun (`preinstall` refuses npm and yarn). Flags take the for
 | Script | What it does | Params |
 | --- | --- | --- |
 | `build` | `features:sync`, then build the portal host and the feature remotes | none |
+| `build:pages` | Build the public demo site into `dist/pages` ([publishing](docs/standalone.md#the-public-demo)) | `--base=` [/trader/] |
 | `features:sync`, `features:check` | Regenerate the feature build config from the catalog; `features:check` only reports drift | `--check` |
 | `typecheck` | `tsc --noEmit` | none |
 | `lint` | `biome lint .` | none |
@@ -156,6 +162,7 @@ All scripts run with bun (`preinstall` refuses npm and yarn). Flags take the for
 | `test` | `test:server`, then `test:ui` | none |
 | `test:server` | `bun test` over schemas, exchange-sim, oms, persistence, metrics, test-data and features | Extra `bun test` args pass through |
 | `test:ui` | `bun test` with the happy-dom preload over trading-ui and portal-host | Extra `bun test` args pass through |
+| `e2e:standalone` | Browser smoke test of the built demo site (`build:pages` first); runs in CI | `--only=<text>`, `--headed`. Env: `CHROME_PATH` |
 | `e2e:persistence` | Playwright persistence check | `--no-build`, `--headed` |
 | `e2e:palette` | Playwright palette check | `--no-build`, `--headed` |
 | `e2e:resilience` | Kill and restart the servers; check reconnect, stale views and the ticket | `--no-build`, `--headed`, `--restarts` [3], `--portal-restarts` [1], `--no-session-limit`. Env: `E2E_PORT_OFFSET` [30], `E2E_VERBOSE` |
@@ -206,3 +213,6 @@ Not verified: `docker-compose.yml` (no Docker) and the `Procfile` under a proces
 4. `docs:check`: the generated API reference is current, and relative links and anchors resolve;
 5. build the host and features;
 6. the `perf:ws` smoke preset (5 clients × 5 viewports, `--assert`).
+
+Beside them, a second job builds the public demo site and tests it in Chrome (`e2e:standalone`). When both pass on
+`main`, the site is published to GitHub Pages.

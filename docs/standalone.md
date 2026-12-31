@@ -1,5 +1,7 @@
 # Standalone mode
 
+Try it at **<https://heswell.github.io/trader/>**, or run it yourself.
+
 The whole portal in one browser tab: the exchange simulator and the OMS run in the page, so there is no Keycloak, no
 certificate to accept and no Vuu server.
 
@@ -80,9 +82,35 @@ trading feature, and swaps what is around them:
 `src/federationRuntime.ts`, which looks a feature up in `src/featureModules.generated.ts`. `bun run features:sync`
 generates that file from the catalog, and CI checks it, so a feature added to the catalog needs nothing more here.
 
+## The public demo
+
+CI publishes the site from `main` to GitHub Pages, once every check has passed (`.github/workflows/ci.yml`). It needs
+one repository setting: Settings › Pages › Source: **GitHub Actions**.
+
+| Address | Serves |
+| --- | --- |
+| `/trader/` | Standalone mode |
+| `/trader/?user=sam` | The same, signed in as Sam. Add it to any page's address |
+| `/trader/showcase/` | The [showcase](../apps/showcase/README.md), on in-browser data |
+
+```sh
+bun run build:pages             # both apps, into dist/pages
+bun run e2e:standalone          # test that build in Chrome, as CI does
+bun ./scripts/pages/serve-site.ts   # look at it: http://localhost:5121/trader/
+```
+
+`e2e:standalone` signs in as each user and checks their pages, sends an order as Alice and finds it as Sam, reloads a
+deep link and opens the showcase. Any page error or failed request fails it.
+
+- **Sub-path.** `rsbuild build --base /trader/` sets the asset paths, and `src/basePath.ts` reads the same value.
+  vuu-ui's `PortalShell` cannot be given a router `basename`, so the build aliases `react-router-dom` to
+  `src/router.ts`, which adds it ([upstream issue 124](upstream-issues.md)). For another path, use
+  `build:pages --base=/path/`.
+- **Deep links.** Pages has no file for `/trader/trading/orders`, so it answers with `404.html`, a copy of the app,
+  which then opens that page. The response's status is still 404: search engines will not index those pages.
+
 ## Limits
 
 - A reload starts a new market and loses your orders. Layouts and settings are kept, in the browser, until you reset the demo.
 - Each tab is its own market. Browsers slow the timers of hidden tabs, and the market with them.
-- Deployment under a sub-path is not supported: assets and routes assume `/`.
 - It does not exercise the WebSocket, token exchange, reconnecting or module federation. Use `start:all` for those.

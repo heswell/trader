@@ -824,3 +824,12 @@ Found moving to @vuu-ui 4.0.0-alpha.30 (`docs/portal-integration.md`, "Panels pa
      !important`, and the stacked items' Salt `TabList` is a drag container, so every tab bar is a white strip in
      dark mode. *Proposed:* drop the background, or make it transparent. *Workaround in this repo:* App.css sets
      the tab list transparent with `!important`.
+
+## Found hosting the standalone app
+
+124. **PortalShell cannot run under a sub-path.** (finos `@vuu-ui/core` 5.0.0-beta.5,
+     `src/portal-shell/PortalShell.js`.) It calls `createBrowserRouter(routes)` with no `basename`, and has no prop for
+     one, so at `https://host/trader/` no route matches and links lead to `https://host/`. *Proposed:* a `basename`
+     prop on `PortalShell`, passed to `createBrowserRouter`. *Workaround in this repo:* the standalone build aliases
+     `react-router-dom` to `apps/standalone/src/router.ts`, whose `createBrowserRouter` adds the `basename`. The full
+     stack's portal host still needs to be served from `/`.
