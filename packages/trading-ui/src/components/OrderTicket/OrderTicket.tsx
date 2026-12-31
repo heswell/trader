@@ -1431,7 +1431,14 @@ export const OrderTicket = forwardRef<HTMLDivElement, OrderTicketProps>(
         data-side={draft.side}
         disabled={blockedReason !== undefined || overHard}
         loading={pending}
-        onClick={() => void submit()}
+        onClick={(e) => {
+          // commits the field being typed in, by its blur
+          e.currentTarget.focus();
+          void submit();
+        }}
+        // Not on press: committing the field can open the limit check above
+        // the button, which moves it away before the mouse is released.
+        onMouseDown={(e) => e.preventDefault()}
         sentiment={draft.side === Side.Buy ? "positive" : "negative"}
         type="button"
       >

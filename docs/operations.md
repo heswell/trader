@@ -130,6 +130,7 @@ See [persistence.md](persistence.md) for the guarantees and recovery.
 | `bun run docs:check` (`docs:api` writes) | Generated API reference is up to date, and relative links and anchors resolve | yes |
 | `bun run perf:ws [--preset=smoke\|heavy] [--target=local\|stack] [--assert]` | WS throughput, N clients × M viewports | smoke preset with `--assert` |
 | `bun run perf:ui` / `bun run perf:ladder` | UI tick-rate profile and ladder frame budget in headless Chrome | no |
+| `bun run build:pages`, then `bun run e2e:standalone` | The public demo site in Chrome: each user, an order, Switch user, deep links ([standalone.md](standalone.md#the-public-demo)) | yes |
 | `bun run e2e:resilience` | Kills and restarts servers under a logged-in browser | no |
 | `bun run e2e:persistence` | `kill -9` of the trading server, then checks the UI shows the same state | no |
 | `bun run e2e:palette` | Workspace Panels palette: add, click rule, drag, reload, Reset, new workspace, roles | no |

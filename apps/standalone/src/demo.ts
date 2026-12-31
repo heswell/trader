@@ -1,6 +1,7 @@
 import { PORTAL_ID } from "@heswell/trading-portal-host/src/App";
 import { demoChannels, type TradingTestData } from "@heswell/trading-test-data";
 import type { SelectedInstrument } from "@heswell/trading-ui";
+import { toBrowserPath } from "./basePath";
 
 export interface DemoScenario {
   /** Name in the simulator (packages/exchange-sim/scenarios). */
@@ -80,7 +81,7 @@ export const finishReset = () => {
 
 export const createDemoControls = (
   td: TradingTestData,
-  reload = () => window.location.replace("/"),
+  reload = () => window.location.replace(toBrowserPath("/")),
 ): DemoControls => ({
   channels: (username) => demoChannels(td, username),
   hasBook: (ric) => td.sim.isSimulated(ric),

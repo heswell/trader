@@ -8,7 +8,8 @@ const path = (relative: string) => resolve(import.meta.dirname, relative);
  * One minified build of the portal host, every trading feature and the
  * engines. Features are lazy chunks, not module-federation remotes: the
  * federation runtime that vuu-ui's RemoteModule imports is replaced by
- * src/federationRuntime.ts.
+ * src/federationRuntime.ts. `--base /trader/` builds for a sub-path
+ * (scripts/pages/build-site.ts).
  */
 export default defineConfig({
   plugins: [pluginReact()],
@@ -29,6 +30,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@module-federation/enhanced/runtime": path("src/federationRuntime.ts"),
+      "react-router-dom$": path("src/router.ts"),
     },
   },
   server: {

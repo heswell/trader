@@ -38,4 +38,5 @@ To add an example, see [docs/ui-guide.md §7](../../docs/ui-guide.md#7-showcase)
 group (or a new reusable component) also needs a guide entry in `src/examples/docs.ts`; `bun run docs:check` fails
 without one.
 
-`bun run --filter @heswell/trading-showcase build` produces a static build in `dist/`.
+`bun run --filter @heswell/trading-showcase build` produces a static build in `dist/`. CI publishes it with the
+[public demo](../../docs/standalone.md#the-public-demo), at <https://heswell.github.io/trader/showcase/>.

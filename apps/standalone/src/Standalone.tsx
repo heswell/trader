@@ -3,6 +3,7 @@ import { setCurrentUser } from "@heswell/trading-test-data";
 import { getInstrumentLinkBus } from "@heswell/trading-ui";
 import type { LocalVuuServer } from "@vuu-ui/core";
 import { useCallback, useEffect, useState } from "react";
+import { toAppPath, toBrowserPath } from "./basePath";
 import type { DemoControls } from "./demo";
 import { readInitialSession, rememberUser } from "./session";
 import { SignIn } from "./SignIn";
@@ -20,12 +21,16 @@ const homeOf = (user: SeededUser) =>
 
 const goTo = (path: string) => {
   const { hash, search } = window.location;
-  window.history.replaceState(null, "", `${path}${search}${hash}`);
+  window.history.replaceState(
+    null,
+    "",
+    `${toBrowserPath(path)}${search}${hash}`,
+  );
 };
 
 /** From the root to the user's own start page; other addresses are kept. */
 const openHome = (user: SeededUser | undefined) => {
-  if (user && window.location.pathname === "/") goTo(homeOf(user));
+  if (user && toAppPath(window.location.pathname) === "/") goTo(homeOf(user));
 };
 
 /**
@@ -74,7 +79,7 @@ export const Standalone = ({ createMarket }: StandaloneProps) => {
     (next: SeededUser | undefined) => {
       // the instruments on the channels are the last user's
       getInstrumentLinkBus().clear();
-      const { pathname } = window.location;
+      const pathname = toAppPath(window.location.pathname);
       // pages the next user may not have: their own start page instead
       if (pathname.startsWith("/workspaces/") || pathname === DESK_OVERVIEW)
         goTo("/");
