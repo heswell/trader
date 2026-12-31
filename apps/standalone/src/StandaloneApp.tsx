@@ -11,7 +11,8 @@ import {
 } from "@heswell/trading-ui";
 import { AuthenticationProvider, type LocalVuuServer } from "@vuu-ui/core";
 import { useMemo } from "react";
-import { SwitchUserMenu } from "./SwitchUserMenu";
+import type { DemoControls } from "./demo";
+import { StandaloneMenuItems } from "./StandaloneMenuItems";
 
 /**
  * Every feature's base URL: they are chunks of this app, so they share one
@@ -20,6 +21,7 @@ import { SwitchUserMenu } from "./SwitchUserMenu";
 const FEATURES_URL = "/features";
 
 export interface StandaloneAppProps {
+  demo: DemoControls;
   localServers: LocalVuuServer[];
   /**
    * The signed-in user. engine-local ties each viewport to its current user,
@@ -32,6 +34,7 @@ export interface StandaloneAppProps {
 
 /** The portal host on in-browser Vuu servers, in place of Keycloak login. */
 export const StandaloneApp = ({
+  demo,
   localServers,
   onLeave,
   user,
@@ -55,8 +58,12 @@ export const StandaloneApp = ({
     };
   }, [user]);
   const userMenuItems = useMemo(
-    () => <SwitchUserMenu onLeave={onLeave} user={user} />,
-    [onLeave, user],
+    () => <StandaloneMenuItems demo={demo} onLeave={onLeave} user={user} />,
+    [demo, onLeave, user],
+  );
+  const defaultInstruments = useMemo(
+    () => demo.channels(user.username),
+    [demo, user],
   );
   return (
     <AuthenticationProvider
@@ -69,6 +76,7 @@ export const StandaloneApp = ({
       <UserSettingsProvider storage={settings}>
         <App
           colourModeId={id}
+          defaultInstruments={defaultInstruments}
           environment="Demo"
           userMenuItems={userMenuItems}
         />

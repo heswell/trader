@@ -19,9 +19,12 @@ It opens on a page that asks who you are. There are no passwords: this shows wha
 
 - **Switch user**, above Log out in the user menu, changes user without a reload. The market and orders carry on; the
   new user has their own layouts, watchlists, last account and colour mode. An order not yet sent is dropped.
+- **Demo**, above Switch user, runs a market scenario or resets the demo. See [The demo market](#the-demo-market).
 - **Log out** returns to the sign-in page, with the market still running.
 - **`http://localhost:5120/?user=sam`** signs in as Sam. It works on any page's address.
 - A reload keeps the user for that tab. A new tab asks again.
+
+Signing in at `/` opens the Trader workspace, or Desk overview for sam and admin. Any other address is kept.
 
 The users are `SEEDED_USERS` (`apps/features/trading/src/seededUsers.ts`), which the Keycloak realm is built from too.
 
@@ -33,6 +36,34 @@ The users are `SEEDED_USERS` (`apps/features/trading/src/seededUsers.ts`), which
 
 `TRADER_STANDALONE_PORT` moves the port. A busy port is reported, not taken over.
 
+## The demo market
+
+`createDemoTradingData` ([`packages/trading-test-data/src/demo.ts`](../packages/trading-test-data/src/demo.ts)) fills the
+market before the first page opens:
+
+- Positions with half an hour of P&L, and working, filled, stopped and cancelled orders for each trader.
+- Alice's AAPL position is at 91% of its limit, and Bob has asked for a limit increase that Sam can approve.
+- Alice and Carol each have a UK 100 draft basket. All its names have live books, as do the options.
+- On a first visit each channel holds an instrument: the trader's largest positions, or one per region for supervisors.
+
+**Demo** in the user menu is there for every user:
+
+- Flash crash, News jump, Liquidity crunch and Client liquidation run on the active channel's instrument. Calm market
+  runs on them all. Scenarios end by themselves. The Simulator pages (admin) have the full set.
+- **Reset the demo…** asks first, then clears every user's saved layouts, watchlists and settings in this browser and
+  starts a new market. You stay signed in.
+
+Two settings differ from the trading server's. The background flow trades only for the simulated clients, so users see
+no messages for orders they did not place. Algos slice every 15 seconds, not every 250 ms, so a small order does not
+fill one share at a time.
+
+### Speed
+
+Measured 2026-12-30 on the built app in a visible window, on a busy laptop: starting the market blocks the page for
+about 1 second, after the first page is drawn. With the Trader workspace open, 95% of 20 ms timers ran less than 5 ms
+late, 99% less than 55 ms, and the worst 108 ms. The engine therefore runs in the page, not in a worker. The books that
+only the UK 100 basket needs trade slowly to keep it that way.
+
 ## How it works
 
 `apps/standalone` renders the portal host's own `App` ([portal-integration.md](portal-integration.md)) with every
@@ -42,7 +73,7 @@ trading feature, and swaps what is around them:
 | --- | --- | --- |
 | Login | Keycloak | `AuthenticationProvider mode="local"` with the user chosen on `src/SignIn.tsx` |
 | Module list | Portal Vuu server, from `default-modules.yaml` | `tradingRemoteModules()`, from the same `catalog.ts`, filtered by the user's navigation roles |
-| Trading data | Trading Vuu server | [`@heswell/trading-test-data`](../packages/trading-test-data/README.md), with both permission modes `strict` |
+| Trading data | Trading Vuu server | [`@heswell/trading-test-data`](../packages/trading-test-data/README.md)'s demo data, with both permission modes `strict` |
 | Features | One module-federation remote each | Lazy chunks of one build |
 
 `RemoteModule` still loads the features. `rsbuild.config.ts` aliases the federation runtime it imports to
@@ -51,7 +82,7 @@ generates that file from the catalog, and CI checks it, so a feature added to th
 
 ## Limits
 
-- A reload starts a new market and loses your orders. Layouts and settings are kept, in the browser.
+- A reload starts a new market and loses your orders. Layouts and settings are kept, in the browser, until you reset the demo.
 - Each tab is its own market. Browsers slow the timers of hidden tabs, and the market with them.
 - Deployment under a sub-path is not supported: assets and routes assume `/`.
 - It does not exercise the WebSocket, token exchange, reconnecting or module federation. Use `start:all` for those.

@@ -12,6 +12,14 @@ export {
   type TradingTestDataOptions,
 } from "./createTradingTestData";
 export {
+  createDemoTradingData,
+  DEMO_EXCHANGE,
+  DEMO_OMS,
+  DEMO_WARM_UP_MS,
+  demoChannels,
+  seedDemo,
+} from "./demo";
+export {
   getTradingTestData,
   resetTradingTestData,
   TRADING_LOCAL_CONNECTION_ID,

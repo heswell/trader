@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from "react";
 import {
   ACTIVE_CHANNEL_STATE_KEY,
+  applyDefaultSelections,
   type BroadcastChannelLike,
   bindInstrumentLinkStore,
   connectBroadcastChannel,
@@ -95,6 +96,32 @@ describe("instrument link persistence", () => {
     expect(nextBus.getSelection("red")?.seq).toBeGreaterThan(
       bus.getSelection("red")?.seq ?? Infinity,
     );
+  });
+
+  test("default instruments apply on a first visit only", async () => {
+    const backend = new InMemoryPersistenceBackend();
+    const defaults = { red: { ric: "AAPL.OQ" }, green: { ric: "VOD.L" } };
+    const service = newService(backend);
+    const bus = createInstrumentLinkBus();
+    const store = getInstrumentLinkStore(service);
+    bindInstrumentLinkStore(bus, store);
+    // a channel already in use keeps its instrument
+    const usedBus = createInstrumentLinkBus();
+    usedBus.publish("green", { ric: "HSBA.L" });
+    await applyDefaultSelections(store, defaults, usedBus);
+    expect(usedBus.getSelection("red")?.instrument?.ric).toBe("AAPL.OQ");
+    expect(usedBus.getSelection("green")?.instrument?.ric).toBe("HSBA.L");
+    await applyDefaultSelections(store, defaults, bus);
+    expect(bus.getSelection("red")?.instrument?.ric).toBe("AAPL.OQ");
+    expect(bus.getSelection("green")?.instrument?.ric).toBe("VOD.L");
+    // cleared by the user: a later visit leaves it empty
+    bus.publish("red", undefined);
+    await flush(service);
+    const nextBus = createInstrumentLinkBus();
+    const nextStore = getInstrumentLinkStore(newService(backend));
+    bindInstrumentLinkStore(nextBus, nextStore);
+    await applyDefaultSelections(nextStore, defaults, nextBus);
+    expect(nextBus.getSelection("red")?.instrument).toBeUndefined();
   });
 
   test("clearing a channel removes it from the saved state", async () => {

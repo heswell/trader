@@ -4,12 +4,12 @@
 
 Every export of `@heswell/trading-ui`: React components, hooks, providers, data access, instrument linking, connection state, notifications and utilities. Guides: [components](../components/README.md), [catalogue](components.md), [UI guide](../ui-guide.md), [getting started](../getting-started.md).
 
-Imports: `@heswell/trading-ui`. 820 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-ui`. 822 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
 - **data**: [applySelectionChange](#applyselectionchange), [ChartDataSourceOptions](#chartdatasourceoptions), [connectToVuuServer](#connecttovuuserver), [DataSourceRows](#datasourcerows), [DataSourceRowsConfig](#datasourcerowsconfig), [DataSourceRowsUpdate](#datasourcerowsupdate), [DEFAULT_RPC_TIMEOUT_MS](#default_rpc_timeout_ms), [disconnectedRpcError](#disconnectedrpcerror), [disconnectFromVuuServer](#disconnectfromvuuserver), [editOrdersInSession](#editordersinsession), [openOrderEditSession](#openordereditsession), [OrderEdits](#orderedits), [OrderEditSession](#ordereditsession), [rpcTimeoutError](#rpctimeouterror), [RpcTransportFailure](#rpctransportfailure), [sendTradingRpc](#sendtradingrpc), [StaleOrderEditError](#staleorderediterror), [subscribeTradingRows](#subscribetradingrows), [toTradingRow](#totradingrow), [tradingColumnNames](#tradingcolumnnames), [TradingDataMode](#tradingdatamode), [TradingDataModeContextValue](#tradingdatamodecontextvalue), [TradingDataProvider](#tradingdataprovider), [TradingDataProviderProps](#tradingdataproviderprops), [TradingDataSourceOptions](#tradingdatasourceoptions), [TradingRow](#tradingrow), [TradingRows](#tradingrows), [TradingRowsOptions](#tradingrowsoptions), [TradingRpcError](#tradingrpcerror), [TradingRpcOptions](#tradingrpcoptions), [tradingTableSchema](#tradingtableschema), [tradingVuuTable](#tradingvuutable), [useChartDataSource](#usechartdatasource), [useDataSourceRows](#usedatasourcerows), [UseDataSourceRowsOptions](#usedatasourcerowsoptions), [useHasDataProvider](#usehasdataprovider), [useTableSelectedKeys](#usetableselectedkeys), [useTradingDataMode](#usetradingdatamode), [useTradingDataSource](#usetradingdatasource), [useTradingRows](#usetradingrows), [VuuServerConnection](#vuuserverconnection), [whenSubscribed](#whensubscribed), [withRpcTimeout](#withrpctimeout), [withSessionAddRowKey](#withsessionaddrowkey)
-- **instrument-context**: [ACTIVE_CHANNEL_STATE_KEY](#active_channel_state_key), [ACTIVE_GROUP](#active_group), [ACTIVE_LINK_GROUP](#active_link_group), [bindInstrumentLinkStore](#bindinstrumentlinkstore), [BroadcastChannelLike](#broadcastchannellike), [channelOfRic](#channelofric), [clearChannel](#clearchannel), [ComponentLinkGroup](#componentlinkgroup), [connectBroadcastChannel](#connectbroadcastchannel), [ConnectBroadcastChannelOptions](#connectbroadcastchanneloptions), [createInstrumentLinkBus](#createinstrumentlinkbus), [CreateInstrumentLinkBusOptions](#createinstrumentlinkbusoptions), [DEFAULT_LINK_CHANNEL_NAME](#default_link_channel_name), [DEFAULT_LINK_GROUP](#default_link_group), [DEFAULT_LINK_GROUPS](#default_link_groups), [ensureInstrumentLinkPersistence](#ensureinstrumentlinkpersistence), [getInstrumentLinkBus](#getinstrumentlinkbus), [getInstrumentLinkStore](#getinstrumentlinkstore), [INSTRUMENT_LINK_BUS_VERSION](#instrument_link_bus_version), [INSTRUMENT_LINK_STATE_KEY](#instrument_link_state_key), [INSTRUMENT_LINK_STATE_TITLE](#instrument_link_state_title), [INSTRUMENT_LINK_STATE_VERSION](#instrument_link_state_version), [InstrumentContextProvider](#instrumentcontextprovider), [InstrumentContextProviderProps](#instrumentcontextproviderprops), [InstrumentContextValue](#instrumentcontextvalue), [InstrumentLinkBus](#instrumentlinkbus), [InstrumentLinkListener](#instrumentlinklistener), [InstrumentLinkPersistence](#instrumentlinkpersistence), [InstrumentLinkSelection](#instrumentlinkselection), [InstrumentLinkStateStore](#instrumentlinkstatestore), [InstrumentLinkTransport](#instrumentlinktransport), [InstrumentSelection](#instrumentselection), [isUnlinkedGroup](#isunlinkedgroup), [LINK_GROUP_PERSIST_PREFIX](#link_group_persist_prefix), [LINK_GROUP_STATE_KEY](#link_group_state_key), [LINK_SELECTIONS_KEY](#link_selections_key), [linkGroupDefinition](#linkgroupdefinition), [LinkGroupDefinition](#linkgroupdefinition-1), [LinkGroupId](#linkgroupid), [LinkGroupProps](#linkgroupprops), [LinkGroupProvider](#linkgroupprovider), [linkInstrument](#linkinstrument), [MAX_RECENT_RICS](#max_recent_rics), [readSavedSelections](#readsavedselections), [resetInstrumentLinkPersistence](#resetinstrumentlinkpersistence), [sameInstrument](#sameinstrument), [sanitizeSelectedInstrument](#sanitizeselectedinstrument), [SelectedInstrument](#selectedinstrument), [UNLINKED](#unlinked), [UNLINKED_GROUP](#unlinked_group), [useActiveChannelPersistence](#useactivechannelpersistence), [useComponentLinkGroup](#usecomponentlinkgroup), [UseComponentLinkGroupOptions](#usecomponentlinkgroupoptions), [useComponentSetting](#usecomponentsetting), [useInheritedLinkGroup](#useinheritedlinkgroup), [useInstrumentLinkBus](#useinstrumentlinkbus), [useInstrumentLinkPersistence](#useinstrumentlinkpersistence), [useOptionalWorkspaceChannel](#useoptionalworkspacechannel), [useSelectedInstrument](#useselectedinstrument), [UseSelectedInstrumentOptions](#useselectedinstrumentoptions), [useWorkspaceChannel](#useworkspacechannel), [useWorkspaceItemState](#useworkspaceitemstate), [WORKSPACE_ITEM_STATE_TYPE](#workspace_item_state_type), [WORKSPACE_ITEM_STATE_VERSION](#workspace_item_state_version), [WorkspaceChannelContextValue](#workspacechannelcontextvalue), [WorkspaceChannelProvider](#workspacechannelprovider), [WorkspaceChannelProviderProps](#workspacechannelproviderprops), [workspaceItemState](#workspaceitemstate), [WorkspaceItemState](#workspaceitemstate-1)
+- **instrument-context**: [ACTIVE_CHANNEL_STATE_KEY](#active_channel_state_key), [ACTIVE_GROUP](#active_group), [ACTIVE_LINK_GROUP](#active_link_group), [applyDefaultSelections](#applydefaultselections), [bindInstrumentLinkStore](#bindinstrumentlinkstore), [BroadcastChannelLike](#broadcastchannellike), [channelOfRic](#channelofric), [clearChannel](#clearchannel), [ComponentLinkGroup](#componentlinkgroup), [connectBroadcastChannel](#connectbroadcastchannel), [ConnectBroadcastChannelOptions](#connectbroadcastchanneloptions), [createInstrumentLinkBus](#createinstrumentlinkbus), [CreateInstrumentLinkBusOptions](#createinstrumentlinkbusoptions), [DEFAULT_LINK_CHANNEL_NAME](#default_link_channel_name), [DEFAULT_LINK_GROUP](#default_link_group), [DEFAULT_LINK_GROUPS](#default_link_groups), [ensureInstrumentLinkPersistence](#ensureinstrumentlinkpersistence), [getInstrumentLinkBus](#getinstrumentlinkbus), [getInstrumentLinkStore](#getinstrumentlinkstore), [INSTRUMENT_LINK_BUS_VERSION](#instrument_link_bus_version), [INSTRUMENT_LINK_STATE_KEY](#instrument_link_state_key), [INSTRUMENT_LINK_STATE_TITLE](#instrument_link_state_title), [INSTRUMENT_LINK_STATE_VERSION](#instrument_link_state_version), [InstrumentContextProvider](#instrumentcontextprovider), [InstrumentContextProviderProps](#instrumentcontextproviderprops), [InstrumentContextValue](#instrumentcontextvalue), [InstrumentLinkBus](#instrumentlinkbus), [InstrumentLinkListener](#instrumentlinklistener), [InstrumentLinkPersistence](#instrumentlinkpersistence), [InstrumentLinkPersistenceProps](#instrumentlinkpersistenceprops), [InstrumentLinkSelection](#instrumentlinkselection), [InstrumentLinkStateStore](#instrumentlinkstatestore), [InstrumentLinkTransport](#instrumentlinktransport), [InstrumentSelection](#instrumentselection), [isUnlinkedGroup](#isunlinkedgroup), [LINK_GROUP_PERSIST_PREFIX](#link_group_persist_prefix), [LINK_GROUP_STATE_KEY](#link_group_state_key), [LINK_SELECTIONS_KEY](#link_selections_key), [linkGroupDefinition](#linkgroupdefinition), [LinkGroupDefinition](#linkgroupdefinition-1), [LinkGroupId](#linkgroupid), [LinkGroupProps](#linkgroupprops), [LinkGroupProvider](#linkgroupprovider), [linkInstrument](#linkinstrument), [MAX_RECENT_RICS](#max_recent_rics), [readSavedSelections](#readsavedselections), [resetInstrumentLinkPersistence](#resetinstrumentlinkpersistence), [sameInstrument](#sameinstrument), [sanitizeSelectedInstrument](#sanitizeselectedinstrument), [SelectedInstrument](#selectedinstrument), [UNLINKED](#unlinked), [UNLINKED_GROUP](#unlinked_group), [useActiveChannelPersistence](#useactivechannelpersistence), [useComponentLinkGroup](#usecomponentlinkgroup), [UseComponentLinkGroupOptions](#usecomponentlinkgroupoptions), [useComponentSetting](#usecomponentsetting), [useInheritedLinkGroup](#useinheritedlinkgroup), [useInstrumentLinkBus](#useinstrumentlinkbus), [useInstrumentLinkPersistence](#useinstrumentlinkpersistence), [useOptionalWorkspaceChannel](#useoptionalworkspacechannel), [useSelectedInstrument](#useselectedinstrument), [UseSelectedInstrumentOptions](#useselectedinstrumentoptions), [useWorkspaceChannel](#useworkspacechannel), [useWorkspaceItemState](#useworkspaceitemstate), [WORKSPACE_ITEM_STATE_TYPE](#workspace_item_state_type), [WORKSPACE_ITEM_STATE_VERSION](#workspace_item_state_version), [WorkspaceChannelContextValue](#workspacechannelcontextvalue), [WorkspaceChannelProvider](#workspacechannelprovider), [WorkspaceChannelProviderProps](#workspacechannelproviderprops), [workspaceItemState](#workspaceitemstate), [WorkspaceItemState](#workspaceitemstate-1)
 - **hooks**: [actionableOrders](#actionableorders), [BookOrderRow](#bookorderrow), [BookQueueOptions](#bookqueueoptions), [BookQueueSource](#bookqueuesource), [BookQueueState](#bookqueuestate), [buildLadderQueues](#buildladderqueues), [DepthLevel](#depthlevel), [FlashDirection](#flashdirection), [FollowedInstrument](#followedinstrument), [InstrumentPrice](#instrumentprice), [LadderQueue](#ladderqueue), [LadderQueues](#ladderqueues), [ladderQueuesOf](#ladderqueuesof), [LevelFlash](#levelflash), [levelKey](#levelkey), [MarketDepthState](#marketdepthstate), [OrderBookChildOrder](#orderbookchildorder), [OrderBookOptions](#orderbookoptions), [OrderBookParentOrder](#orderbookparentorder), [OrderBookState](#orderbookstate), [OWN_ORDER_STATUSES](#own_order_statuses), [OwnOrder](#ownorder), [OwnOrdersAtPrice](#ownordersatprice), [ownOrdersKey](#ownorderskey), [OwnWorkingOrders](#ownworkingorders), [OwnWorkingOrdersOptions](#ownworkingordersoptions), [priceKey](#pricekey), [QueueOrder](#queueorder), [QueuePosition](#queueposition), [restsAtLimit](#restsatlimit), [useBookQueue](#usebookqueue), [useFollowedInstrument](#usefollowedinstrument), [useInstrumentPrice](#useinstrumentprice), [useLevelFlash](#uselevelflash), [useMarketDepth](#usemarketdepth), [useOrderBook](#useorderbook), [useOwnExchangeOrderIds](#useownexchangeorderids), [useOwnWorkingOrders](#useownworkingorders), [useStableCallback](#usestablecallback), [useTradedVolume](#usetradedvolume)
 - **connection**: [combineConnectionState](#combineconnectionstate), [CONNECTION_STATE_SEVERITY](#connection_state_severity), [ConnectionAttemptClosedError](#connectionattemptclosederror), [ConnectionAttemptTimeoutError](#connectionattempttimeouterror), [connectionClientWithTimeout](#connectionclientwithtimeout), [ConnectionReconnectInfo](#connectionreconnectinfo), [connectionStateStore](#connectionstatestore), [createResilientConnectionRegistry](#createresilientconnectionregistry), [DEFAULT_LOGIN_TIMEOUT_MS](#default_login_timeout_ms), [DEFAULT_RECONNECT_POLICY](#default_reconnect_policy), [observeConnectionRegistry](#observeconnectionregistry), [observeDefaultConnectionRegistry](#observedefaultconnectionregistry), [reconnectDelay](#reconnectdelay), [ReconnectPolicy](#reconnectpolicy), [reconnectSchedule](#reconnectschedule), [ReconnectState](#reconnectstate), [ReconnectSupervisor](#reconnectsupervisor), [ReconnectSupervisorOptions](#reconnectsupervisoroptions), [ReconnectTimers](#reconnecttimers), [ResilientConnectionRegistryOptions](#resilientconnectionregistryoptions), [resolveReconnectPolicy](#resolvereconnectpolicy), [StaleIndicatorOptions](#staleindicatoroptions), [StaleIndicatorState](#staleindicatorstate), [StaleReason](#stalereason), [SupervisorSnapshot](#supervisorsnapshot), [SupervisorState](#supervisorstate), [toConnectionState](#toconnectionstate), [TradingConnectionState](#tradingconnectionstate), [TradingConnectionStateOverride](#tradingconnectionstateoverride), [TradingConnectionStatus](#tradingconnectionstatus), [useStaleIndicator](#usestaleindicator), [useTradingConnectionStatus](#usetradingconnectionstatus), [useVuuConnectionStatuses](#usevuuconnectionstatuses), [withConnectTimeout](#withconnecttimeout), [worstConnectionState](#worstconnectionstate)
 - **notifications**: [DEFAULT_DEDUPE_MS](#default_dedupe_ms), [DEFAULT_NOTIFICATION_KINDS](#default_notification_kinds), [DEFAULT_RATE_LIMIT](#default_rate_limit), [describeOrderEvent](#describeorderevent), [describeSuppressed](#describesuppressed), [FillEventTracker](#filleventtracker), [FillSound](#fillsound), [NotificationGate](#notificationgate), [NotificationGateOptions](#notificationgateoptions), [orderEventFromFill](#ordereventfromfill), [orderEventFromParentOrder](#ordereventfromparentorder), [orderEventKey](#ordereventkey), [orderEventKindForStatus](#ordereventkindforstatus), [OrderEventPriceFormat](#ordereventpriceformat), [OrderEventToast](#ordereventtoast), [ParentOrderEventTracker](#parentordereventtracker), [RateLimit](#ratelimit), [rpcRejectEvent](#rpcrejectevent), [ToastStatus](#toaststatus), [TRADING_ORDER_EVENT_KINDS](#trading_order_event_kinds), [TradingNotificationKinds](#tradingnotificationkinds), [TradingNotificationsContextValue](#tradingnotificationscontextvalue), [TradingNotificationSettings](#tradingnotificationsettings), [TradingNotificationsProvider](#tradingnotificationsprovider), [TradingNotificationsProviderProps](#tradingnotificationsproviderprops), [TradingNotificationToast](#tradingnotificationtoast), [TradingOrderEvent](#tradingorderevent), [TradingOrderEventKind](#tradingordereventkind), [useTradingNotifications](#usetradingnotifications)
@@ -710,7 +710,7 @@ Props: `WorkspaceChannelProviderProps`
 
 #### useActiveChannelPersistence
 
-*hook* · [instrument-context/persistInstrumentLinks.tsx](../../packages/trading-ui/src/instrument-context/persistInstrumentLinks.tsx#L28)
+*hook* · [instrument-context/persistInstrumentLinks.tsx](../../packages/trading-ui/src/instrument-context/persistInstrumentLinks.tsx#L31)
 
 Save the enclosing WorkspaceChannelProvider's active channel in the
 portal's persistence service, and restore it once the saved state is
@@ -772,7 +772,7 @@ useInstrumentLinkBus(): InstrumentLinkBus
 
 #### useInstrumentLinkPersistence
 
-*hook* · [instrument-context/persistInstrumentLinks.tsx](../../packages/trading-ui/src/instrument-context/persistInstrumentLinks.tsx#L15)
+*hook* · [instrument-context/persistInstrumentLinks.tsx](../../packages/trading-ui/src/instrument-context/persistInstrumentLinks.tsx#L18)
 
 Save the window's instrument link bus (the instrument on each channel) in
 the enclosing portal's persistence service. A no-op outside a portal.
@@ -828,9 +828,20 @@ useWorkspaceItemState(): WorkspaceItemState | undefined
 
 ### Functions (instrument-context)
 
+#### applyDefaultSelections
+
+*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L162)
+
+Put `defaults` on the channels when `store` has never saved a selection
+(a user's first visit). Channels that already have an instrument keep it.
+
+```ts
+applyDefaultSelections(store: InstrumentLinkStateStore, defaults: Readonly<Record<LinkGroupId, SelectedInstrument>>, bus: InstrumentLinkBus = getInstrumentLinkBus()): Promise<void>
+```
+
 #### bindInstrumentLinkStore
 
-*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L93)
+*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L96)
 
 Keep the selections of the bus's shared link groups in `store`, so they
 survive a reload. Once the store is loaded, saved selections fill the
@@ -892,7 +903,7 @@ createInstrumentLinkBus({ id = randomId(), }: CreateInstrumentLinkBusOptions = {
 
 #### ensureInstrumentLinkPersistence
 
-*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L169)
+*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L191)
 
 Save the window's link bus in the portal's persistence service, once per
 window however many features call it (as ensureLinkBusBroadcast does for
@@ -917,7 +928,7 @@ getInstrumentLinkBus(): InstrumentLinkBus
 
 #### getInstrumentLinkStore
 
-*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L34)
+*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L37)
 
 The document that holds the instrument channels in `service`.
 
@@ -927,14 +938,14 @@ getInstrumentLinkStore(service: PortalPersistenceService): ApplicationStateStore
 
 #### InstrumentLinkPersistence
 
-*function* · [instrument-context/persistInstrumentLinks.tsx](../../packages/trading-ui/src/instrument-context/persistInstrumentLinks.tsx#L82)
+*function* · [instrument-context/persistInstrumentLinks.tsx](../../packages/trading-ui/src/instrument-context/persistInstrumentLinks.tsx#L93)
 
 Keeps the instrument channels (each channel's instrument and the active
 channel) in the portal's saved state. Render it once inside the portal
 shell, within the WorkspaceChannelProvider; it renders nothing.
 
 ```ts
-InstrumentLinkPersistence(): null
+InstrumentLinkPersistence({ defaultInstruments, }: InstrumentLinkPersistenceProps = {}): null
 ```
 
 #### isUnlinkedGroup
@@ -973,7 +984,7 @@ linkInstrument(bus: InstrumentLinkBus, channels: readonly LinkGroupDefinition[],
 
 #### readSavedSelections
 
-*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L59)
+*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L62)
 
 The saved selections, dropping anything malformed.
 
@@ -983,7 +994,7 @@ readSavedSelections(value: unknown): [LinkGroupId, InstrumentLinkSelection][]
 
 #### resetInstrumentLinkPersistence
 
-*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L197)
+*function* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L219)
 
 Remove the window's binding (tests).
 
@@ -1028,7 +1039,7 @@ workspaceItemState(store: WorkspacePersistentStateStore, instanceId: string): Wo
 
 #### ACTIVE_CHANNEL_STATE_KEY
 
-*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L25)
+*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L28)
 
 Key of the workspace's active channel in that document.
 
@@ -1099,7 +1110,7 @@ const INSTRUMENT_LINK_BUS_VERSION: 1
 
 #### INSTRUMENT_LINK_STATE_KEY
 
-*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L19)
+*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L22)
 
 The portal saved-state document that holds the instrument channels: the
 instrument selected on each shared link group and the workspace's active
@@ -1111,7 +1122,7 @@ const INSTRUMENT_LINK_STATE_KEY: "trading.instrument-link"
 
 #### INSTRUMENT_LINK_STATE_TITLE
 
-*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L21)
+*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L24)
 
 ```ts
 const INSTRUMENT_LINK_STATE_TITLE: "Instrument channels"
@@ -1119,7 +1130,7 @@ const INSTRUMENT_LINK_STATE_TITLE: "Instrument channels"
 
 #### INSTRUMENT_LINK_STATE_VERSION
 
-*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L20)
+*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L23)
 
 ```ts
 const INSTRUMENT_LINK_STATE_VERSION: 1
@@ -1147,7 +1158,7 @@ const LINK_GROUP_STATE_KEY: "linkGroup"
 
 #### LINK_SELECTIONS_KEY
 
-*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L23)
+*const* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L26)
 
 Key of the per-group selections in that document.
 
@@ -1287,6 +1298,14 @@ link; transports (BroadcastChannel) extend it to other windows.
 | `addTransport` | `(transport: InstrumentLinkTransport) => () => void` |  | Forward local selections of shared groups. Returns remove. |
 | `clear` | `() => void` |  | Forget all selections (no notification). For tests / sign-out. |
 
+#### InstrumentLinkPersistenceProps
+
+*interface* · [instrument-context/persistInstrumentLinks.tsx](../../packages/trading-ui/src/instrument-context/persistInstrumentLinks.tsx#L80)
+
+| Member | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultInstruments?` | `Readonly<Record<LinkGroupId, SelectedInstrument>>` |  | The instrument of each channel, by link group id, for a user with no saved channels yet. Default: every channel starts empty. |
+
 #### InstrumentLinkSelection
 
 *interface* · [instrument-context/instrumentLinkBus.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkBus.ts#L9)
@@ -1415,7 +1434,7 @@ type InstrumentLinkListener = (
 
 #### InstrumentLinkStateStore
 
-*type* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L28)
+*type* · [instrument-context/instrumentLinkPersistence.ts](../../packages/trading-ui/src/instrument-context/instrumentLinkPersistence.ts#L31)
 
 The part of ApplicationStateStore the binding uses (lets tests fake it).
 
