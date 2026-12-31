@@ -33,6 +33,19 @@ import {
 
 afterEach(cleanup);
 
+/**
+ * Exchange config for a test about one order: only its own book. The local
+ * defaults list futures and options too, whose books (and their index's
+ * constituents') make 39 to simulate on every step, whatever
+ * `activeInstruments` says. The book's seeded path is the same either way.
+ */
+const ONE_BOOK = {
+  activeInstruments: 1,
+  futures: "",
+  options: "",
+  timeScale: 10,
+};
+
 describe("stop orders in the order book", () => {
   const fmt = (p: number) => p.toFixed(2);
   test("labels: Lmt, Stp, Stp + Lmt, else the type", () => {
@@ -247,7 +260,7 @@ describe("OrderBookView with a long-running algo order", () => {
     setCurrentUser({ name: "admin", authorizations: [] });
     const testData = createTradingTestData({
       seed: 21,
-      exchange: { activeInstruments: 5, timeScale: 10 },
+      exchange: ONE_BOOK,
       oms: { flowRate: 0 },
       manualClock: true,
     });
@@ -317,7 +330,7 @@ describe("OrderBookView queue activity (local data, bookEvents on)", () => {
   setCurrentUser({ name: "admin", authorizations: [] });
   const testData = createTradingTestData({
     seed: 21,
-    exchange: { activeInstruments: 5, timeScale: 10, bookEvents: 1 },
+    exchange: { ...ONE_BOOK, bookEvents: 1 },
     oms: { flowRate: 0 },
     manualClock: true,
   });
@@ -331,98 +344,123 @@ describe("OrderBookView queue activity (local data, bookEvents on)", () => {
       {children}
     </TradingDataProvider>
   );
-  const tick = () => act(() => testData.advance(100));
+  /** One market step, then time for its updates to arrive and render. */
+  const step = () =>
+    act(async () => {
+      testData.advance(100);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+  /**
+   * Step until `check` passes. Bounded by steps, not by time as waitFor is:
+   * a busy machine takes longer over a step, but needs no more of them.
+   */
+  const stepUntil = async (check: () => void, maxSteps = 50) => {
+    for (let i = 1; ; i++) {
+      await step();
+      try {
+        check();
+        return;
+      } catch (error) {
+        if (i === maxSteps) throw error;
+      }
+    }
+  };
 
-  test("a working child shows fills and cancels ahead of it", async () => {
-    const result = testData.omsService.engine.createOrder(
+  const engine = testData.omsService.engine;
+  const createOrder = (side: Side, quantity: number, price: number) => {
+    const result = engine.createOrder(
       {
         account: "ACC-US-01",
         ric: book.ric,
-        side: Side.Buy,
+        side,
         ordType: OrdType.Limit,
-        quantity: 300,
-        price: book.topOfBook().bid,
+        quantity,
+        price,
         timeInForce: TimeInForce.Day,
       },
       { user: "admin" },
     );
     if (!result.ok) throw Error(`order rejected: ${result.reason}`);
-    // nothing joins ahead of a resting order: what leaves the queue ahead
-    // of it is bounded by what was there when it arrived
-    const levelSize = book.book
-      .snapshot()
-      .bids[0].orders.reduce((sum, o) => sum + o.size, 0);
-    const view = render(<OrderBookView orderId={result.value.orderId} />, {
+    return result.value;
+  };
+  const cancelOrder = (orderId: string) => {
+    const result = engine.cancelOrder({ orderId }, { user: "admin" });
+    if (!result.ok) throw Error(`cancel rejected: ${result.reason}`);
+  };
+  /**
+   * A price where a buy stays resting: well below the book (inside the 10%
+   * collar). At the best bid it fills after some number of market steps.
+   */
+  const restingPrice = () => Math.floor(book.topOfBook().bid * 0.95);
+
+  test("a working child shows fills and cancels ahead of it", async () => {
+    // The orders ahead are the test's own, so it decides when they go. The
+    // bots' orders ahead at the best bid can all go before the view starts
+    // counting, and then the followed order fills and leaves the view.
+    const price = restingPrice();
+    const first = createOrder(Side.Buy, 500, price);
+    const second = createOrder(Side.Buy, 700, price);
+    const third = createOrder(Side.Buy, 50_000, price);
+    const { orderId } = createOrder(Side.Buy, 300, price);
+    const view = render(<OrderBookView orderId={orderId} />, {
       wrapper: Wrapper,
     });
     const activity = () =>
       view.container.querySelector(".tradingOrderBookView-activity")
         ?.textContent ?? "";
     // the tape opens once the marker gives it a start seq
-    await waitFor(
-      () => {
-        tick();
-        expect(activity()).toMatch(/^[\d,]+ filled · [\d,]+ cancelled ahead$/);
-      },
-      { timeout: 5_000 },
+    await stepUntil(() =>
+      expect(activity()).toBe("0 filled · 0 cancelled ahead"),
     );
-    // the bots trade and requote at the best bid: something happens ahead
-    await waitFor(
-      () => {
-        tick();
-        expect(activity()).not.toBe("0 filled · 0 cancelled ahead");
-      },
-      { timeout: 5_000 },
+    cancelOrder(first.orderId);
+    await stepUntil(() =>
+      expect(activity()).toBe("0 filled · 500 cancelled ahead"),
     );
-    const [filled, cancelled] = (activity().match(/[\d,]+/g) ?? []).map((n) =>
-      Number(n.replaceAll(",", "")),
-    );
-    expect(filled + cancelled).toBeLessThanOrEqual(levelSize);
+
     // the tape's start seq moves on every second (re-opening its viewport)
     // without a resync, which would mark the counts "≥"
     const until = Date.now() + 2_500;
-    while (
-      Date.now() < until &&
-      view.container.querySelector(`.tradingOrderBookView-activity`)
-    ) {
-      tick();
-      expect(activity()).not.toStartWith("≥");
-      await new Promise((resolve) => setTimeout(resolve, 50));
+    while (Date.now() < until) {
+      await step();
+      expect(activity()).toBe("0 filled · 500 cancelled ahead");
     }
-  });
+    cancelOrder(second.orderId);
+    await stepUntil(() =>
+      expect(activity()).toBe("0 filled · 1,200 cancelled ahead"),
+    );
+
+    // sell through every better bid and 400 into the queue. The rest of the
+    // third order keeps the followed one from filling.
+    const better = book.book
+      .snapshot()
+      .bids.filter((level) => level.price > price)
+      .flatMap((level) => level.orders)
+      .reduce((sum, order) => sum + order.size, 0);
+    const maxQuantity = 50_000; // the account's order limit
+    for (let left = better + 400; left > 0; left -= maxQuantity) {
+      createOrder(Side.Sell, Math.min(left, maxQuantity), price);
+    }
+    await stepUntil(() => {
+      // the bots may sell into it too
+      const cumQty = engine.parents.get(third.orderId)?.state.cumQty ?? 0;
+      expect(cumQty).toBeGreaterThanOrEqual(400);
+      expect(activity()).toBe(
+        `${cumQty.toLocaleString("en-US")} filled · 1,200 cancelled ahead`,
+      );
+    });
+  }, 30_000);
 
   test("the tape is read only while a child order rests", async () => {
-    const result = testData.omsService.engine.createOrder(
-      {
-        account: "ACC-US-01",
-        ric: book.ric,
-        side: Side.Buy,
-        ordType: OrdType.Limit,
-        quantity: 100,
-        // well below the book (inside the 10% collar): at the best bid it
-        // can fill on the first tick, before the hook sees it
-        price: Math.floor(book.topOfBook().bid * 0.95),
-        timeInForce: TimeInForce.Day,
-      },
-      { user: "admin" },
-    );
-    if (!result.ok) throw Error(`order rejected: ${result.reason}`);
-    const { orderId } = result.value;
+    const { orderId } = createOrder(Side.Buy, 100, restingPrice());
     const hook = renderHook(() => useOrderBook(orderId, { eventLingerMs: 0 }), {
       wrapper: Wrapper,
     });
-    await waitFor(() => {
-      tick();
+    await stepUntil(() => {
       expect(hook.result.current.ownOrderIds.size).toBe(1);
       expect(hook.result.current.l3Source).toBe("events");
     });
-    const cancelled = testData.omsService.engine.cancelOrder(
-      { orderId },
-      { user: "admin" },
-    );
-    if (!cancelled.ok) throw Error(`cancel rejected: ${cancelled.reason}`);
-    await waitFor(() => {
-      tick();
+    cancelOrder(orderId);
+    await stepUntil(() => {
       expect(hook.result.current.ownOrderIds.size).toBe(0);
       expect(hook.result.current.l3Source).toBe("snapshot");
     });
@@ -436,8 +474,7 @@ describe("OrderBookView queue activity (local data, bookEvents on)", () => {
       () => useBookQueue(book.ric, { events: true, maxOrders: 5 }),
       { wrapper: Wrapper },
     );
-    await waitFor(() => {
-      tick();
+    await stepUntil(() => {
       const { orderCount, restingOrders, truncated } = full.result.current;
       expect(restingOrders).toBeGreaterThan(5);
       expect(orderCount).toBe(restingOrders);
