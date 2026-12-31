@@ -2,9 +2,12 @@ import { useOptionalPortalPersistence } from "@vuu-ui/core/portal";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ACTIVE_CHANNEL_STATE_KEY,
+  applyDefaultSelections,
   ensureInstrumentLinkPersistence,
   getInstrumentLinkStore,
 } from "./instrumentLinkPersistence";
+import type { LinkGroupId } from "./linkGroups";
+import type { SelectedInstrument } from "./selectedInstrument";
 import { useOptionalWorkspaceChannel } from "./workspaceChannel";
 
 /**
@@ -74,13 +77,32 @@ export const useActiveChannelPersistence = () => {
   }, [activeChannel, restored, store]);
 };
 
+export interface InstrumentLinkPersistenceProps {
+  /**
+   * The instrument of each channel, by link group id, for a user with no
+   * saved channels yet. Default: every channel starts empty.
+   */
+  defaultInstruments?: Readonly<Record<LinkGroupId, SelectedInstrument>>;
+}
+
 /**
  * Keeps the instrument channels (each channel's instrument and the active
  * channel) in the portal's saved state. Render it once inside the portal
  * shell, within the WorkspaceChannelProvider; it renders nothing.
  */
-export const InstrumentLinkPersistence = () => {
+export const InstrumentLinkPersistence = ({
+  defaultInstruments,
+}: InstrumentLinkPersistenceProps = {}) => {
   useInstrumentLinkPersistence();
   useActiveChannelPersistence();
+  const service = useOptionalPortalPersistence();
+  const defaultsRef = useRef(defaultInstruments);
+  useEffect(() => {
+    if (service && !service.isDisposed() && defaultsRef.current)
+      void applyDefaultSelections(
+        getInstrumentLinkStore(service),
+        defaultsRef.current,
+      );
+  }, [service]);
   return null;
 };

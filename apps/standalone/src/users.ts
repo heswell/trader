@@ -20,7 +20,7 @@ export interface UserGroup {
   users: SeededUser[];
 }
 
-const isSupervisor = ({ roles }: SeededUser) =>
+export const isSupervisor = ({ roles }: SeededUser) =>
   roles.includes("trading-supervisor");
 const canTrade = ({ roles }: SeededUser) => roles.includes("trading-execute");
 

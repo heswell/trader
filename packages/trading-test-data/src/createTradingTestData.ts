@@ -228,6 +228,13 @@ export interface TradingTestDataOptions {
    * Ignored (always false) with a manual clock.
    */
   autoStart?: boolean | "on-subscribe";
+  /**
+   * Run the market for this long (ms) before returning, on a clock that
+   * starts that far in the past, so books, trades and candles are there from
+   * the first render. Steps are `maxStepMs` long, so it costs a fraction of
+   * the time it covers. Ignored with a manual clock (use `advance`).
+   */
+  warmUpMs?: number;
 }
 
 export interface TradingTestData {
@@ -342,6 +349,7 @@ export const createTradingTestData = ({
   oms: omsConfig = {},
   manualClock,
   autoStart = "on-subscribe",
+  warmUpMs = 0,
 }: TradingTestDataOptions = {}): TradingTestData => {
   const clock =
     manualClock instanceof ManualClock
@@ -349,7 +357,11 @@ export const createTradingTestData = ({
       : manualClock
         ? new ManualClock()
         : undefined;
-  const now = clock?.now ?? systemClock;
+  let warmUp =
+    warmUpMs > 0 && !clock
+      ? new ManualClock(systemClock() - warmUpMs)
+      : undefined;
+  const now = clock?.now ?? (() => warmUp?.time ?? systemClock());
 
   const sim = new ExchangeSimulator({
     config: {
@@ -830,6 +842,15 @@ export const createTradingTestData = ({
     modules: [exchange, oms, metrics, notifications],
   });
 
+  if (warmUp) {
+    const end = warmUp.time + warmUpMs;
+    while (warmUp.time < end) {
+      warmUp.advance(Math.min(sim.config.maxStepMs, end - warmUp.time));
+      sim.step();
+    }
+    sim.flush();
+    warmUp = undefined;
+  }
   if (autoStart === true) start();
 
   const schemas = { ...exchangeSchemas, ...omsSchemas, ...metricsSchemas };

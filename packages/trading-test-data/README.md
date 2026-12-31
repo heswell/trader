@@ -56,6 +56,8 @@ td.dispose();                    // in afterEach
 | API | |
 | --- | --- |
 | `createTradingTestData(options)` | Returns `{ exchange, oms, engine, sim, omsService, schemas, clock, running, start, stop, advance, rpc, dispose }`. |
+| `createDemoTradingData(options)` | The same with the UK 100 books on, already trading, and seeded with positions, orders, limits and draft baskets. Used by [standalone mode](../../docs/standalone.md). |
+| `demoChannels(td, username)` | The instrument each link channel starts on for a user of the demo. |
 | `options` | `seed`; `exchange` (exchange-sim config, default `activeInstruments: 50`); `oms` (OMS config); `manualClock`; `autoStart` (`"on-subscribe"` by default, or `true`/`false`). |
 | `getTradingTestData()` / `resetTradingTestData()` | Process-wide singleton. |
 | `createTradingLocalServer(testData?, connectionId = "trading")` | From `@heswell/trading-test-data/react`. A `LocalVuuServer` for `@vuu-ui/core`, or for `TradingDataProvider mode="local"`. |

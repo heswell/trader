@@ -4,11 +4,12 @@
 
 The in-browser EXCHANGE + OMS (the real exchange-sim and OMS engines on `@heswell/vuu-data-engine-local`) behind the showcase, the tests and the engine-local mode of [getting started](../getting-started.md#2-engine-local-mode-no-servers). [Package README](../../packages/trading-test-data/README.md).
 
-Imports: `@heswell/trading-test-data`, `@heswell/trading-test-data/react`. 20 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
+Imports: `@heswell/trading-test-data`, `@heswell/trading-test-data/react`. 26 exports. Types are shown as written in the source; defaults come from `@default` tags or the component's destructuring defaults.
 
 ## Contents
 
 - **createTradingTestData**: [createTradingTestData](#createtradingtestdata), [EXCHANGE_TABLE_NAMES](#exchange_table_names), [ExchangeTableName](#exchangetablename), [LOCAL_EXCHANGE_DEFAULTS](#local_exchange_defaults), [METRICS_TABLE_NAMES](#metrics_table_names), [OMS_TABLE_NAMES](#oms_table_names), [OmsLocalTableName](#omslocaltablename), [TradingLocalTableName](#tradinglocaltablename), [TradingTestData](#tradingtestdata), [TradingTestDataOptions](#tradingtestdataoptions)
+- **demo**: [createDemoTradingData](#createdemotradingdata), [DEMO_EXCHANGE](#demo_exchange), [DEMO_OMS](#demo_oms), [DEMO_WARM_UP_MS](#demo_warm_up_ms), [demoChannels](#demochannels), [seedDemo](#seeddemo)
 - **localServer**: [getTradingTestData](#gettradingtestdata), [resetTradingTestData](#resettradingtestdata), [TRADING_LOCAL_CONNECTION_ID](#trading_local_connection_id)
 - **modules**: [TradingLocalModule](#tradinglocalmodule), [visualLinksFor](#visuallinksfor)
 - **re-exports**: [getCurrentUser](#getcurrentuser), [setCurrentUser](#setcurrentuser)
@@ -22,12 +23,12 @@ Imports: `@heswell/trading-test-data`, `@heswell/trading-test-data/react`. 20 ex
 
 #### createTradingTestData
 
-*function* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L339)
+*function* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L346)
 
 Create the EXCHANGE and OMS engine-local modules, backed by the real
 
 ```ts
-createTradingTestData({ seed, exchange: exchangeConfig = {}, oms: omsConfig = {}, manualClock, autoStart = "on-subscribe", }: TradingTestDataOptions = {}): TradingTestData
+createTradingTestData({ seed, exchange: exchangeConfig = {}, oms: omsConfig = {}, manualClock, autoStart = "on-subscribe", warmUpMs = 0, }: TradingTestDataOptions = {}): TradingTestData
 ```
 
 ### Constants (createTradingTestData)
@@ -72,7 +73,7 @@ const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
 
 #### TradingTestData
 
-*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L233)
+*interface* · [createTradingTestData.ts](../../packages/trading-test-data/src/createTradingTestData.ts#L240)
 
 | Member | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -104,6 +105,7 @@ const OMS_TABLE_NAMES: readonly OmsLocalTableName[]
 | `oms?` | `Partial<OmsConfig>` |  | OMS overrides (see packages/oms/README.md), e.g. `{ flowRate: 0 }`. |
 | `manualClock?` | `boolean \| ManualClock` |  | When set, time only advances through `advance(ms)`: no timers run and the data is fully deterministic. Pass `true` or your own ManualClock. |
 | `autoStart?` | `boolean \| "on-subscribe"` |  | When the sim/OMS timers start: `"on-subscribe"` (default) when the first data source is created, `true` immediately, `false` only via `start()`. Ignored (always false) with a manual clock. |
+| `warmUpMs?` | `number` |  | Run the market for this long (ms) before returning, on a clock that starts that far in the past, so books, trades and candles are there from the first render. Steps are `maxStepMs` long, so it costs a fraction of the time it covers. Ignored with a manual clock (use `advance`). |
 
 ### Types (createTradingTestData)
 
@@ -135,6 +137,80 @@ type OmsLocalTableName = | OmsTableName
 type TradingLocalTableName = | ExchangeTableName
   | OmsLocalTableName
   | MetricsTableName
+```
+
+## demo
+
+### Functions (demo)
+
+#### createDemoTradingData
+
+*function* · [demo.ts](../../packages/trading-test-data/src/demo.ts#L430)
+
+createTradingTestData for a demo: the larger market, already seeded.
+
+```ts
+createDemoTradingData({ exchange, oms, ...options }: TradingTestDataOptions = {}): TradingTestData
+```
+
+#### demoChannels
+
+*function* · [demo.ts](../../packages/trading-test-data/src/demo.ts#L451)
+
+The instrument each channel starts on for a user: their largest
+positions, or a name from each region for a supervisor.
+
+```ts
+demoChannels(td: TradingTestData, username: string): Record<string, InstrumentDef>
+```
+
+#### seedDemo
+
+*function* · [demo.ts](../../packages/trading-test-data/src/demo.ts#L422)
+
+Fill a new market with a demo: positions with a P&L history, orders in
+every state, a position near its limit, a limit increase to approve and
+draft baskets. Call it once, with books already trading (warmUpMs, or
+`advance` with a manual clock) and before any order: it replaces the OMS's
+positions and orders.
+
+```ts
+seedDemo(td: TradingTestData): void
+```
+
+### Constants (demo)
+
+#### DEMO_EXCHANGE
+
+*const* · [demo.ts](../../packages/trading-test-data/src/demo.ts#L35)
+
+The demo's market: the browser defaults plus the UK 100 books.
+
+```ts
+const DEMO_EXCHANGE: Partial<ExchangeSimConfig>
+```
+
+#### DEMO_OMS
+
+*const* · [demo.ts](../../packages/trading-test-data/src/demo.ts#L46)
+
+The demo's OMS. The background flow trades for the simulated clients, not
+for the seeded users, who would otherwise see toasts for orders they did
+not place. `limits` and `limitTemplates` are the trading server's
+(apps/portal-config/application.trading.conf; a test compares them).
+
+```ts
+const DEMO_OMS: Partial<OmsConfig>
+```
+
+#### DEMO_WARM_UP_MS
+
+*const* · [demo.ts](../../packages/trading-test-data/src/demo.ts#L59)
+
+Market time run before the demo opens, so books and trades exist.
+
+```ts
+const DEMO_WARM_UP_MS: 3000
 ```
 
 ## localServer

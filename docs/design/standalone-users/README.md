@@ -23,7 +23,9 @@ These are the source files of the design canvas, kept with the code as the spec.
 - **Reload** keeps the user for that tab. A new tab asks again.
 - **Switch user** sits above Log out in the user menu. The market keeps running and orders stay; the new user gets
   their own layouts, account and colour mode. An order typed into the ticket but not sent is dropped.
+- **Demo** (added 2026-12-30, no board) sits above Switch user and opens the same kind of list: market scenarios, then
+  Reset the demo…, which asks inside the list, with focus on Keep it. One list is open at a time.
 - **Log out** returns to the sign-in page, with the market still running.
-- Switch user appears only in standalone mode. The full stack keeps Keycloak's sign-in.
+- Demo and Switch user appear only in standalone mode. The full stack keeps Keycloak's sign-in.
 
 This shows roles. It is not security: anyone can pick any user, and all the data is in the page.

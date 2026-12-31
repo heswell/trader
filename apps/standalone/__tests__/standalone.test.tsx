@@ -19,7 +19,8 @@ import {
 } from "@testing-library/react";
 import { FEATURE_MODULES } from "../src/featureModules.generated";
 import { loadRemote } from "../src/federationRuntime";
-import { Standalone } from "../src/Standalone";
+import { createDemoControls, finishReset } from "../src/demo";
+import { type Market, Standalone } from "../src/Standalone";
 
 describe("feature loading", () => {
   test("every catalog feature has a chunk whose source exists", () => {
@@ -41,11 +42,20 @@ describe("feature loading", () => {
 describe("standalone app", () => {
   const realFetch = globalThis.fetch;
   let td: TradingTestData;
+  let market: Market;
+  let reloads: number;
 
   beforeEach(() => {
     globalThis.fetch = (async () =>
       Response.json({ connectionId: "trading" })) as unknown as typeof fetch;
     td = createTradingTestData({ manualClock: true, oms: { flowRate: 0 } });
+    reloads = 0;
+    market = {
+      demo: createDemoControls(td, () => {
+        reloads++;
+      }),
+      localServers: [createTradingLocalServer(td)],
+    };
   });
 
   afterEach(() => {
@@ -58,11 +68,10 @@ describe("standalone app", () => {
     window.history.replaceState(null, "", "/");
   });
 
+  const createMarket = () => market;
   const open = async (path = "/") => {
     window.history.replaceState(null, "", path);
-    await during(() =>
-      render(<Standalone localServers={[createTradingLocalServer(td)]} />),
-    );
+    await during(() => render(<Standalone createMarket={createMarket} />));
   };
   /** Renders inside one act: the portal suspends until its state loads. */
   const during = (action: () => unknown) =>
@@ -147,7 +156,7 @@ describe("standalone app", () => {
       },
       { authorizations: ["trading-execute"], name: "alice" },
     );
-    getInstrumentLinkBus().publish("red", { ric }, "test");
+    getInstrumentLinkBus().publish("red", { ric: "XOM.N" }, "test");
     await openUserMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: /Switch user/ }));
     const current = await screen.findByRole("menuitemradio", { checked: true });
@@ -159,9 +168,12 @@ describe("standalone app", () => {
     await portal("Sam Supervisor");
     expect(navLabels()).toContain("Desk overview");
     expect(sessionStorage.getItem("trader-standalone.user")).toBe("sam");
-    expect(
-      getInstrumentLinkBus().getSelection("red")?.instrument,
-    ).toBeUndefined();
+    // Sam's own starting instruments, not Alice's selection
+    await waitFor(() =>
+      expect(getInstrumentLinkBus().getSelection("red")?.instrument?.ric).toBe(
+        "AAPL.OQ",
+      ),
+    );
     expect(td.oms.getTable("parentOrders").data.length).toBe(1);
   });
 
@@ -176,5 +188,93 @@ describe("standalone app", () => {
       expect(screen.getByText("Choose a user")).toBeDefined(),
     );
     expect(sessionStorage.getItem("trader-standalone.user")).toBeNull();
+  });
+
+  const openDemo = async () => {
+    await openUserMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: /Demo/ }));
+    return screen.findByRole("menu", { name: "Demo" });
+  };
+
+  test("starts on a page of live data, with an instrument on each channel", async () => {
+    await open("/?user=alice");
+    await portal("Alice Trader");
+    expect(window.location.pathname).toBe("/workspaces/trader");
+    await waitFor(() =>
+      expect(getInstrumentLinkBus().getSelection("red")?.instrument?.ric).toBe(
+        "AAPL.OQ",
+      ),
+    );
+    expect(getInstrumentLinkBus().getSelection("green")?.instrument?.ric).toBe(
+      "MSFT.OQ",
+    );
+    cleanup();
+    await open("/?user=sam");
+    await portal("Sam Supervisor");
+    expect(window.location.pathname).toBe("/oversight/desk");
+  });
+
+  test("an address other than the root is kept", async () => {
+    await open("/trading/orders?user=alice");
+    await portal("Alice Trader");
+    expect(window.location.pathname).toBe("/trading/orders");
+  });
+
+  test("Demo runs a scenario on the active channel's instrument", async () => {
+    await open("/?user=alice");
+    await portal("Alice Trader");
+    await waitFor(() =>
+      expect(
+        getInstrumentLinkBus().getSelection("red")?.instrument,
+      ).toBeDefined(),
+    );
+    const list = await openDemo();
+    expect(list.textContent).toContain("Run a scenario on AAPL.OQ");
+    expect(document.activeElement?.textContent).toContain("Flash crash");
+    await during(() =>
+      fireEvent.click(screen.getByRole("menuitem", { name: /News jump/ })),
+    );
+    const [run] = td.sim.scenarios.runs;
+    expect(run.name).toBe("news-jump");
+    expect(run.targets).toEqual(["AAPL.OQ"]);
+    await openDemo();
+    expect(
+      screen
+        .getByRole("menuitem", { name: /News jump/ })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
+  });
+
+  test("Reset asks first, then clears only this app's saved state", async () => {
+    await open("/?user=alice");
+    await portal("Alice Trader");
+    localStorage.setItem("another-site", "kept");
+    const reset = async () => {
+      await openDemo();
+      fireEvent.click(screen.getByRole("menuitem", { name: /Reset the demo/ }));
+      await waitFor(() =>
+        expect(document.activeElement?.textContent).toBe("Keep it"),
+      );
+    };
+    await reset();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Keep it" }));
+    expect(
+      screen.getByRole("menuitem", { name: /Reset the demo/ }),
+    ).toBeDefined();
+    fireEvent.click(screen.getByRole("menuitem", { name: /Reset the demo/ }));
+    expect(reloads).toBe(0);
+    await during(() =>
+      fireEvent.click(screen.getByRole("menuitem", { name: "Reset" })),
+    );
+    expect(reloads).toBe(1);
+    cleanup();
+    localStorage.setItem("vuu-portal:trader-portal:state:sam:x", "{}");
+    finishReset();
+    expect(Object.keys(localStorage)).toEqual(["another-site"]);
+    // still signed in, and the next load clears nothing
+    expect(sessionStorage.getItem("trader-standalone.user")).toBe("alice");
+    localStorage.setItem("vuu-portal:trader-portal:state:sam:x", "{}");
+    finishReset();
+    expect(localStorage.length).toBe(2);
   });
 });

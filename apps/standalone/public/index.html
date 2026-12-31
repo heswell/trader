@@ -16,8 +16,22 @@
       content="Trader portal, running entirely in the browser on a simulated market"
     />
     <title>Trader</title>
+    <style>
+      .standaloneStarting {
+        align-items: center;
+        background: Canvas;
+        color: CanvasText;
+        color-scheme: light dark;
+        display: flex;
+        font: 14px system-ui, sans-serif;
+        height: 100vh;
+        justify-content: center;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <output class="standaloneStarting">Loading Trader…</output>
+    </div>
   </body>
 </html>

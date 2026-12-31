@@ -1,5 +1,8 @@
 import { Button } from "@salt-ds/core";
-import { InstrumentLinkPersistence } from "@heswell/trading-ui";
+import {
+  InstrumentLinkPersistence,
+  type InstrumentLinkPersistenceProps,
+} from "@heswell/trading-ui";
 import { useModuleRegistry } from "@vuu-ui/core";
 import {
   createPortalComponentRegistries,
@@ -79,6 +82,8 @@ export interface AppProps {
    * the saved state loads. Default: one per browser, whoever signs in.
    */
   colourModeId?: string;
+  /** Each channel's instrument on a user's first visit. Default: none. */
+  defaultInstruments?: InstrumentLinkPersistenceProps["defaultInstruments"];
   /** Items at the end of the user menu, just above Log out. */
   userMenuItems?: ReactNode;
 }
@@ -91,6 +96,7 @@ const CONTEXT_PANEL = { placement: "inline" } as const;
 
 export const App = ({
   colourModeId = PORTAL_ID,
+  defaultInstruments,
   environment,
   userMenuItems,
 }: AppProps) => {
@@ -109,7 +115,9 @@ export const App = ({
             title="Trader"
             workspaces={WORKSPACES}
           >
-            <InstrumentLinkPersistence />
+            <InstrumentLinkPersistence
+              defaultInstruments={defaultInstruments}
+            />
             <ColourModePersistence />
             <TraderNav
               environment={environment}

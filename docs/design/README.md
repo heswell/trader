@@ -72,7 +72,7 @@ boards are now history, the code is the source of truth), **Superseded**.
 
 | Design | Status | Canvas | Plan doc | Sources |
 | --- | --- | --- | --- | --- |
-| Standalone mode: sign-in and switch user (list of users or cards by role; Switch user as a list beside the user menu or back to the sign-in page) | Built, not merged: 1A list and 2A menu list | [canvas](https://claude.ai/artifact/WC8UiRq7dcPqk35HyaPUai) | [plan](https://claude.ai/artifact/GqYrLTeQd1qXgTifqbT8Fe) | [standalone-users](standalone-users/README.md) |
+| Standalone mode: sign-in and switch user (list of users or cards by role; Switch user as a list beside the user menu or back to the sign-in page) | Built (#190): 1A list and 2A menu list. The Demo list beside Switch user (#192) follows 2A and has no board | [canvas](https://claude.ai/artifact/WC8UiRq7dcPqk35HyaPUai) | [plan](https://claude.ai/artifact/GqYrLTeQd1qXgTifqbT8Fe) | [standalone-users](standalone-users/README.md) |
 
 ## Other trader plans (no canvas)
 

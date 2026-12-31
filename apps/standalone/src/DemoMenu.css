@@ -1,0 +1,35 @@
+/* A second list like Switch user's (docs/design/standalone-users, 2A). */
+.standaloneFlyout-list:has(.standaloneDemo-scenario, .standaloneDemo-question) {
+  width: 290px;
+}
+
+.standaloneDemo-scenario {
+  padding-block: var(--salt-spacing-50);
+}
+
+.standaloneDemo-scenario .vuuPortalNavUserMenu-itemLabel {
+  display: flex;
+  flex-direction: column;
+}
+
+.standaloneDemo-detail {
+  color: var(--salt-content-secondary-foreground);
+  font-size: var(--salt-text-label-fontSize);
+}
+
+.standaloneDemo-end {
+  border-top: var(--salt-size-border) var(--salt-separable-borderStyle)
+    var(--salt-separable-primary-borderColor);
+  margin: var(--salt-spacing-75) calc(-1 * var(--salt-spacing-75)) 0;
+  padding: var(--salt-spacing-75) var(--salt-spacing-75) 0;
+}
+
+.standaloneFlyout-list .standaloneDemo-question {
+  line-height: 1.4;
+  margin: 0;
+  padding: var(--salt-spacing-75) var(--salt-spacing-100);
+}
+
+.standaloneDemo-reset {
+  color: var(--salt-status-error-foreground-informative);
+}

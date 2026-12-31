@@ -9,7 +9,10 @@ import {
   type InstrumentLinkSelection,
 } from "./instrumentLinkBus";
 import { isUnlinkedGroup, type LinkGroupId } from "./linkGroups";
-import { sanitizeSelectedInstrument } from "./selectedInstrument";
+import {
+  type SelectedInstrument,
+  sanitizeSelectedInstrument,
+} from "./selectedInstrument";
 
 /**
  * The portal saved-state document that holds the instrument channels: the
@@ -150,6 +153,25 @@ export const bindInstrumentLinkStore = (
     unsubscribeBus();
     unsubscribeStore();
   };
+};
+
+/**
+ * Put `defaults` on the channels when `store` has never saved a selection
+ * (a user's first visit). Channels that already have an instrument keep it.
+ */
+export const applyDefaultSelections = async (
+  store: InstrumentLinkStateStore,
+  defaults: Readonly<Record<LinkGroupId, SelectedInstrument>>,
+  bus: InstrumentLinkBus = getInstrumentLinkBus(),
+) => {
+  try {
+    await store.ready;
+  } catch {
+    return;
+  }
+  if (store.get(LINK_SELECTIONS_KEY) !== undefined) return;
+  for (const [group, instrument] of Object.entries(defaults))
+    if (!bus.getSelection(group)?.instrument) bus.publish(group, instrument);
 };
 
 const PERSISTENCE_KEY = Symbol.for(

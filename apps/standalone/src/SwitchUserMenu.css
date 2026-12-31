@@ -1,49 +1,4 @@
 /* Design: docs/design/standalone-users (2A). */
-.standaloneSwitchUser {
-  border-top: var(--salt-size-border) var(--salt-separable-borderStyle)
-    var(--salt-separable-primary-borderColor);
-  /* across the menu, over its group's padding */
-  margin: var(--salt-spacing-75) calc(-1 * var(--salt-spacing-75)) 0;
-  padding: var(--salt-spacing-75) var(--salt-spacing-75) 0;
-}
-
-/* One group with Log out, as in the design. */
-.vuuPortalNavUserMenu-group:has(.standaloneSwitchUser) {
-  padding-bottom: 0;
-}
-
-.vuuPortalNavUserMenu-group:has(.standaloneSwitchUser)
-  + .vuuPortalNavUserMenu-group {
-  border-top: none;
-  padding-top: 0;
-}
-
-.standaloneSwitchUser-list {
-  background: var(--salt-container-primary-background);
-  border: var(--salt-size-border) var(--salt-container-borderStyle)
-    var(--salt-container-primary-borderColor);
-  border-radius: var(--salt-palette-corner, 0);
-  box-shadow: var(--salt-overlayable-shadow-popout);
-  box-sizing: border-box;
-  max-height: calc(100vh - 16px);
-  overflow: auto;
-  padding: var(--salt-spacing-75);
-  position: fixed;
-  width: 220px;
-  z-index: var(--salt-zIndex-flyover);
-}
-
-.standaloneSwitchUser-list:focus {
-  outline: none;
-}
-
-.standaloneSwitchUser-group {
-  color: var(--salt-content-secondary-foreground);
-  font-size: var(--salt-text-label-fontSize);
-  font-weight: var(--salt-text-fontWeight-strong);
-  padding: var(--salt-spacing-75) var(--salt-spacing-100) var(--salt-spacing-25);
-}
-
 .standaloneSwitchUser-user {
   align-items: center;
   background: none;
