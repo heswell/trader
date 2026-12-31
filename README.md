@@ -162,7 +162,7 @@ All scripts run with bun (`preinstall` refuses npm and yarn). Flags take the for
 | `test` | `test:server`, then `test:ui` | none |
 | `test:server` | `bun test` over schemas, exchange-sim, oms, persistence, metrics, test-data and features | Extra `bun test` args pass through |
 | `test:ui` | `bun test` with the happy-dom preload over trading-ui and portal-host | Extra `bun test` args pass through |
-| `e2e:standalone` | Browser smoke test of the built demo site (`build:pages` first); runs in CI | `--only=<text>`, `--headed`. Env: `CHROME_PATH` |
+| `e2e:standalone` | Browser smoke test of the built demo site (`build:pages` first); runs in CI | `--only=<text>`, `--throttle=4` (a slow CPU), `--headed`. Env: `CHROME_PATH` |
 | `e2e:persistence` | Playwright persistence check | `--no-build`, `--headed` |
 | `e2e:palette` | Playwright palette check | `--no-build`, `--headed` |
 | `e2e:resilience` | Kill and restart the servers; check reconnect, stale views and the ticket | `--no-build`, `--headed`, `--restarts` [3], `--portal-restarts` [1], `--no-session-limit`. Env: `E2E_PORT_OFFSET` [30], `E2E_VERBOSE` |

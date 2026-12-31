@@ -1,5 +1,5 @@
 /**
- * bun run e2e:standalone [--only=<text>] [--headed]
+ * bun run e2e:standalone [--only=<text>] [--throttle=4] [--headed]
  *
  * Checks the public demo site (bun run build:pages) in headless Chrome,
  * served as GitHub Pages serves it. In CI, before the site is published:
@@ -10,6 +10,8 @@
  *      Switch user, sam sees it too, and Log out returns to the sign-in page,
  *   3. a deep link opens its page, and again after a reload,
  *   4. the showcase renders an example with live rows.
+ *
+ * --throttle slows the page's CPU by that factor, as a slow CI runner does.
  *
  * Any page error, console error or failed request fails the run. Needs a
  * Chrome (CHROME_PATH, or an installed one). Failure screenshots: .run/.
@@ -27,6 +29,12 @@ const TIMEOUT_MS = 15_000;
 /** Each page runs its own market, so only a few at a time. */
 const PARALLEL = 3;
 
+const option = (name: string) =>
+  process.argv
+    .find((arg) => arg.startsWith(`--${name}=`))
+    ?.slice(name.length + 3);
+const throttle = Number(option("throttle") ?? 1);
+
 const server = serveSite();
 const origin = `http://localhost:${server.port}`;
 const site = `${origin}${DEFAULT_BASE}`;
@@ -40,6 +48,16 @@ const navLink = (page: Page, path: string) =>
   nav(page).locator(`a[href="${DEFAULT_BASE}${path}"]`);
 const pathIs = (page: Page, path: string) =>
   page.waitForURL((url) => url.pathname === `${DEFAULT_BASE}${path}`);
+
+/**
+ * Opens a page from the nav and waits until it is drawn. The address changes
+ * first, with the old page, and its own Orders panel, still there.
+ */
+const openPage = async (page: Page, path: string) => {
+  const link = navLink(page, path);
+  await link.click();
+  await link.and(page.locator('[aria-current="page"]')).waitFor();
+};
 
 const signIn = async (page: Page, name: string) => {
   await page.getByRole("button", { name: new RegExp(name) }).click();
@@ -83,8 +101,7 @@ const QUANTITY = "137";
 
 /** The order in the Orders page, which opens on Working: it is filled. */
 const findOwnOrder = async (page: Page) => {
-  await navLink(page, "trading/orders").click();
-  await pathIs(page, "trading/orders");
+  await openPage(page, "trading/orders");
   await page.getByRole("radio", { exact: true, name: "All" }).click();
   const rows = page.locator(
     ".tradingOrderBlotter .vuuTableRow:not(.vuuRowProxy)",
@@ -158,6 +175,10 @@ const runCheck = async (browser: Browser, [name, run]: Check) => {
   });
   const page = await context.newPage();
   page.setDefaultTimeout(TIMEOUT_MS);
+  if (throttle > 1) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
+  }
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("response", (response) => {
@@ -192,7 +213,7 @@ const runCheck = async (browser: Browser, [name, run]: Check) => {
 };
 
 const browser = await launchChrome(process.argv.includes("--headed"));
-const only = process.argv.find((arg) => arg.startsWith("--only="))?.slice(7);
+const only = option("only");
 const selected = checks.filter(([name]) => !only || name.includes(only));
 if (!selected.length) throw Error(`no check matches --only=${only}`);
 const queue = [...selected];
