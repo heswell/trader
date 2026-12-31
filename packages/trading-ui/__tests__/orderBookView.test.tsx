@@ -68,8 +68,6 @@ describe("stop orders in the order book", () => {
 
 describe("OrderBookView (local data)", () => {
   setCurrentUser({ name: "admin", authorizations: [] });
-  // timeScale 10: the seeded market path these orders were placed for (at
-  // real time, orders joining the bid get filled)
   const testData = createTradingTestData({
     seed: 21,
     exchange: { activeInstruments: 5, timeScale: 10 },
@@ -88,9 +86,13 @@ describe("OrderBookView (local data)", () => {
   );
   const tick = () => act(() => testData.advance(100));
 
-  /** A limit buy joining the back of the best bid's queue. */
+  /**
+   * A limit buy that stays resting: well below the book (inside the 10%
+   * collar). At the best bid it fills within a few ticks, and how many ticks
+   * a test takes depends on how busy the machine is.
+   */
   const restingBuy = () => {
-    const price = book.topOfBook().bid;
+    const price = Math.floor(book.topOfBook().bid * 0.95);
     const result = testData.omsService.engine.createOrder(
       {
         account: "ACC-US-01",
@@ -108,6 +110,7 @@ describe("OrderBookView (local data)", () => {
   };
 
   test("shows the order's level in L2 and its place in the L3 queue", async () => {
+    restingBuy(); // another order at the same price, ahead in the queue
     const { orderId } = restingBuy();
     const view = render(<OrderBookView orderId={orderId} />, {
       wrapper: Wrapper,
@@ -133,6 +136,7 @@ describe("OrderBookView (local data)", () => {
         ".tradingOrderBookView-queueTable tbody tr",
       ),
     ];
+    expect(rows.length).toBeGreaterThan(1);
     expect(rows.at(-1)?.hasAttribute("data-own")).toBe(true);
     expect(rows.at(-1)?.textContent).toMatch(/Yours · /);
     const position = screen.getByText("Position").nextElementSibling;
@@ -218,11 +222,8 @@ describe("OrderBookView (local data)", () => {
     expect(
       screen.getByRole("region", { name: /^Level 3 · Queue at Bid / }),
     ).toBeTruthy();
-    // the level's queue rows arrive after the switch, as on first render
-    await waitFor(() => {
-      tick();
-      expect(view.container.querySelector("tr[data-own]")).toBeTruthy();
-    });
+    // the order still rests, so its row is back with the level
+    expect(view.container.querySelector("tr[data-own]")).toBeTruthy();
     expect(reset()?.hidden).toBe(true);
   });
 
