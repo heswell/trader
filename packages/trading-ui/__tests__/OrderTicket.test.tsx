@@ -146,6 +146,32 @@ describe("OrderTicket", () => {
     expect(row?.[orders.map.status]).toBe(OrdStatus.Filled);
   });
 
+  test("pressing the button keeps the field's focus; the click commits it and sends", async () => {
+    const { events, form } = renderTicket({
+      ric,
+      account: ACCOUNT,
+      side: Side.Buy,
+      ordType: OrdType.Market,
+    });
+    await waitForInstrument();
+    const quantity = form.querySelector<HTMLInputElement>(
+      'input[data-order-ticket-field="quantity"]',
+    ) as HTMLInputElement;
+    act(() => quantity.focus());
+    act(() => {
+      fireEvent.change(quantity, { target: { value: "0.1k" } });
+    });
+    // false: default prevented, so the press moves no focus. A blur here
+    // could open the limit check, which moves the button from the mouse.
+    expect(fireEvent.mouseDown(submitButton())).toBe(false);
+    expect(document.activeElement).toBe(quantity);
+    await act(async () => {
+      fireEvent.click(submitButton());
+    });
+    await waitFor(() => expect(events.length).toBeGreaterThan(0));
+    expect(events[0].quantity).toBe(100);
+  });
+
   test("a price outside the collar is an error on the price before sending", async () => {
     const inst = instrumentRow();
     const schedule = scheduleOf(inst);
